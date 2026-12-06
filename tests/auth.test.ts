@@ -1,5 +1,7 @@
-import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, setSystemTime, spyOn, test } from "bun:test";
 import { eq } from "drizzle-orm";
+import { Hono } from "hono";
+import { type AuthEnv, requireRole } from "../src/api/auth";
 import { createApp } from "../src/app";
 import { createClient, dbReachable, sql as server } from "../src/db/client";
 import { runMigrations } from "../src/db/migrate";
@@ -8,7 +10,7 @@ import { seedAdmin } from "../src/db/seed";
 
 const reachable = await dbReachable();
 const TEST_DB = `decoratti_authtest_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
-const SECRET = "test-only-session-secret";
+const SECRET = "test-only-session-secret-0123456789";
 const ORIGIN = "http://localhost";
 const ADMIN = { ADMIN_EMAIL: "Admin@Example.test", ADMIN_PASSWORD: "demo-admin-password" };
 const STAFF = { email: "staff@example.test", password: "demo-staff-password" };
@@ -80,7 +82,7 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     expect(await client.db.select().from(users)).toHaveLength(2);
   });
 
-  test("AC-22: login correcto crea una cookie HttpOnly, SameSite=Lax y redirige", async () => {
+  test("login: correcto crea una cookie HttpOnly, SameSite=Lax y redirige", async () => {
     const res = await login("  ADMIN@example.test ", ADMIN.ADMIN_PASSWORD);
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe("/");
@@ -91,13 +93,13 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     expect(cookie).not.toContain("Secure");
   });
 
-  test("AC-22: en producción la cookie es Secure", async () => {
+  test("login: en producción la cookie es Secure", async () => {
     const prod = createApp({ db: client.db, secret: SECRET, secure: true });
     const res = await login(STAFF.email, STAFF.password, prod);
     expect(res.headers.get("set-cookie")).toContain("Secure");
   });
 
-  test("AC-22: login incorrecto → 401 genérico y sin cookie", async () => {
+  test("login: incorrecto → 401 genérico y sin cookie", async () => {
     const bad = await login(STAFF.email, "contrasena-mala");
     const unknown = await login("nadie@example.test", STAFF.password);
     const empty = await login("", "");
@@ -132,7 +134,7 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     expect(res.headers.get("location")).toBe("/login");
   });
 
-  test("AC-22: API y MCP sin sesión → 401 UNAUTHORIZED", async () => {
+  test("sesión: API y MCP sin sesión → 401 UNAUTHORIZED", async () => {
     for (const path of ["/api/quotes", "/mcp"]) {
       const res = await get(path);
       expect(res.status).toBe(401);
@@ -140,7 +142,7 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     }
   });
 
-  test("AC-22: petición htmx sin sesión → 401 con HX-Redirect", async () => {
+  test("sesión: petición htmx sin sesión → 401 con HX-Redirect", async () => {
     const res = await get("/quotes/new", undefined, { "HX-Request": "true" });
     expect(res.status).toBe(401);
     expect(res.headers.get("HX-Redirect")).toBe("/login");
@@ -150,7 +152,7 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     expect((await get("/", await staff())).status).toBe(404);
   });
 
-  test("AC-22: cookie alterada, sin firma, vencida o de otro secreto no autentica", async () => {
+  test("sesión: cookie alterada, sin firma, vencida o de otro secreto no autentica", async () => {
     const cookie = await staff();
     const [row] = await client.db.select().from(users).where(eq(users.email, STAFF.email));
     const { serializeSigned } = await import("hono/utils/cookie");
@@ -168,7 +170,7 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     }
   });
 
-  test("AC-22: la sesión de un usuario borrado deja de servir", async () => {
+  test("sesión: la sesión de un usuario borrado deja de servir", async () => {
     const email = "temp@example.test";
     await client.db.insert(users).values({
       name: "Temporal DEMO",
@@ -192,12 +194,13 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     expect(res.headers.get("set-cookie")).toMatch(/^session=;.*Max-Age=0/);
   });
 
-  test("AC-17: staff no accede a las rutas de catálogo → 403 FORBIDDEN", async () => {
+  test("AC-17: staff no accede a las rutas de catálogo → 403", async () => {
     const cookie = await staff();
     for (const path of ["/catalog", "/catalog/abc", "/catalog/import"]) {
       const res = await get(path, cookie);
       expect(res.status).toBe(403);
-      expect(await res.json()).toMatchObject({ error: { code: "FORBIDDEN" } });
+      expect(res.headers.get("content-type")).toContain("text/html");
+      expect(await res.text()).toContain("No tienes permiso");
     }
     const post = await app.request("/catalog/abc/adjust", {
       method: "POST",
@@ -212,8 +215,80 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     expect((await get("/catalog")).status).toBe(302);
   });
 
+  test("CSRF: tras un proxy TLS acepta el origen público aunque la petición llegue en http", async () => {
+    const proxied = createApp({
+      db: client.db,
+      secret: SECRET,
+      secure: true,
+      origin: "https://demo.example.test/", // la barra final no debe importar
+    });
+    const post = (origin: string) =>
+      proxied.request("http://demo.example.test/login", {
+        method: "POST",
+        headers: { Origin: origin },
+        body: new URLSearchParams({ email: STAFF.email, password: STAFF.password }),
+      });
+    expect((await post("https://demo.example.test")).status).toBe(302);
+    expect((await post("https://evil.example")).status).toBe(403);
+  });
+
+  test("login: 5 fallos en 15 minutos → 429, por correo normalizado", async () => {
+    const limited = createApp({ db: client.db, secret: SECRET, secure: false });
+    const start = Date.now();
+    try {
+      setSystemTime(new Date(start));
+      for (let i = 0; i < 5; i++) {
+        expect((await login(STAFF.email, "contrasena-mala", limited)).status).toBe(401);
+      }
+      const blocked = await login(` ${STAFF.email.toUpperCase()} `, STAFF.password, limited);
+      expect(blocked.status).toBe(429);
+      expect(blocked.headers.get("set-cookie")).toBeNull();
+      expect(await blocked.text()).toContain("Demasiados intentos");
+      expect((await login(ADMIN.ADMIN_EMAIL, ADMIN.ADMIN_PASSWORD, limited)).status).toBe(302);
+
+      setSystemTime(new Date(start + 15 * 60_000 + 1));
+      expect((await login(STAFF.email, STAFF.password, limited)).status).toBe(302);
+    } finally {
+      setSystemTime();
+    }
+  });
+
+  test("login: un acierto reinicia el contador y los intentos simultáneos cuentan", async () => {
+    const limited = createApp({ db: client.db, secret: SECRET, secure: false });
+    for (let i = 0; i < 4; i++) await login(STAFF.email, "contrasena-mala", limited);
+    expect((await login(STAFF.email, STAFF.password, limited)).status).toBe(302);
+
+    const burst = await Promise.all(
+      Array.from({ length: 8 }, () => login(STAFF.email, "contrasena-mala", limited)),
+    );
+    expect(burst.map((r) => r.status).sort()).toEqual([401, 401, 401, 401, 401, 429, 429, 429]);
+  });
+
+  test("login: un cuerpo ilegible → 401, no 500", async () => {
+    const res = await app.request("/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "multipart/form-data; boundary=x" },
+      body: "esto no es multipart",
+    });
+    expect(res.status).toBe(401);
+  });
+
+  test("rol: 403 en JSON solo bajo /api y /mcp", async () => {
+    const guarded = new Hono<AuthEnv>();
+    guarded.use(async (c, next) => {
+      c.set("user", { id: crypto.randomUUID(), name: "Staff DEMO", role: "staff" });
+      await next();
+    });
+    guarded.use(requireRole("admin"));
+    for (const path of ["/api/x", "/mcp"]) {
+      const res = await guarded.request(path);
+      expect(res.status).toBe(403);
+      expect(await res.json()).toMatchObject({ error: { code: "FORBIDDEN" } });
+    }
+  });
+
   test("sin SESSION_SECRET válido no se crea sesión; /health sigue público", async () => {
-    const broken = createApp({ db: client.db, secret: "corto", secure: false });
+    const broken = createApp({ db: client.db, secret: "x".repeat(31), secure: false });
     const log = spyOn(console, "error").mockImplementation(() => {});
     const res = await login(STAFF.email, STAFF.password, broken);
     expect(String(log.mock.calls[0]?.[0])).toContain("SESSION_SECRET");
