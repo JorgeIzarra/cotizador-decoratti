@@ -1,6 +1,6 @@
 // BR-08..BR-10: totales de la cotización (zona, visitas, ITBMS). Valores [DEMO].
 import { describe, expect, test } from "bun:test";
-import { itbmsCents, PricingError, quoteTotals } from "../../src/domain/pricing";
+import { itbmsCents, PricingError, type QuoteAmounts, quoteTotals } from "../../src/domain/pricing";
 
 const settings = { itbmsBp: 700, visitPriceCents: 1500 }; // [DEMO] 7 %, visita $15
 
@@ -64,11 +64,46 @@ describe("totales de la cotización (BR-08, BR-09)", () => {
     }
   });
 
-  test("ajustes o montos negativos o no enteros se rechazan", () => {
-    const ok = { ...settings, zoneSurchargeCents: 0, extraVisits: 0 };
-    expect(() => quoteTotals([], { ...ok, zoneSurchargeCents: -1 })).toThrow();
-    expect(() => quoteTotals([], { ...ok, visitPriceCents: 1.5 })).toThrow();
-    expect(() => quoteTotals([], { ...ok, itbmsBp: -700 })).toThrow();
-    expect(() => quoteTotals([{ totalCents: -1 }], ok)).toThrow();
+  // Datos inválidos de catálogo/ajustes → Error genérico (500), nunca PricingError (4xx del usuario).
+  const notPricingError = (fn: () => unknown) => {
+    try {
+      fn();
+    } catch (e) {
+      expect(e).toBeInstanceOf(Error);
+      expect(e).not.toBeInstanceOf(PricingError);
+      return;
+    }
+    throw new Error("no lanzó");
+  };
+  const ok = { ...settings, zoneSurchargeCents: 0, extraVisits: 0 };
+
+  test("ajustes o montos negativos o no enteros se rechazan sin PricingError", () => {
+    notPricingError(() => quoteTotals([], { ...ok, zoneSurchargeCents: -1 }));
+    notPricingError(() => quoteTotals([], { ...ok, visitPriceCents: 1.5 }));
+    notPricingError(() => quoteTotals([], { ...ok, itbmsBp: -700 }));
+    notPricingError(() => quoteTotals([], { ...ok, itbmsBp: 7.5 }));
+    notPricingError(() => quoteTotals([{ totalCents: -1 }], ok));
+    notPricingError(() => quoteTotals([{ totalCents: 1.5 }], ok));
+  });
+
+  test("ITBMS de los ajustes: 0 % no cobra y más de 100 % se rechaza", () => {
+    const amounts: QuoteAmounts = quoteTotals([{ totalCents: 10_000 }], { ...ok, itbmsBp: 0 });
+    expect(amounts.itbmsCents).toBe(0);
+    expect(amounts.totalCents).toBe(10_000);
+    expect(quoteTotals([{ totalCents: 100 }], { ...ok, itbmsBp: 10_000 }).itbmsCents).toBe(100);
+    notPricingError(() => quoteTotals([], { ...ok, itbmsBp: 10_001 }));
+  });
+
+  test("subtotal y total caben en las columnas int4 de quotes", () => {
+    const max = 2_147_483_647;
+    // Exactamente en el tope sin ITBMS pasa; un centavo más (líneas, zona o visitas) se rechaza.
+    expect(quoteTotals([{ totalCents: max }], { ...ok, itbmsBp: 0 }).totalCents).toBe(max);
+    notPricingError(() => quoteTotals([{ totalCents: max }, { totalCents: 1 }], ok));
+    notPricingError(() => quoteTotals([{ totalCents: max }], { ...ok, zoneSurchargeCents: 1 }));
+    notPricingError(() =>
+      quoteTotals([], { ...ok, visitPriceCents: 1_073_741_824, extraVisits: 2 }),
+    );
+    // El ITBMS empuja el total por encima del tope.
+    notPricingError(() => quoteTotals([{ totalCents: max - 100 }], ok));
   });
 });
