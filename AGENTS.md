@@ -1,4 +1,4 @@
-# AGENTS.md — Reglas para todos los agentes (Claude Code, OpenCode)
+# AGENTS.md — Reglas para todos los agentes (Claude Code, OpenCode, Copilot)
 
 > Lee esto completo antes de cualquier tarea. Después lee `CONTEXTO_PROYECTO.md` y el spec relacionado con tu issue.
 
@@ -31,11 +31,11 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 
 ## Flujo de trabajo por issue
 1. Lee el issue y el spec. Si el spec no cubre el caso → actualízalo primero (skill `spec-first`).
-2. Crea la rama según la skill `git-agent-workflow`: `agent/<claude|opencode>/<rol>/<issue>-<slug>`.
+2. Crea la rama según la skill `git-agent-workflow`: `agent/<claude|opencode|copilot>/<rol>/<issue>-<slug>`.
 3. Planea (Superpowers `writing-plans`) → TDD → implementa.
 4. Corre localmente: `bun run check` (lint + tipos + pruebas).
 5. Commits con trailers de agente (ver skill `git-agent-workflow`).
-6. Abre PR con la plantilla, `Closes #N`, y pide revisión al **otro** agente.
+6. Abre PR con la plantilla, `Closes #N`, y pide revisión al **otro** agente (Claude ↔ OpenCode) y la segunda revisión a **Copilot**.
 7. Registra la tarea en `specs/ai-log.md` (skill `ai-dev-log`).
 8. **No hagas merge.** Jorge (director) hace el merge.
 
@@ -45,10 +45,14 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 | Arquitecto / Planner | Claude Code | specs, modelo de datos, ADRs, desglose en issues |
 | Backend dev | Claude Code | motor de precios, API, BD, módulo IA, servidor MCP, bot Telegram |
 | Reviewer | Claude Code ↔ OpenCode | revisión cruzada de PRs |
-| QA | Claude Code (diseño) + OpenCode (casos) | pruebas unitarias, propiedades, E2E |
+| Reviewer 2 | Copilot | segunda revisión de **todos** los PRs (bugs, pruebas, fugas de datos privados) |
+| QA | Claude Code (diseño) + OpenCode (casos) + Copilot (apoyo) | pruebas unitarias, propiedades, E2E |
 | Frontend / UX | OpenCode | vistas, responsive, Impeccable |
 | DevOps | OpenCode | CI, Dockerfile, despliegue |
 | Doc writer | OpenCode | README, CHANGELOG, AI log |
+| Tareas pequeñas | Copilot | fixes acotados, casos de prueba, chores que Claude le delegue |
+
+Copilot (GitHub Copilot CLI) no lee `.claude/skills/` por sí solo: cuando trabaje, lee este archivo y la skill que aplique (`.claude/skills/<skill>/SKILL.md`) como texto.
 
 ## Precedencia entre skills
 `CONTEXTO_PROYECTO.md`/`specs/` > reglas de calidad (TDD, Git, AI log) > Superpowers > Impeccable > Ponytail.

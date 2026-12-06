@@ -7,6 +7,7 @@ Closes #
 - [ ] Humano (Jorge)
 - [ ] Agente: `claude-code/<rol>` · modelo:
 - [ ] Agente: `opencode/<rol>` · modelo:
+- [ ] Agente: `copilot/<rol>` · modelo:
 
 ## Criterios de aceptación cubiertos
 <!-- AC-xx: estado de la prueba -->

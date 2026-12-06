@@ -30,3 +30,13 @@
 - **Problemas de la IA:** no logró reproducir los totales de las cotizaciones de noviembre con la lista de diciembre → se pidió a la dueña explicar 2–3 casos (P-17) en lugar de adivinar.
 - **Decisiones humanas:** aprobar el nuevo modelo de precios; primero repo privado y luego **público con los datos sensibles fuera** (GitHub Pro no disponible). Claude limpió de los specs los precios, descuentos y datos de contacto reales que había copiado y los movió a una carpeta privada fuera del repo.
 - **Lección:** validar supuestos con datos reales el día 0 evitó reescribir el motor de precios a mitad del proyecto.
+
+### 2026-12-05 — #32 Incorporar Copilot como tercer agente
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol planner
+- **Fase:** requerimientos
+- **Qué se pidió:** sumar GitHub Copilot CLI al equipo con un rol definido y documentado.
+- **Qué produjo:** rol Reviewer 2 + QA de apoyo en AGENTS.md, CONTEXTO_PROYECTO.md (D-30, §4, §5, §12), CLAUDE.md, skills git-agent-workflow y ai-dev-log, plantilla de PR y README; etiqueta `agent:copilot`.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, orchestration (Orca)
+- **Problemas de la IA:** ninguno
+- **Intervención humana:** Jorge decidió incorporar Copilot; pendiente de revisión
+- **Tiempo aprox.:** 10
