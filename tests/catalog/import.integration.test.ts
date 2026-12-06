@@ -10,6 +10,7 @@ import {
 import { sql as admin, createClient, dbReachable } from "../../src/db/client";
 import { runMigrations } from "../../src/db/migrate";
 import { seedDemo } from "../../src/db/seed";
+import { priceLine } from "../../src/domain/pricing";
 
 // Se salta sin PostgreSQL; BD desechable con nombre único (mismo patrón que db.integration.test.ts).
 const reachable = await dbReachable();
@@ -109,6 +110,40 @@ describe.skipIf(!reachable)("AC-14: importador del catálogo (BD real)", () => {
     });
     const valance = catalog.accessories.find((a) => a.id === catalogId("valance-48-demo"));
     expect(valance).toMatchObject({ pricing: "tier_by_width", tierMaxWidthCm: 122 });
+  });
+
+  test("#15: loadCatalog alimenta priceLine: roller motorizado con motor e instalación [DEMO]", async () => {
+    const line = priceLine(await loadCatalog(db), {
+      productId: catalogId("roller-demo"),
+      quantity: 2,
+      widthCm: 100, // 39.4" → columna 40
+      heightCm: 90, // 35.4" → fila 36: lista 5000
+      motorized: true,
+      accessoryIds: [catalogId("motor-demo")],
+    });
+    expect(line.components).toEqual([
+      {
+        kind: "product",
+        id: catalogId("roller-demo"),
+        listCents: 5000,
+        standardBp: 4000,
+        netCents: 3000,
+      },
+      {
+        kind: "accessory",
+        id: catalogId("motor-demo"),
+        listCents: 12000,
+        standardBp: 2000,
+        netCents: 9600,
+      },
+      { kind: "service", id: "roller_motor", listCents: 3000, standardBp: 0, netCents: 3000 },
+    ]);
+    expect(line).toMatchObject({
+      unit: "piece",
+      unitPriceCents: 15600,
+      subtotalCents: 31200,
+      totalCents: 31200,
+    });
   });
 
   test("#15: lo que ya no viene en el JSON se desactiva, no se borra", async () => {
