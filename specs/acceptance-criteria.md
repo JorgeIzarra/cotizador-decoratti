@@ -44,6 +44,7 @@
 | AC-24 | **Dado** un texto sin medidas o con producto ambiguo, **entonces** se marcan `missing` / `uncertain`. | 🟨 |
 | AC-25 | **Si** el LLM devuelve precios o descuentos, se descartan. | 🟨 |
 | AC-26 | **Si** el LLM falla o devuelve JSON inválido, error claro y carga manual posible. | 🟨 |
+| AC-34 | **Dado** el pedido en texto libre en `/quotes/new`, **cuando** se envía, **entonces** se muestran las líneas propuestas editables (medidas en cm) con cada campo `missing`/`uncertain` marcado y su motivo; si la IA falla, el error y una línea vacía para cargarla a mano; al aprobar, las líneas sin producto, cantidad, ancho o alto válidos se devuelven marcadas. Requiere sesión. [[PENDIENTE: selector de producto con `buscar_producto` (#28); guardar el borrador (#19, #20)]] | 🟨 |
 
 ## PDF y experiencia
 | ID | Criterio | Estado |
