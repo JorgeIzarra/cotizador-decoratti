@@ -22,6 +22,13 @@
       "when": 1796523891160,
       "tag": "0002_fixed_price_grid_cm",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796593006796,
+      "tag": "0003_catalog_changes",
+      "breakpoints": true
     }
   ]
 }

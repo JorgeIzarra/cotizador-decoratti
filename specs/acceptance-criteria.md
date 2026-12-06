@@ -24,9 +24,9 @@
 | ID | Criterio | Estado |
 |---|---|---|
 | AC-14 | **Dado** un catálogo JSON (DEMO en el repo o real en privado), **cuando** se importa, **entonces** pasa la validación (tablas rectangulares y crecientes); para el real, una muestra de celdas coincide con el PDF (prueba local). | 🟨 importador y validación con el DEMO; la muestra de celdas del real queda [[PENDIENTE: digitalizar la lista en PRIVATE_DATA_DIR/catalog/]] |
-| AC-15 | **Cuando** la dueña edita un precio o una celda, **entonces** se refleja en cotizaciones **nuevas** de inmediato (< 1 min). | ⬜ |
-| AC-16 | **Cuando** aplica "+X %" a una línea completa, **entonces** todas sus celdas suben X % (al centavo) y queda registrado quién y cuándo. | ⬜ |
-| AC-17 | Solo `admin` edita catálogo, descuentos estándar/máximo y ajustes. | 🟨 guardia de rol en `/catalog/*`; faltan las rutas de edición |
+| AC-15 | **Cuando** la dueña edita un precio o una celda, **entonces** se refleja en cotizaciones **nuevas** de inmediato (< 1 min). | ✅ #18: celda, precio por m²/fijo y recargo; `loadCatalog` sin caché |
+| AC-16 | **Cuando** aplica "+X %" a una línea completa, **entonces** todas sus celdas suben X % (al centavo) y queda registrado quién y cuándo. | ✅ #18: vista previa + transacción, `catalog_changes` |
+| AC-17 | Solo `admin` edita catálogo, descuentos estándar/máximo y ajustes. | 🟨 #18: catálogo y descuentos solo admin (403 a staff, probado); faltan accesorios, servicios, zonas y ajustes generales |
 
 ## Cotizaciones
 | ID | Criterio | Estado |

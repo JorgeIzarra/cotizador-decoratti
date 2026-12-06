@@ -52,7 +52,7 @@ const parseFlags = (raw: string | undefined): Flag[] => {
   }
 };
 
-const categoryLabels: Record<Category, string> = {
+export const categoryLabels: Record<Category, string> = {
   roller: "Roller",
   roller_volume: "Roller (volumen)",
   curtain: "Cortina",
