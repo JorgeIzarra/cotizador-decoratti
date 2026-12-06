@@ -165,3 +165,28 @@ describe("modelo fixed (BR-04)", () => {
     expect(() => fixedPrice(accessory("valance-48-demo"))).toThrow("tier_by_width");
   });
 });
+
+describe("medidas inválidas (frontera de confianza)", () => {
+  const invalid = [0, -1, 100.5, Number.NaN, Number.POSITIVE_INFINITY];
+
+  test.each(invalid)("grid rechaza ancho o alto %p con INVALID_MEASURE", (bad) => {
+    expect(errorCode(() => gridListPrice(grids, "roller-demo", bad, 100))).toBe("INVALID_MEASURE");
+    expect(errorCode(() => gridListPrice(grids, "roller-demo", 100, bad))).toBe("INVALID_MEASURE");
+  });
+
+  test.each(invalid)("Ripple Fold rechaza medida %p con INVALID_MEASURE", (bad) => {
+    expect(errorCode(() => gridListPrice(grids, "curtain-ripple-demo", bad, 100))).toBe(
+      "INVALID_MEASURE",
+    );
+  });
+
+  test.each(invalid)("per_m2 rechaza ancho o alto %p con INVALID_MEASURE", (bad) => {
+    expect(errorCode(() => perM2Price(product("film-demo"), bad, 100))).toBe("INVALID_MEASURE");
+    expect(errorCode(() => perM2Price(product("film-demo"), 100, bad))).toBe("INVALID_MEASURE");
+  });
+
+  test("1 cm es la medida válida mínima", () => {
+    expect(gridListPrice(grids, "roller-demo", 1, 1)).toBe(4000);
+    expect(perM2Price(product("film-demo"), 1, 1).quantityHundredthsM2).toBe(100);
+  });
+});
