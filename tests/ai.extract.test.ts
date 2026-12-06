@@ -76,7 +76,9 @@ describe("extractLines", () => {
 
     const [line] = await extractLines("roller blackout de 1.80 x 2.10", { llm, resolve });
 
-    expect(line?.flags).toContainEqual(expect.objectContaining({ field: "quantity", kind: "missing" }));
+    expect(line?.flags).toContainEqual(
+      expect.objectContaining({ field: "quantity", kind: "missing" }),
+    );
   });
 
   test("AC-24: producto ambiguo → productId null y flag uncertain (no se confía en el id del LLM)", async () => {

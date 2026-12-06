@@ -46,16 +46,16 @@ describe("openRouterClient", () => {
     expect(body.response_format.type).toBe("json_schema");
   });
 
-  test.each([
-    ["OPENROUTER_API_KEY"],
-    ["OPENROUTER_MODEL"],
-  ])("AC-26: sin %s → AiUnavailableError sin llamar a la red", async (name) => {
-    delete process.env[name];
-    const { fn, requests } = fakeFetch(200, ok);
+  test.each([["OPENROUTER_API_KEY"], ["OPENROUTER_MODEL"]])(
+    "AC-26: sin %s → AiUnavailableError sin llamar a la red",
+    async (name) => {
+      delete process.env[name];
+      const { fn, requests } = fakeFetch(200, ok);
 
-    await expect(openRouterClient(fn)(messages)).rejects.toBeInstanceOf(AiUnavailableError);
-    expect(requests).toHaveLength(0);
-  });
+      await expect(openRouterClient(fn)(messages)).rejects.toBeInstanceOf(AiUnavailableError);
+      expect(requests).toHaveLength(0);
+    },
+  );
 
   test("AC-26: respuesta HTTP de error → AiUnavailableError", async () => {
     const { fn } = fakeFetch(500, { error: "boom" });

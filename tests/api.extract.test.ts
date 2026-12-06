@@ -19,7 +19,7 @@ describe("POST /api/extract", () => {
     const res = await post(route, { text: "3 roller blackout de 1.80 x 2.10 para los cuartos" });
 
     expect(res.status).toBe(200);
-    const { lines } = await res.json();
+    const { lines } = (await res.json()) as { lines: Record<string, unknown>[] };
     expect(lines[0]).toMatchObject({ quantity: 3, widthCm: 180, heightCm: 210, room: "cuartos" });
   });
 
@@ -29,7 +29,7 @@ describe("POST /api/extract", () => {
     const res = await post(route, { text: "3 roller" });
 
     expect(res.status).toBe(503);
-    const { error } = await res.json();
+    const { error } = (await res.json()) as { error: { code: string; message: string } };
     expect(error.code).toBe("AI_UNAVAILABLE");
     expect(error.message).toMatch(/manual/i);
   });
@@ -54,7 +54,7 @@ describe("POST /api/extract", () => {
     const res = await post(route, body);
 
     expect(res.status).toBe(400);
-    expect((await res.json()).error.code).toBe("VALIDATION_ERROR");
+    expect(((await res.json()) as { error: { code: string } }).error.code).toBe("VALIDATION_ERROR");
     expect(called).toBe(false);
   });
 
