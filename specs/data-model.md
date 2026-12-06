@@ -38,7 +38,7 @@ erDiagram
   price_grids {
     uuid product_id PK, FK
     text unit "inch | meter"
-    jsonb widths "ej. [30,35,40,...] (pulgadas) o [200,225,...] (cm para toldos)"
+    jsonb widths "ej. [30,35,40,...] (pulgadas) o [2, 2.5, 3,...] (metros para toldos)"
     jsonb heights "idem"
     jsonb cells "matriz alto × ancho de centavos; null = no fabricable"
     text derived_from "product_id base (Ripple Fold = Hotelero)"
