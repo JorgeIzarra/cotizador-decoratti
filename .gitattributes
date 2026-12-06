@@ -1,0 +1,4 @@
+# LF en todo el repo: Biome exige LF y en Windows Git convertía a CRLF (bun run check fallaba localmente)
+* text=auto eol=lf
+*.pdf binary
+*.png binary

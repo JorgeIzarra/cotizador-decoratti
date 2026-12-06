@@ -51,3 +51,13 @@
 - **Problemas de la IA:** ninguno
 - **Intervención humana:** Jorge decidió incorporar Copilot; pendiente de revisión
 - **Tiempo aprox.:** 10 minutos
+
+### 2026-12-05 — #35 Setup de worktrees de Orca
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol devops
+- **Fase:** desarrollo
+- **Qué se pidió:** que cada worktree de Orca reciba el `.env` sin subirlo al repo, para que los agentes trabajen en paralelo.
+- **Qué produjo:** `orca.yaml` (`scripts.setup`) y `scripts/setup-worktree.ts`; probado con un worktree desechable (copia y no sobrescribe).
+- **Skills / MCP usados:** git-agent-workflow, orchestration (Orca)
+- **Problemas de la IA:** ninguno
+- **Intervención humana:** Jorge pidió registrar el repo en Orca; pendiente de revisión
+- **Tiempo aprox.:** 15 minutos

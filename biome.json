@@ -10,6 +10,7 @@
     "includes": [
       "src/**/*.{ts,tsx}",
       "tests/**/*.{ts,tsx}",
+      "scripts/**/*.ts",
       "package.json",
       "tsconfig.json",
       "biome.json"

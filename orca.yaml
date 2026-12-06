@@ -1,0 +1,3 @@
+# Configuración de Orca para los worktrees de los agentes (ver docs/SETUP.md §5).
+scripts:
+  setup: bun scripts/setup-worktree.ts
