@@ -7,6 +7,7 @@ import {
   requireRole,
   requireSession,
 } from "./api/auth";
+import { extract } from "./api/extract";
 import { health } from "./api/health";
 import { db } from "./db/client";
 
@@ -28,6 +29,7 @@ export function createApp(
   app.use("/catalog/*", requireRole("admin")); // incluye /catalog (AC-17)
   app.route("/", health);
   app.route("/", createAuthRoutes(deps));
+  app.route("/", extract);
   return app;
 }
 

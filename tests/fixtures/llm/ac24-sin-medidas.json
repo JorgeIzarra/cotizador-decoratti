@@ -1,0 +1,21 @@
+{
+  "lines": [
+    {
+      "room": "sala",
+      "productQuery": "una cortina bonita",
+      "category": "curtain",
+      "productId": "inventado-por-el-llm",
+      "fabric": null,
+      "rail": null,
+      "quantity": 1,
+      "widthCm": null,
+      "heightCm": null,
+      "motorized": null,
+      "motorHint": null,
+      "valance": null,
+      "twoWay": null,
+      "notes": null,
+      "flags": [{ "field": "widthCm", "kind": "missing", "reason": "No mencionó el ancho" }]
+    }
+  ]
+}

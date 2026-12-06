@@ -1,0 +1,27 @@
+{
+  "total": 999,
+  "discount": 10,
+  "lines": [
+    {
+      "room": "sala",
+      "productQuery": "roller paris",
+      "category": "roller",
+      "productId": null,
+      "fabric": null,
+      "rail": null,
+      "quantity": 2,
+      "widthCm": 180,
+      "heightCm": 210,
+      "motorized": false,
+      "motorHint": null,
+      "valance": true,
+      "twoWay": null,
+      "notes": null,
+      "flags": [],
+      "price": 123,
+      "unitPriceCents": 12300,
+      "discountBp": 1500,
+      "discount": "15%"
+    }
+  ]
+}

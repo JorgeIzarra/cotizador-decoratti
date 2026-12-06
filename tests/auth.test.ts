@@ -287,6 +287,25 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     }
   });
 
+  test("sesión: POST /api/extract (IA) sin sesión → 401, no llega al LLM", async () => {
+    const res = await app.request("/api/extract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ text: "1 roller DEMO" }),
+    });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toMatchObject({ error: { code: "UNAUTHORIZED" } });
+  });
+
+  test("sesión: con sesión, /api/extract está montada (cuerpo inválido → 400, sin LLM)", async () => {
+    const res = await app.request("/api/extract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: await staff() },
+      body: "{}",
+    });
+    expect(res.status).toBe(400);
+  });
+
   test("sin SESSION_SECRET válido no se crea sesión; /health sigue público", async () => {
     const broken = createApp({ db: client.db, secret: "x".repeat(31), secure: false });
     const log = spyOn(console, "error").mockImplementation(() => {});

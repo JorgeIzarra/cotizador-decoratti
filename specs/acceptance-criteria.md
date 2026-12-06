@@ -40,10 +40,10 @@
 ## IA
 | ID | Criterio | Estado |
 |---|---|---|
-| AC-23 | **Dado** "3 roller blackout de 1.80 x 2.10 para los cuartos", **entonces** una línea: cantidad 3, 180 × 210 cm, ambiente "cuartos", categoría roller. | ⬜ |
-| AC-24 | **Dado** un texto sin medidas o con producto ambiguo, **entonces** se marcan `missing` / `uncertain`. | ⬜ |
-| AC-25 | **Si** el LLM devuelve precios o descuentos, se descartan. | ⬜ |
-| AC-26 | **Si** el LLM falla o devuelve JSON inválido, error claro y carga manual posible. | ⬜ |
+| AC-23 | **Dado** "3 roller blackout de 1.80 x 2.10 para los cuartos", **entonces** una línea: cantidad 3, 180 × 210 cm, ambiente "cuartos", categoría roller. | 🟨 |
+| AC-24 | **Dado** un texto sin medidas o con producto ambiguo, **entonces** se marcan `missing` / `uncertain`. | 🟨 |
+| AC-25 | **Si** el LLM devuelve precios o descuentos, se descartan. | 🟨 |
+| AC-26 | **Si** el LLM falla o devuelve JSON inválido, error claro y carga manual posible. | 🟨 |
 
 ## PDF y experiencia
 | ID | Criterio | Estado |
