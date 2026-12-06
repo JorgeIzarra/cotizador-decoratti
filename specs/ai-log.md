@@ -89,6 +89,6 @@
 - **Qué se pidió:** login con contraseña, sesión en cookie segura, logout, guardias de sesión y de rol, admin inicial desde el entorno (AC-17, AC-22).
 - **Qué produjo:** `src/api/auth.ts`, `src/web/auth/login.tsx`, `seedAdmin` en `src/db/seed.ts`, `createApp` en `src/app.ts`, reglas de sesión en `specs/api.md` y 17 pruebas en `tests/auth.test.ts`. Dependencia nueva: `zod` (ya en el stack). Sin migración (sesión en cookie firmada).
 - **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD; orchestration (Orca).
-- **Problemas de la IA:** la regla `deny` sobre `.env.*` bloquea la lectura de `.env.example`; no se rodeó.
+- **Problemas de la IA:** la regla `deny` sobre `.env.*` bloquea la lectura de `.env.example`; no se rodeó y el coordinador agregó las líneas. Docker se detuvo a mitad de la tarea (un fallo `Connection closed` en esa corrida y pruebas de BD saltadas); al volver, 31 pruebas pasan en local y en CI.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 40 minutos
