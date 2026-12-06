@@ -1,6 +1,6 @@
 // Administración del catálogo (#18, AC-15, AC-16, AC-17; specs/api.md). Solo admin: la guardia
 // de rol y el CSRF están en createApp. Fragmentos htmx con 200 también en error (htmx no muestra 4xx).
-import { asc, desc, eq } from "drizzle-orm";
+import { asc, count, desc, eq } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { html } from "hono/html";
 import type { Child } from "hono/jsx";
@@ -25,11 +25,15 @@ const ADJUST_MAX_BP = 10_000;
 
 // Entradas como texto, sin float
 
-/** "$1,234.5" → 123450 centavos; null si no es un monto válido (≥ 0, hasta 2 decimales). */
+/**
+ * "$1,234.5" → 123450 centavos; null si no es un monto válido (≥ 0, hasta 2 decimales).
+ * La coma solo vale como separador de miles bien formado: "45,50" (coma decimal) se rechaza.
+ */
 export function parseMoney(raw: string): number | null {
-  const m = raw.replace(/[\s$,]/g, "").match(/^(\d{1,8})(?:\.(\d{1,2}))?$/);
-  if (!m) return null;
-  const cents = Number(m[1]) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
+  const m = raw.replace(/[\s$]/g, "").match(/^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d{1,2}))?$/);
+  const whole = m?.[1]?.replaceAll(",", "") ?? "";
+  if (!m || whole.length > 8) return null;
+  const cents = Number(whole) * 100 + Number((m[2] ?? "").padEnd(2, "0"));
   return cents <= MAX_CENTS ? cents : null;
 }
 
@@ -55,6 +59,8 @@ function formatPercent(bp: number, sign = false): string {
   const text = `${Math.floor(abs / 100)}${frac ? `.${frac}` : ""}`;
   return bp < 0 ? `−${text}` : sign ? `+${text}` : text;
 }
+
+const moneyError = "Escribe el monto en dólares con punto decimal, por ejemplo 45.50";
 
 const moneyInput = (cents: number | null | undefined) =>
   cents == null ? "" : formatCents(cents).slice(1).replaceAll(",", "");
@@ -85,7 +91,15 @@ const page = (title: string, children: Child) =>
 
 const modelLabel = { grid: "Tabla por medida", per_m2: "Precio por m²", fixed: "Precio fijo" };
 
-const GroupForm = ({ group, alert, done }: { group: GroupRow; alert?: string; done?: string }) => (
+type GroupFormProps = {
+  group: GroupRow;
+  alert?: string;
+  done?: string;
+  /** Lo que escribió la usuaria, para no perderlo si la validación falla. */
+  values?: { standard: string; max: string };
+};
+
+const GroupForm = ({ group, alert, done, values }: GroupFormProps) => (
   <form
     class="group-form"
     hx-post={`/catalog/groups/${group.id}`}
@@ -101,7 +115,7 @@ const GroupForm = ({ group, alert, done }: { group: GroupRow; alert?: string; do
         <input
           id={`std-${group.id}`}
           name="standard"
-          value={formatPercent(group.standardBp)}
+          value={values?.standard ?? formatPercent(group.standardBp)}
           inputmode="decimal"
           required
         />
@@ -111,7 +125,7 @@ const GroupForm = ({ group, alert, done }: { group: GroupRow; alert?: string; do
         <input
           id={`max-${group.id}`}
           name="max"
-          value={formatPercent(group.maxBp)}
+          value={values?.max ?? formatPercent(group.maxBp)}
           inputmode="decimal"
           required
         />
@@ -377,11 +391,24 @@ const ProductPanel = (p: PanelProps) => {
 
 // Datos
 
-/** Huella de los precios actuales: la vista previa la manda y aplicar la exige igual. */
-const fingerprint = (product: ProductRow, grid?: GridRow) =>
-  Bun.hash(
-    JSON.stringify([product.pricePerM2Cents, product.listPriceCents, grid?.cells ?? null]),
-  ).toString(36);
+/**
+ * Huella de lo que se vio en la vista previa: producto, porcentaje, precios y nº de cambios
+ * registrados. Aplicar la exige igual; cualquier cambio (incluido un ajuste que no movió
+ * ningún precio) suma un registro y la invalida, así un mismo token nunca aplica dos veces.
+ */
+async function fingerprint(
+  database: Db | Tx,
+  product: ProductRow,
+  grid: GridRow | undefined,
+  bp: number,
+) {
+  const [row] = await database
+    .select({ n: count() })
+    .from(catalogChanges)
+    .where(eq(catalogChanges.productId, product.id));
+  const prices = [product.pricePerM2Cents, product.listPriceCents, grid?.cells ?? null];
+  return Bun.hash(JSON.stringify([product.id, bp, prices, row?.n ?? 0])).toString(36);
+}
 
 const adjustable = (product: ProductRow, grid: GridRow | undefined, bp: number) => {
   const cells = grid?.cells.map((row) => row.map((c) => (c === null ? null : adjustCents(c, bp))));
@@ -450,19 +477,20 @@ export function createCatalogAdmin(db: Db) {
     const id = c.req.param("id");
     if (!productId.safeParse(id).success) return c.notFound();
     const body = await c.req.parseBody();
-    const standardBp = parsePercent(fieldValue(body, "standard"));
-    const maxBp = parsePercent(fieldValue(body, "max"));
-    const [group] = await db.select().from(discountGroups).where(eq(discountGroups.id, id));
-    if (!group) return c.notFound();
-    if (standardBp === null || maxBp === null || standardBp < 0 || maxBp > 10_000)
-      return c.html(
-        <GroupForm group={group} alert="Usa porcentajes entre 0 y 100, con hasta 2 decimales." />,
-      );
-    if (standardBp > maxBp)
-      return c.html(
-        <GroupForm group={group} alert="El estándar no puede ser mayor que el máximo." />,
-      );
-    const [saved] = await db.transaction(async (tx) => {
+    const values = { standard: fieldValue(body, "standard"), max: fieldValue(body, "max") };
+    const standardBp = parsePercent(values.standard);
+    const maxBp = parsePercent(values.max);
+    const result = await db.transaction(async (tx) => {
+      const [group] = await tx
+        .select()
+        .from(discountGroups)
+        .where(eq(discountGroups.id, id))
+        .for("update");
+      if (!group) return undefined;
+      const invalid = (alert: string) => ({ group, alert });
+      if (standardBp === null || maxBp === null || standardBp < 0 || maxBp > 10_000)
+        return invalid("Usa porcentajes entre 0 y 100, con hasta 2 decimales.");
+      if (standardBp > maxBp) return invalid("El estándar no puede ser mayor que el máximo.");
       await tx.insert(catalogChanges).values({
         userId: c.get("user").id,
         discountGroupId: id,
@@ -472,13 +500,21 @@ export function createCatalogAdmin(db: Db) {
           to: { standardBp, maxBp },
         },
       });
-      return tx
+      const [saved] = await tx
         .update(discountGroups)
         .set({ standardBp, maxBp })
         .where(eq(discountGroups.id, id))
         .returning();
+      return { group: saved ?? group, alert: undefined };
     });
-    return c.html(<GroupForm group={saved ?? group} done="Descuentos guardados." />);
+    if (!result) return c.notFound();
+    return c.html(
+      result.alert ? (
+        <GroupForm group={result.group} alert={result.alert} values={values} />
+      ) : (
+        <GroupForm group={result.group} done="Descuentos guardados." />
+      ),
+    );
   });
 
   route.get("/catalog/:id", async (c) => {
@@ -568,8 +604,7 @@ export function createCatalogAdmin(db: Db) {
       const { grid } = loaded;
       const pos = cellOf(grid, body);
       if (!grid || !pos) return "Esa celda no existe.";
-      if (raw !== "" && price === null)
-        return "Escribe un monto en dólares con hasta 2 decimales, o déjalo vacío.";
+      if (raw !== "" && price === null) return `${moneyError}, o déjalo vacío.`;
       const from = grid.cells[pos.row]?.[pos.col] ?? null;
       const cells = grid.cells.map((r, i) =>
         i === pos.row ? r.map((v, j) => (j === pos.col ? price : v)) : r,
@@ -616,7 +651,7 @@ export function createCatalogAdmin(db: Db) {
       }
       if (product.pricingModel === "grid") return "Esta línea tiene tabla: cambia sus celdas.";
       const cents = parseMoney(fieldValue(body, "price"));
-      if (cents === null) return "Escribe un monto en dólares con hasta 2 decimales.";
+      if (cents === null) return `${moneyError}.`;
       const column = product.pricingModel === "per_m2" ? "pricePerM2Cents" : "listPriceCents";
       await tx
         .update(products)
@@ -659,6 +694,13 @@ export function createCatalogAdmin(db: Db) {
     if (tooBig(after))
       return reply(c, id, { alert: "El ajuste deja precios fuera de rango.", percent });
     const sign = formatPercent(bp, true);
+    const derived = await db
+      .select({ name: products.name, markupBp: priceGrids.derivedMarkupBp })
+      .from(priceGrids)
+      .innerJoin(products, eq(products.id, priceGrids.productId))
+      .where(eq(priceGrids.derivedFrom, id))
+      .orderBy(asc(products.name));
+    const token = await fingerprint(db, product, grid, bp);
     const preview = (
       <div class="adjust-preview">
         <h3>Vista previa: {sign} %</h3>
@@ -670,9 +712,18 @@ export function createCatalogAdmin(db: Db) {
             {formatCents(after.pricePerM2Cents ?? after.listPriceCents ?? 0)}
           </p>
         )}
+        {derived.length ? (
+          <p class="notice">
+            También cambian las tablas que salen de esta:{" "}
+            {derived
+              .map((d) => `${d.name} (recargo ${formatPercent(d.markupBp ?? 0)} %)`)
+              .join(", ")}
+            .
+          </p>
+        ) : null}
         <form hx-post={`/catalog/${id}/adjust`} hx-target="#product" hx-swap="outerHTML">
           <input type="hidden" name="percent" value={percent} />
-          <input type="hidden" name="token" value={fingerprint(product, grid)} />
+          <input type="hidden" name="token" value={token} />
           <div class="actions">
             <button class="button button-primary" type="submit">
               Aplicar {sign} %
@@ -698,7 +749,7 @@ export function createCatalogAdmin(db: Db) {
       if (grid?.derivedFrom) return "Ajusta la tabla base: esta cambia con ella.";
       if (bp === null) return adjustRangeError;
       // Otro cambio o un segundo toque desde la misma vista previa: no se aplica dos veces.
-      if (fieldValue(body, "token") !== fingerprint(product, grid))
+      if (fieldValue(body, "token") !== (await fingerprint(tx, product, grid, bp)))
         return "Los precios cambiaron desde la vista previa. Revisa de nuevo antes de aplicar.";
       const after = adjustable(product, grid, bp);
       if (tooBig(after)) return "El ajuste deja precios fuera de rango.";
@@ -716,7 +767,16 @@ export function createCatalogAdmin(db: Db) {
         userId: c.get("user").id,
         productId: id,
         action: "adjust",
-        detail: { bp },
+        detail: {
+          bp,
+          before:
+            grid && after.cells
+              ? { cells: grid.cells }
+              : {
+                  pricePerM2Cents: product.pricePerM2Cents,
+                  listPriceCents: product.listPriceCents,
+                },
+        },
       });
       return { bp };
     });

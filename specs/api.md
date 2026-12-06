@@ -35,13 +35,14 @@
 
 ## Administración del catálogo (#18, AC-15, AC-16, AC-17)
 - Solo `admin` (guardia en `/catalog/*`), formularios con CSRF. Los fragmentos htmx responden **200** también con errores de validación (`role="alert"`): htmx no muestra 4xx.
-- Entradas como texto, sin float: montos en dólares con hasta 2 decimales (`45.50` → 4550 centavos; se aceptan `$` y comas de miles), porcentajes con hasta 2 decimales (`16.67` → 1667 bp). Montos entre 0 y 2 147 483 647 centavos.
+- Entradas como texto, sin float: montos en dólares con hasta 2 decimales (`45.50` → 4550 centavos; se aceptan `$` y comas de miles bien formadas, `1,234.50`; la coma decimal `45,50` se rechaza con un aviso que pide el punto), porcentajes con hasta 2 decimales (`16.67` → 1667 bp). Montos entre 0 y 2 147 483 647 centavos.
 - Celda vacía = medida no fabricable (`null`). `row`/`col` se validan contra la tabla. Una tabla derivada (Ripple Fold) no tiene celdas: se edita su recargo y el ajuste masivo se hace en su base (que también la mueve).
 - Ajuste masivo de una línea (un producto): cada celda (o el precio por m² / fijo) pasa a `round_half_up(actual × (10000 + bp) / 10000)` (BR-10); las celdas `null` siguen `null`. Rango −90 % a +100 %, distinto de 0 [[PENDIENTE: confirmar el rango con la dueña]].
-  - Primero **vista previa** (no guarda) con antes → después y un `token` (huella de los precios actuales). Aplicar recalcula en el servidor desde la BD, en **una transacción** con `SELECT … FOR UPDATE`; si el `token` ya no coincide (otro cambio o doble toque) no aplica y pide revisar de nuevo.
-- Grupos de descuento: `standard ≤ max`, ambos entre 0 % y 100 % (BR-06).
+  - Primero **vista previa** (no guarda) con antes → después, las tablas derivadas que también cambian (p. ej. Ripple Fold) y un `token`: huella del producto, el porcentaje, los precios actuales y el nº de cambios registrados del producto. Aplicar recalcula en el servidor desde la BD, en **una transacción** con `SELECT … FOR UPDATE`; si el `token` no coincide (otro porcentaje, otro producto, otro cambio o un segundo toque, aunque el ajuste no haya movido ningún precio) no aplica y pide revisar de nuevo.
+  - El registro del ajuste guarda `bp` y los precios de antes (celdas, o precio por m² y fijo).
+- Grupos de descuento: `standard ≤ max`, ambos entre 0 % y 100 % (BR-06); se leen y escriben en una transacción con `FOR UPDATE`. Si la validación falla, el formulario conserva lo escrito.
 - Cada cambio (precio, celda, recargo, ajuste, descuento) se registra en `catalog_changes` con usuario y fecha; la página del producto muestra los últimos. `loadCatalog` lee la BD sin caché: una cotización nueva usa el precio editado de inmediato (AC-15).
-- Fuera de alcance de #18: accesorios, servicios de instalación, zonas y ajustes generales. `catalog:import` sobrescribe los precios editados a mano con los del JSON.
+- Fuera de alcance de #18: accesorios, servicios de instalación, zonas y ajustes generales. `catalog:import` sobrescribe los precios editados a mano con los del JSON y avisa en consola si hay filas en `catalog_changes`.
 
 ## JSON
 | Método | Ruta | Cuerpo / respuesta |

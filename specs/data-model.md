@@ -94,7 +94,7 @@ erDiagram
     uuid product_id FK "si el cambio es de un producto"
     uuid discount_group_id FK "si el cambio es de un grupo"
     text action "price | cell | markup | adjust | discount"
-    jsonb detail "antes/después, celda o bp del ajuste"
+    jsonb detail "antes/después; celda; ajuste: bp y precios de antes"
     timestamptz created_at "cuándo"
   }
   customers {
