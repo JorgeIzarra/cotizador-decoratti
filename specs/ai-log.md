@@ -162,3 +162,14 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 30 minutos (Claude)
 - **Merge con la auth (#16, PR #41):** `src/app.ts` quedó como `createApp` de `main` con las rutas web montadas después de `extract`. Con eso fallaban AC-33 (el CSS quedaba detrás de la sesión) y 2 pruebas de auth que esperaban 404 en `/` y `/catalog` porque las rutas aún no existían. TDD: prueba roja de `/assets/*` sin sesión, luego `/assets/*` en las rutas públicas de `requireSession`. Las pruebas de layout entran con una cookie firmada y una BD falsa (corren sin PostgreSQL) y comprueban que sin sesión redirigen a `/login`. La página de login con el Layout queda en #48. Localmente `localhost` resolvía a otro proceso en `[::1]:5433`, así que las pruebas con BD se corrieron con `127.0.0.1`. ~25 minutos.
+
+### 2026-12-06 — #11 Motor de precios: descuentos, accesorios e instalación
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** descuento estándar por componente, descuento adicional por línea con tope del grupo, accesorios (cenefa por tramo, motor, dos vías) e instalación por servicio (AC-04, AC-05, AC-06, AC-09).
+- **Qué produjo:** `netCents` y `priceLine` en `src/domain/pricing/index.ts` (orden de BR-07, desglose `components`, tope en enteros con el menor de los grupos de la línea), `InstallService` y los códigos de instalación del producto en `types.ts`, fixture [DEMO] con servicios, segundo tramo de cenefa, motor y perfil; 28 pruebas nuevas en `tests/pricing/line.test.ts` (tope exacto 1666 bp y 1667 → `DISCOUNT_ABOVE_MAX`, línea mixta con tope 1250). Cobertura 100 % en `src/domain/pricing/`. BR-04/BR-06/BR-07 documentan los nuevos errores y dos pendientes.
+- **Skills / MCP usados:** decoratti-pricing, git-agent-workflow, ai-dev-log, Superpowers TDD y verification-before-completion; orchestration (Orca); advisor antes de implementar.
+- **Problemas de la IA:** el primer borrador elegía el tramo de cenefa más pequeño cuando la línea no traía ancho (per_m2 o fijo); se agregó la validación y su prueba. El advisor señaló que per_m2 debe aplicar el estándar al precio por m² y no reutilizar el importe de lista de `perM2Price`.
+- **Pendientes abiertos:** BR-07 aplica el descuento adicional al subtotal con servicios incluidos, mientras BR-05 dice que los servicios no llevan descuento (P-18); cenefa más ancha que el último tramo; instalación por pieza en rollers por volumen (cantidad en m²) y perfiles por metro lineal quedan fuera.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 25 minutos

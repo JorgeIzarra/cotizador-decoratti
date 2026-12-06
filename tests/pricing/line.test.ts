@@ -38,7 +38,13 @@ describe("precio neto por componente (BR-06.1)", () => {
     expect(r.components).toEqual([
       { kind: "product", id: "roller-demo", listCents: 9000, standardBp: 4000, netCents: 5400 },
       // 127 cm > 122 (48") → tramo 54" (137 cm)
-      { kind: "accessory", id: "valance-54-demo", listCents: 3300, standardBp: 2000, netCents: 2640 },
+      {
+        kind: "accessory",
+        id: "valance-54-demo",
+        listCents: 3300,
+        standardBp: 2000,
+        netCents: 2640,
+      },
       { kind: "accessory", id: "motor-demo", listCents: 15000, standardBp: 2000, netCents: 12000 },
       { kind: "service", id: "roller_motor", listCents: 2500, standardBp: 0, netCents: 2500 },
     ]);
@@ -76,6 +82,11 @@ describe("accesorios (BR-04)", () => {
     expect(pricingError(() => line({ ...roller, widthCm: 138, valance: true })).code).toBe(
       "MEASURE_OUT_OF_RANGE",
     );
+  });
+
+  test("AC-05: cenefa sin ancho válido → INVALID_MEASURE (no elige un tramo al azar)", () => {
+    const noWidth = { productId: "fixed-demo", valance: true };
+    expect(pricingError(() => line(noWidth)).code).toBe("INVALID_MEASURE");
   });
 
   test("AC-05: motorizado suma el motor elegido", () => {

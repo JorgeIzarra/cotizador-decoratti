@@ -20,6 +20,8 @@ export interface Product {
   listPriceCents?: number;
   minAreaCm2?: number;
   includesInstallation: boolean;
+  installServiceCode?: string;
+  installServiceMotorCode?: string;
   discountGroupId: string;
   active: boolean;
 }
@@ -57,9 +59,17 @@ export interface Accessory {
   active: boolean;
 }
 
+export interface InstallService {
+  code: string;
+  name: string;
+  priceCents: number;
+  unit: "piece" | "set";
+}
+
 export interface Catalog {
   discountGroups: DiscountGroup[];
   products: Product[];
   priceGrids: Record<string, PriceGrid>;
   accessories: Accessory[];
+  installServices: InstallService[];
 }

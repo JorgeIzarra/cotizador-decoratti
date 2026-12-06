@@ -37,7 +37,7 @@ Un producto con modelo `fixed` cobra su `list_price_cents` (centavos enteros ≥
 
 | Accesorio | Precio | Aplica a |
 |---|---|---|
-| Cenefa | **Por tramo del ancho del roller** (36", 48", 60" … 192"): se toma el menor tramo ≥ ancho | Rollers |
+| Cenefa | **Por tramo del ancho del roller** (36", 48", 60" … 192"): se toma el menor tramo ≥ ancho; si el ancho supera el último tramo → `MEASURE_OUT_OF_RANGE` [[PENDIENTE: confirmar con la dueña]] | Rollers |
 | Motor | Por tipo (6N, 10N, Doble Fuerza 20N, batería) y nº de lienzos (1–3) | Rollers, cortinas |
 | Control, cargador de batería | Fijo | Motorizados |
 | Motor y control para toldo | Fijo | Toldos |
@@ -67,6 +67,8 @@ Cada **grupo de descuento** tiene `standard_bp` ("cotizar con", descuento están
    `(1 − estándar) × (1 − adicional) ≥ (1 − máximo)` → ejemplo [DEMO] con estándar 40 % y máximo 50 %: adicional máximo ≈ 16.67 %.
    Si la línea mezcla grupos (roller + cenefa + motor), el tope se calcula por componente y se usa el **menor**.
 4. Intentar superar el tope → error `DISCOUNT_ABOVE_MAX` con el máximo permitido. **La IA nunca propone descuentos.**
+   En enteros: adicional máximo (bp) = ⌊(máximo − estándar) × 10000 / (10000 − estándar)⌋ (con estándar 100 % el tope es 100 %). Los servicios no tienen grupo y no entran en el cálculo del tope.
+5. Un descuento adicional que no sea un entero entre 0 y 10000 bp → `INVALID_DISCOUNT`; una cantidad de piezas que no sea un entero ≥ 1 → `INVALID_QUANTITY`.
 
 ## BR-07 Cálculo de una línea
 ```
@@ -74,7 +76,7 @@ componentes   = producto (grid | per_m2 | fixed) + accesorios + servicios de ins
 neto_i        = round(lista_i × (1 − estándar_i))         # servicios: neto = lista
 unitario      = Σ neto_i                                   # precio único que ve el cliente
 subtotal_lín  = unitario × cantidad                        # per_m2: cantidad = m² (2 decimales)
-desc_adic     = round(subtotal_lín × adicional)            # ≤ tope (BR-06)
+desc_adic     = round(subtotal_lín × adicional)            # ≤ tope (BR-06); incluye servicios [[PENDIENTE: P-18]]
 total_línea   = subtotal_lín − desc_adic
 ```
 El desglose de componentes se guarda en `price_snapshot` (no se muestra al cliente).

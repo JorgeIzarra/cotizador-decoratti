@@ -189,11 +189,41 @@ export const demoCatalog: Catalog = {
     },
   ],
   installServices: [
-    { code: "roller_manual", name: "Instalación roller manual [DEMO]", priceCents: 1500, unit: "piece" },
-    { code: "roller_motor", name: "Instalación roller motorizado [DEMO]", priceCents: 2500, unit: "piece" },
-    { code: "curtain_manual", name: "Instalación cortina manual [DEMO]", priceCents: 2000, unit: "piece" },
-    { code: "curtain_motor", name: "Instalación cortina motorizada [DEMO]", priceCents: 3000, unit: "piece" },
-    { code: "awning_manual", name: "Instalación toldo manual [DEMO]", priceCents: 5000, unit: "piece" },
-    { code: "awning_motor", name: "Instalación toldo motorizado [DEMO]", priceCents: 7500, unit: "piece" },
+    {
+      code: "roller_manual",
+      name: "Instalación roller manual [DEMO]",
+      priceCents: 1500,
+      unit: "piece",
+    },
+    {
+      code: "roller_motor",
+      name: "Instalación roller motorizado [DEMO]",
+      priceCents: 2500,
+      unit: "piece",
+    },
+    {
+      code: "curtain_manual",
+      name: "Instalación cortina manual [DEMO]",
+      priceCents: 2000,
+      unit: "piece",
+    },
+    {
+      code: "curtain_motor",
+      name: "Instalación cortina motorizada [DEMO]",
+      priceCents: 3000,
+      unit: "piece",
+    },
+    {
+      code: "awning_manual",
+      name: "Instalación toldo manual [DEMO]",
+      priceCents: 5000,
+      unit: "piece",
+    },
+    {
+      code: "awning_motor",
+      name: "Instalación toldo motorizado [DEMO]",
+      priceCents: 7500,
+      unit: "piece",
+    },
   ],
 };

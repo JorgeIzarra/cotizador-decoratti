@@ -3,6 +3,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 ### Añadido
+- Motor de precios: cálculo de una línea (BR-07) con precio neto por componente según el descuento estándar de su grupo, cenefa por tramo de ancho, accesorios elegidos (motor, control…), riel dos vías, servicio de instalación manual o motorizado según el producto y descuento adicional por línea con tope del grupo (`DISCOUNT_ABOVE_MAX` con el máximo permitido); desglose `components` para `price_snapshot` (#11).
 - Layout base responsivo móvil primero (390×844) con Hono JSX + htmx (`hx-boost`): barra inferior Cotizaciones / Nueva / Catálogo, navegación superior en escritorio, páginas vacías de `/`, `/quotes/new` y `/catalog`, `PRODUCT.md` y `DESIGN.md` de Impeccable y prueba AC-33 por ruta (#17).
 - Inicio y cierre de sesión con contraseña (argon2id), cookie de sesión firmada, roles `admin`/`staff`, protección CSRF y admin inicial creado por `db:seed` desde el entorno. Todas las rutas salvo `/login`, `/health` y los estáticos `/assets/*` exigen sesión. Límite de 5 intentos fallidos de login por correo cada 15 minutos; origen público configurable (`APP_ORIGIN`) para CSRF; `SESSION_SECRET` de al menos 32 caracteres (#16).
 - Módulo IA: `POST /api/extract` convierte texto libre en líneas validadas con Zod vía OpenRouter (prompt versionado sin precios, 1 reintento, `AI_UNAVAILABLE` → carga manual, descarte de precios/descuentos, flags `missing`/`uncertain`) (#21).
