@@ -93,6 +93,21 @@ total     = subtotal + itbms
 ```
 Casos de prueba: 100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]. Se verificó contra cotizaciones reales (valores en `PRIVATE_DATA_DIR`).
 
+**Contrato en el motor** (`src/domain/pricing`, puro, todo en enteros):
+```ts
+quoteTotals(
+  lines: { totalCents: number }[],          // resultados de priceLine o de price_snapshot congelado
+  settings: {
+    zoneSurchargeCents: number;             // zones.surcharge_cents de la zona de la cotización; 0 sin zona
+    extraVisits: number;                    // visitas además de la primera (quotes.extra_visits)
+    visitPriceCents: number;                // settings.visit_price_cents
+    itbmsBp: number;                        // settings.itbms_bp (700 = 7 %)
+  },
+): QuoteAmounts  // { linesTotalCents; zoneSurchargeCents; visitsCents; subtotalCents; itbmsCents; totalCents }
+itbmsCents(subtotalCents, itbmsBp)          // round(subtotal × itbmsBp / 10 000) half-up
+```
+Los campos de `QuoteAmounts` son las columnas homónimas de `quotes`; el `QuoteTotals` de la API (`specs/api.md`) = `lines[]` + `QuoteAmounts`. `extraVisits` negativo o no entero → `PricingError("INVALID_QUANTITY")` (4xx). Montos o ajustes negativos o no enteros, `itbmsBp` > 10 000 o un monto (suma de líneas, visitas, subtotal o total) mayor que 2 147 483 647 (int4 de `quotes`) → `Error` genérico (dato inválido, 500), nunca `PricingError`. No hay descuento a nivel de cotización: zona y visitas se cobran completas. Quien llama lee la zona y los ajustes de la BD.
+
 ## BR-09 Zona y visitas
 - Recargo **fijo por cotización** según zona: Ciudad de Panamá $0; Panamá Oeste, Colón, Interior: [DEMO] hasta [[P-06]].
 - Primera visita de medición **gratis**; cada adicional: [DEMO] $15 hasta [[P-06]].
