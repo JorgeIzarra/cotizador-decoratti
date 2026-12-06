@@ -1,6 +1,8 @@
-// Seed mínimo [DEMO]: solo ajustes generales. El catálogo DEMO llega con su propio issue (fase 2).
+// Seed mínimo [DEMO]: ajustes generales y admin inicial. El catálogo DEMO llega con su propio issue.
+import { z } from "zod";
+import { normalizeEmail } from "../api/auth";
 import { db, sql } from "./client";
-import { settings } from "./schema";
+import { settings, users } from "./schema";
 
 const DEMO_SETTINGS = [
   { key: "itbms_bp", value: 700 },
@@ -14,8 +16,38 @@ export async function seedDemo(database = db) {
   await database.insert(settings).values(DEMO_SETTINGS).onConflictDoNothing();
 }
 
+const adminEnv = z.object({
+  ADMIN_EMAIL: normalizeEmail,
+  ADMIN_PASSWORD: z.string().min(12).max(200),
+  ADMIN_NAME: z.string().trim().optional(),
+});
+
+/** Crea el admin inicial desde el entorno. Si el correo ya existe no lo toca. */
+export async function seedAdmin(database = db, env: Record<string, string | undefined> = Bun.env) {
+  if (!env.ADMIN_EMAIL && !env.ADMIN_PASSWORD) return false;
+  const parsed = adminEnv.safeParse(env);
+  if (!parsed.success) {
+    // Solo los nombres de las variables: nunca sus valores.
+    const fields = parsed.error.issues.map((i) => i.path.join(".")).join(", ");
+    throw new Error(`Variables inválidas para el admin inicial: ${fields}`);
+  }
+  const { ADMIN_EMAIL: email, ADMIN_PASSWORD: password, ADMIN_NAME: name } = parsed.data;
+  await database
+    .insert(users)
+    .values({
+      email,
+      name: name || "Administradora",
+      passwordHash: await Bun.password.hash(password),
+      role: "admin",
+    })
+    .onConflictDoNothing({ target: users.email });
+  return true;
+}
+
 if (import.meta.main) {
   await seedDemo();
+  const admin = await seedAdmin();
   await sql.close();
+  if (!admin) console.warn("Sin ADMIN_EMAIL/ADMIN_PASSWORD: no se creó el admin inicial");
   console.log(`Seed [DEMO]: ${DEMO_SETTINGS.length} ajustes`);
 }

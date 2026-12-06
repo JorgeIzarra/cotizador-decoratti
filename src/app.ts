@@ -1,8 +1,36 @@
 import { Hono } from "hono";
+import { csrf } from "hono/csrf";
+import {
+  type AuthDeps,
+  type AuthEnv,
+  createAuthRoutes,
+  requireRole,
+  requireSession,
+} from "./api/auth";
 import { extract } from "./api/extract";
 import { health } from "./api/health";
+import { db } from "./db/client";
 
-export const app = new Hono();
+export const isProduction = () => process.env.NODE_ENV === "production" || !!process.env.RENDER;
 
-app.route("/", health);
-app.route("/", extract);
+export function createApp(
+  deps: AuthDeps = {
+    db,
+    secret: process.env.SESSION_SECRET,
+    secure: isProduction(),
+    origin: process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL,
+  },
+) {
+  const app = new Hono<AuthEnv>();
+  // Los middlewares van antes que las rutas: todo lo que se monte después queda cubierto.
+  // Sin origen configurado (local) compara contra la URL de la petición.
+  app.use(csrf(deps.origin ? { origin: new URL(deps.origin).origin } : undefined));
+  app.use(requireSession(deps));
+  app.use("/catalog/*", requireRole("admin")); // incluye /catalog (AC-17)
+  app.route("/", health);
+  app.route("/", createAuthRoutes(deps));
+  app.route("/", extract);
+  return app;
+}
+
+export const app = createApp();

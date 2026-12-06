@@ -6,7 +6,8 @@
 ## Web (HTML)
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET/POST | `/login`, `/logout` | Sesión |
+| GET/POST | `/login` | Formulario e inicio de sesión (`email`, `password`) |
+| POST | `/logout` | Cierra la sesión y redirige a `/login` |
 | GET | `/` | Historial de cotizaciones (filtro por estado) |
 | GET | `/quotes/new` | Formulario: cliente + texto libre |
 | POST | `/quotes/extract` | Texto → líneas propuestas por la IA (fragmento htmx) |
@@ -17,11 +18,21 @@
 | POST | `/catalog/:id/adjust` | Ajuste masivo ±X % de una línea (admin) |
 | POST | `/catalog/import` | Importar lista digitalizada (JSON validado) (admin) |
 
+## Sesión y roles (#16)
+- Contraseñas con `Bun.password` (argon2id). Correo sin distinguir mayúsculas. Credenciales malas → 401 con un mensaje genérico (no revela si el correo existe).
+- Sesión: cookie `session` **firmada** (HMAC-SHA256 con `SESSION_SECRET`, mínimo 32 caracteres; p. ej. `openssl rand -base64 32`) con id de usuario y vencimiento (7 días, verificado en el servidor); `HttpOnly`, `SameSite=Lax`, `Secure` en producción. El usuario y su rol se leen de la BD en cada petición.
+- Límite conocido: no hay revocación en el servidor. `/logout` borra la cookie del navegador; una copia robada sirve hasta vencer. Rotar `SESSION_SECRET` cierra todas las sesiones.
+- Sin sesión: `/api/*` y `/mcp` → 401 `UNAUTHORIZED`; el resto → 302 a `/login` (peticiones htmx: 401 con `HX-Redirect: /login`).
+- Roles: `/catalog` y `/catalog/*` solo `admin`; `staff` → 403 (página HTML; JSON `FORBIDDEN` solo bajo `/api/*` y `/mcp`).
+- Los formularios `POST` de otro origen se rechazan con 403 (CSRF). El origen público se toma de `APP_ORIGIN` o, si está vacío, de `RENDER_EXTERNAL_URL`; sin ninguno se compara con la URL de la petición (desarrollo local).
+- Límite de intentos: tras 5 fallos en 15 minutos para un mismo correo, `POST /login` responde 429 hasta que pase la ventana; un acierto reinicia el contador. Se guarda en memoria (una sola instancia).
+- Usuario admin inicial: `bun run db:seed` lo crea desde `ADMIN_EMAIL`, `ADMIN_PASSWORD` (mínimo 12 caracteres) y `ADMIN_NAME` (opcional). Si el correo ya existe no lo modifica.
+
 ## JSON
 | Método | Ruta | Cuerpo / respuesta |
 |---|---|---|
 | GET | `/health` | `{ ok: true, db: "up" \| "down" \| "unknown" }` — `down` si la BD no responde; `unknown` sin `DATABASE_URL` |
-| POST | `/api/extract` | `{ text }` (1–2000 caracteres) → `{ lines: ExtractedLine[] }`; 400 `VALIDATION_ERROR` si el cuerpo no es válido; 503 `AI_UNAVAILABLE` si el LLM falla, se agota el timeout (20 s) o devuelve dos respuestas inválidas (se reintenta 1 vez con el error de Zod) → carga manual. `productId` lo resuelve el código, nunca el LLM; `quantity`, `widthCm`, `heightCm` en `null` llevan flag `missing`. [[PENDIENTE: exigir sesión al llegar la auth (#16)]] |
+| POST | `/api/extract` | `{ text }` (1–2000 caracteres) → `{ lines: ExtractedLine[] }`; 400 `VALIDATION_ERROR` si el cuerpo no es válido; 503 `AI_UNAVAILABLE` si el LLM falla, se agota el timeout (20 s) o devuelve dos respuestas inválidas (se reintenta 1 vez con el error de Zod) → carga manual. `productId` lo resuelve el código, nunca el LLM; `quantity`, `widthCm`, `heightCm` en `null` llevan flag `missing`. Requiere sesión. |
 | POST | `/api/quotes/preview` | `{ lines: LineInput[], zoneId, extraVisits }` → `QuoteTotals` (no guarda) |
 | POST | `/api/quotes` | crea borrador → `Quote` |
 | GET | `/api/quotes?status=` | lista |
@@ -68,7 +79,7 @@ type QuoteTotals = {
 ```
 
 ## Errores
-`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "INVALID_MEASURE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "DISCOUNT_ABOVE_MAX" | "AI_UNAVAILABLE" | "UNAUTHORIZED", message, details? } }`
+`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "INVALID_MEASURE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "DISCOUNT_ABOVE_MAX" | "AI_UNAVAILABLE" | "UNAUTHORIZED" | "FORBIDDEN", message, details? } }`
 
 ## Servidor MCP (`/mcp`, transporte HTTP streamable)
 | Herramienta | Entrada | Salida |

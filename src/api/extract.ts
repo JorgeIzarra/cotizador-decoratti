@@ -8,7 +8,7 @@ const bodySchema = z.object({ text: z.string().trim().min(1).max(2000) });
 
 /**
  * POST /api/extract: { text } → { lines: ExtractedLine[] } (specs/api.md).
- * [[PENDIENTE: exigir sesión cuando llegue el middleware de auth (#16)]]
+ * Exige sesión: `createApp` la monta detrás de `requireSession`.
  */
 export function createExtract(deps: ExtractDeps) {
   const route = new Hono();
