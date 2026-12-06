@@ -46,7 +46,7 @@ describe("modelo grid (BR-02)", () => {
     expect(gridListPrice(grids, "roller-demo", 127, 254)).toBe(9000);
   });
 
-  test("AC-02: medida entre columnas usa la siguiente mayor (139 cm = 54.7\" → 55\")", () => {
+  test('AC-02: medida entre columnas usa la siguiente mayor (139 cm = 54.7" → 55")', () => {
     // 150 cm = 59.06" → fila 60"
     expect(gridListPrice(grids, "roller-demo", 139, 150)).toBe(7800);
   });

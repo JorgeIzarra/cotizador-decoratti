@@ -1,0 +1,78 @@
+// Pure pricing engine (BR-02..BR-04, BR-10). Integers only: cents, cm, cm², basis points.
+import type { Accessory, PriceGrid, Product } from "./types";
+
+export type * from "./types";
+
+export type PricingErrorCode = "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE";
+
+export class PricingError extends Error {
+  constructor(readonly code: PricingErrorCode) {
+    super(code);
+    this.name = "PricingError";
+  }
+}
+
+/** round(numerator / denominator) half-up, for non-negative integers (BR-10). */
+export const roundHalfUp = (numerator: number, denominator: number): number =>
+  Math.floor((2 * numerator + denominator) / (2 * denominator));
+
+// Smallest column/row ≥ measure (provisional P-16). Inches compared as cm×100 vs in×254.
+const pickIndex = (values: number[], cm: number, unit: PriceGrid["unit"]): number => {
+  const i =
+    unit === "inch"
+      ? values.findIndex((v) => v * 254 >= cm * 100)
+      : values.findIndex((v) => v >= cm);
+  if (i === -1) throw new PricingError("MEASURE_OUT_OF_RANGE");
+  return i;
+};
+
+/** List price in cents for a `grid` product (BR-02), including derived grids (Ripple Fold). */
+export function gridListPrice(
+  grids: Record<string, PriceGrid>,
+  productId: string,
+  widthCm: number,
+  heightCm: number,
+): number {
+  const grid = grids[productId];
+  if (!grid) throw new Error(`Sin tabla de precios para ${productId}`);
+  if (grid.derivedFrom) {
+    const base = gridListPrice(grids, grid.derivedFrom, widthCm, heightCm);
+    return base + roundHalfUp(base * (grid.derivedMarkupBp ?? 0), 10_000);
+  }
+  const col = pickIndex(grid.widths, widthCm, grid.unit);
+  const row = pickIndex(grid.heights, heightCm, grid.unit);
+  const cell = grid.cells[row]?.[col];
+  if (cell == null) throw new PricingError("MEASURE_NOT_AVAILABLE");
+  return cell;
+}
+
+export interface PerM2Price {
+  areaCm2: number;
+  chargedAreaCm2: number;
+  /** Quantity shown on the quote: m² × 100, half-up to 0.01 m² (BR-03). */
+  quantityHundredthsM2: number;
+  amountCents: number;
+}
+
+/** `per_m2` product (BR-03): minimum area, quantity in m² with 2 decimals. */
+export function perM2Price(product: Product, widthCm: number, heightCm: number): PerM2Price {
+  if (product.pricePerM2Cents === undefined)
+    throw new Error(`Sin precio por m² para ${product.id}`);
+  const areaCm2 = widthCm * heightCm;
+  const chargedAreaCm2 = Math.max(areaCm2, product.minAreaCm2 ?? 0);
+  const quantityHundredthsM2 = roundHalfUp(chargedAreaCm2, 100); // 0.01 m² = 100 cm²
+  return {
+    areaCm2,
+    chargedAreaCm2,
+    quantityHundredthsM2,
+    amountCents: roundHalfUp(product.pricePerM2Cents * quantityHundredthsM2, 100),
+  };
+}
+
+/** `fixed` accessory (BR-04). Tier-by-width and per-linear-meter pricing are not fixed. */
+export function fixedPrice(accessory: Accessory): number {
+  if (accessory.pricing !== "fixed") {
+    throw new Error(`${accessory.id} usa precio ${accessory.pricing}, no fijo`);
+  }
+  return accessory.listPriceCents;
+}
