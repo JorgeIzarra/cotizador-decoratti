@@ -78,6 +78,16 @@ describe.skipIf(!reachable)("AC-14: importador del catálogo (BD real)", () => {
     const roller = catalog.products.find((p) => p.id === rollerId);
     expect(roller).toMatchObject({ category: "roller", pricingModel: "grid", active: true });
     expect(roller?.discountGroupId).toBe(catalogId("rollers"));
+    expect(roller).toMatchObject({
+      installServiceCode: "roller_manual",
+      installServiceMotorCode: "roller_motor",
+    });
+    expect(catalog.installServices).toContainEqual({
+      code: "roller_manual",
+      name: "Instalación roller manual [DEMO]",
+      priceCents: 1500,
+      unit: "piece",
+    });
     expect(catalog.priceGrids[rollerId]?.cells[4]).toEqual([
       6000,
       6750,

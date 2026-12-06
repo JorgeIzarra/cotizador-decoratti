@@ -149,4 +149,5 @@ export const demoCatalog: Catalog = {
       active: true,
     },
   ],
+  installServices: [],
 };
