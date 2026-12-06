@@ -219,3 +219,14 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 15 minutos
 - **Revisiones (claude/review y segunda revisión, aprobadas con observaciones):** el tipo `QuoteTotals` del motor chocaba con el de `specs/api.md` → `QuoteAmounts`; BR-08 citaba P-18 sin corresponder; topes int4 de `quotes` e `itbmsBp` ≤ 10 000; las pruebas de datos inválidos ahora comprueban que no son `PricingError` (contrato 4xx/500) y cubren `itbmsBp` 0 y 7.5 y `totalCents` 1.5; AC-10/AC-11 en 🟨 hasta #19. TDD: 2 pruebas rojas y luego verdes. ~10 minutos.
+
+### 2026-12-06 — #19 Cotizaciones: borrador, congelado de precios, estados, vigencia y numeración
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** borrador con número correlativo seguro ante concurrencia, congelado de precios, estados, vigencia y re-cotización (AC-18 a AC-21), con el servidor recalculando todo y re-resolviendo `productId` (PENDIENTE de #22); totales de #12 conectados cuando #54 entró en `main`.
+- **Qué produjo:** `src/domain/quotes.ts` (transiciones, vigencia, fecha de Panamá), `src/db/quotes.ts` (servicio: Zod estricto, `loadCatalog` + `priceLine`, número con `UPDATE … RETURNING` sobre `settings` en la transacción, vencimiento perezoso, compare-and-set de estados, `quoteTotals` con zona y ajustes de la BD), `src/api/quotes.ts` (rutas JSON), specs BR-11/BR-13/api.md/data-model; 19 pruebas (4 unitarias, 15 con BD real y la API).
+- **Skills / MCP usados:** git-agent-workflow, decoratti-pricing, spec-first, ai-dev-log, Superpowers TDD y verification-before-completion; orchestration (Orca); advisor antes de implementar y antes del PR.
+- **Problemas de la IA:** el advisor detectó que re-cotizar compartía la fila del cliente, así que editar el nuevo borrador cambiaba el cliente de la cotización final; se corrigió copiando el cliente (rojo → verde). Para comprobar que AC-21 no era vacía se cambió el número por un `SELECT` + `UPDATE` sin bloqueo: la prueba falló por la restricción única y se revirtió.
+- **Entorno:** con el `.env` del worktree (`localhost`) Bun resuelve `::1` y las pruebas de BD se **saltan en silencio**; se corrió con `DATABASE_URL=…@127.0.0.1:5433/…`.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 60 minutos
