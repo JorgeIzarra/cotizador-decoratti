@@ -23,12 +23,12 @@ const assertMeasures = (widthCm: number, heightCm: number): void => {
   }
 };
 
-// Smallest column/row ≥ measure (provisional P-16). Inches compared as cm×100 vs in×254.
+// Smallest column/row ≥ measure (provisional P-16). Integer compare: cm×100 vs in×254; cm vs round(m×100).
 const pickIndex = (values: number[], cm: number, unit: PriceGrid["unit"]): number => {
   const i =
     unit === "inch"
       ? values.findIndex((v) => v * 254 >= cm * 100)
-      : values.findIndex((v) => v >= cm);
+      : values.findIndex((v) => Math.round(v * 100) >= cm);
   if (i === -1) throw new PricingError("MEASURE_OUT_OF_RANGE");
   return i;
 };
@@ -63,12 +63,22 @@ export interface PerM2Price {
   amountCents: number;
 }
 
-/** `per_m2` product (BR-03): minimum area, quantity in m² with 2 decimals. */
-export function perM2Price(product: Product, widthCm: number, heightCm: number): PerM2Price {
+export interface Piece {
+  widthCm: number;
+  heightCm: number;
+}
+
+/** `per_m2` line (BR-03): pieces add their areas, minimum area, quantity in m² with 2 decimals. */
+export function perM2Price(product: Product, pieces: readonly Piece[]): PerM2Price {
   if (product.pricePerM2Cents === undefined)
     throw new Error(`Sin precio por m² para ${product.id}`);
-  assertMeasures(widthCm, heightCm);
-  const areaCm2 = widthCm * heightCm;
+  if (pieces.length === 0) throw new PricingError("INVALID_MEASURE");
+  let areaCm2 = 0;
+  for (const { widthCm, heightCm } of pieces) {
+    assertMeasures(widthCm, heightCm);
+    areaCm2 += widthCm * heightCm;
+  }
+  // Minimum over the line's total area (provisional P-25: per piece not confirmed).
   const chargedAreaCm2 = Math.max(areaCm2, product.minAreaCm2 ?? 0);
   const quantityHundredthsM2 = roundHalfUp(chargedAreaCm2, 100); // 0.01 m² = 100 cm²
   return {

@@ -23,7 +23,7 @@ export interface Product {
   active: boolean;
 }
 
-// unit "inch": widths/heights in inches. unit "meter": values stored in cm (data-model: "cm para toldos").
+// unit "inch": widths/heights in inches. unit "meter": in meters (awnings, D-11); input is always cm.
 export interface PriceGrid {
   productId: string;
   unit: "inch" | "meter";

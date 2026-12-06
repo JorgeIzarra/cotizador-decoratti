@@ -80,5 +80,6 @@
 - **Skills / MCP usados:** decoratti-pricing, git-agent-workflow, spec-first, ai-dev-log, superpowers:test-driven-development, superpowers:verification-before-completion, orchestration (Orca)
 - **Problemas de la IA:** la primera versión de la prueba de dos vías (AC-08) sumaba los precios dentro de la propia prueba, así que no probaba código del motor; la revisión previa (advisor) lo detectó y quedó como prueba parcial del cargo fijo. El commit rojo no pasó por Biome (faltaba `bun install` en el worktree); se formateó en el commit verde.
 - **Revisión (copilot):** el motor aceptaba medidas en 0, negativas, decimales o NaN (tomaba la primera columna o el área mínima en silencio). Se corrigió con TDD: 15 pruebas rojas y luego `INVALID_MEASURE` (agregado a BR-02 y api.md).
-- **Intervención humana:** pendiente de revisión
-- **Tiempo aprox.:** 40 minutos
+- **Respuestas de la dueña (Jorge):** mallas con mínimo 4 m², piezas de una línea de m² que suman áreas y toldos en cm contra tabla en metros. Spec primero (D-06, D-11, BR-02, BR-03, AC-07, P-25 nuevo), luego 10 pruebas rojas y el código. El cambio rompía el ejemplo de AC-07 (malla de 2.35 m² ahora se cobra 4.00 m²) y la comparación `metros × 100` en float (2.55 × 100 = 254.99…), atrapada con una prueba.
+- **Intervención humana:** Jorge trajo las respuestas de la dueña; pendiente de revisión
+- **Tiempo aprox.:** 60 minutos
