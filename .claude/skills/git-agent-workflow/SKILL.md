@@ -37,7 +37,7 @@ Co-Authored-By: <ver abajo>
 - Cuerpo: plantilla `.github/pull_request_template.md` completa, con `Closes #N`.
 - Etiquetas: `agent:claude` | `agent:opencode` | `agent:copilot` | `human`, más `area:*`.
 - **Revisión cruzada:** PR de Claude → lo revisa OpenCode; PR de OpenCode → lo revisa Claude; PR de Copilot → lo revisa Claude. **Copilot** hace además la segunda revisión de todo PR de Claude u OpenCode. La revisión se deja como **comentario** en el PR (`gh pr review --comment` o `gh pr comment`) empezando por `Revisión de <agente>/review:` y usando el checklist de la plantilla.
-- El agente **nunca** hace merge. Jorge hace *squash merge* cuando el CI está en verde y hay revisión.
+- El agente **nunca** hace merge. Jorge hace **merge commit** ("Create a merge commit") cuando el CI está en verde y hay revisión. Nunca squash ni rebase: se perderían los commits por agente, sus trailers y la secuencia TDD. Las ramas no se borran al hacer merge (evidencia de uso de ramas).
 
 ## Issues
 - Título en imperativo; cuerpo con contexto, criterios de aceptación (IDs AC-xx), spec relacionado y etiqueta `agent:*`.

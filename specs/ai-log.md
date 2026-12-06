@@ -62,6 +62,16 @@
 - **Intervención humana:** Jorge pidió registrar el repo en Orca; pendiente de revisión
 - **Tiempo aprox.:** 15 minutos
 
+### 2026-12-05 — #37 Merge commits en lugar de squash
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol planner
+- **Fase:** requerimientos
+- **Qué se pidió:** dejar de usar squash merge para conservar los commits por agente.
+- **Qué produjo:** repo configurado solo con merge commits y sin borrado automático de ramas; CONTEXTO_PROYECTO.md §5/§12 y skill git-agent-workflow actualizados.
+- **Skills / MCP usados:** git-agent-workflow, spec-first
+- **Problemas de la IA:** la planificación original indicaba squash merge; lo detectó Claude en claude.ai al repasar los criterios de evaluación.
+- **Intervención humana:** Jorge trajo la recomendación; pendiente de revisión
+- **Tiempo aprox.:** 5 minutos
+
 ### 2026-12-05 — #6 PostgreSQL local + Drizzle + migración inicial
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
 - **Fase:** desarrollo
