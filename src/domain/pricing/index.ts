@@ -3,7 +3,7 @@ import type { Accessory, PriceGrid, Product } from "./types";
 
 export type * from "./types";
 
-export type PricingErrorCode = "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE";
+export type PricingErrorCode = "INVALID_MEASURE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE";
 
 export class PricingError extends Error {
   constructor(readonly code: PricingErrorCode) {
@@ -15,6 +15,13 @@ export class PricingError extends Error {
 /** round(numerator / denominator) half-up, for non-negative integers (BR-10). */
 export const roundHalfUp = (numerator: number, denominator: number): number =>
   Math.floor((2 * numerator + denominator) / (2 * denominator));
+
+// Measures come from the user or the AI: whole cm ≥ 1 (data-model CHECK), else the integer math breaks.
+const assertMeasures = (widthCm: number, heightCm: number): void => {
+  for (const cm of [widthCm, heightCm]) {
+    if (!Number.isSafeInteger(cm) || cm < 1) throw new PricingError("INVALID_MEASURE");
+  }
+};
 
 // Smallest column/row ≥ measure (provisional P-16). Inches compared as cm×100 vs in×254.
 const pickIndex = (values: number[], cm: number, unit: PriceGrid["unit"]): number => {
@@ -33,6 +40,7 @@ export function gridListPrice(
   widthCm: number,
   heightCm: number,
 ): number {
+  assertMeasures(widthCm, heightCm);
   const grid = grids[productId];
   if (!grid) throw new Error(`Sin tabla de precios para ${productId}`);
   if (grid.derivedFrom) {
@@ -59,6 +67,7 @@ export interface PerM2Price {
 export function perM2Price(product: Product, widthCm: number, heightCm: number): PerM2Price {
   if (product.pricePerM2Cents === undefined)
     throw new Error(`Sin precio por m² para ${product.id}`);
+  assertMeasures(widthCm, heightCm);
   const areaCm2 = widthCm * heightCm;
   const chargedAreaCm2 = Math.max(areaCm2, product.minAreaCm2 ?? 0);
   const quantityHundredthsM2 = roundHalfUp(chargedAreaCm2, 100); // 0.01 m² = 100 cm²

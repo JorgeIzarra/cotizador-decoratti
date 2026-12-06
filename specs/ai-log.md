@@ -79,5 +79,6 @@
 - **Qué produjo:** `src/domain/pricing/` (`gridListPrice`, `perM2Price`, `fixedPrice`, `roundHalfUp`, `PricingError`, tipos del catálogo), `tests/fixtures/catalog.ts` [DEMO] y `tests/pricing/engine.test.ts` (22 pruebas; AC-01, AC-02, AC-03, AC-07, AC-08 y bordes). Cobertura de `src/domain/pricing/index.ts`: 100 %. Commits separados rojo → verde.
 - **Skills / MCP usados:** decoratti-pricing, git-agent-workflow, spec-first, ai-dev-log, superpowers:test-driven-development, superpowers:verification-before-completion, orchestration (Orca)
 - **Problemas de la IA:** la primera versión de la prueba de dos vías (AC-08) sumaba los precios dentro de la propia prueba, así que no probaba código del motor; la revisión previa (advisor) lo detectó y quedó como prueba parcial del cargo fijo. El commit rojo no pasó por Biome (faltaba `bun install` en el worktree); se formateó en el commit verde.
+- **Revisión (copilot):** el motor aceptaba medidas en 0, negativas, decimales o NaN (tomaba la primera columna o el área mínima en silencio). Se corrigió con TDD: 15 pruebas rojas y luego `INVALID_MEASURE` (agregado a BR-02 y api.md).
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 40 minutos

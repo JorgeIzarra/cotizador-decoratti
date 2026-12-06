@@ -20,6 +20,7 @@ Los productos no se borran: se desactivan.
 
 ## BR-02 Modelo `grid` (tabla ancho × alto)
 - La tabla tiene una lista ordenada de **anchos** y de **altos** (en pulgadas o en metros) y una celda de **precio de lista** por combinación; una celda vacía = medida no fabricable.
+- Las medidas de entrada son centímetros **enteros ≥ 1** (vienen de la dueña o de la IA); cero, negativos, decimales o NaN → error `INVALID_MEASURE` (aplica también a `per_m2`).
 - Conversión desde cm: pulgadas = cm / 2.54; metros = cm / 100. Para evitar float se compara en enteros (`cm × 100` contra `pulgadas × 254`).
 - Selección **provisional** [[P-16]]: se toma la **menor columna ≥ ancho** y la **menor fila ≥ alto**.
 - Si la medida supera el máximo de la tabla → error `MEASURE_OUT_OF_RANGE`; si la celda está vacía → `MEASURE_NOT_AVAILABLE`. La dueña puede entonces cargar un precio manual en la línea (queda marcado `manual_price`).
