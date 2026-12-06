@@ -184,7 +184,7 @@ async function insertDraft(
   database: Db,
   userId: string,
   data: {
-    customer: z.infer<typeof customerSchema> | { id: string };
+    customer: typeof customers.$inferInsert;
     lines: readonly ParsedLine[];
     sourceText?: string | null;
     validUntil?: string;
@@ -195,10 +195,12 @@ async function insertDraft(
   const lines = priceLines(await loadCatalog(database), data.lines);
   const validUntil = data.validUntil ?? addDays(today, await validityDays(database));
   const id = await database.transaction(async (tx) => {
-    const customerId =
-      "id" in data.customer
-        ? data.customer.id
-        : (await tx.insert(customers).values(data.customer).returning({ id: customers.id }))[0]?.id;
+    // Fila propia por cotización: editar un borrador nunca cambia el cliente de otra (BR-12).
+    const [customer] = await tx
+      .insert(customers)
+      .values(data.customer)
+      .returning({ id: customers.id });
+    const customerId = customer?.id;
     const [quote] = await tx
       .insert(quotes)
       .values({
@@ -310,7 +312,7 @@ export async function changeStatus(database: Db, id: string, to: QuoteStatus, to
   return getQuote(database, id, today);
 }
 
-/** Re-cotizar una vencida (BR-11): nueva cotización, mismo cliente y líneas, precios vigentes. */
+/** Re-cotizar una vencida (BR-11): nueva cotización con copia del cliente, mismas líneas y precios vigentes. */
 export async function requote(database: Db, id: string, userId: string, today: string) {
   const old = await getQuote(database, id, today);
   if (old.status !== "expired") throw invalidState(old.status);
@@ -319,7 +321,7 @@ export async function requote(database: Db, id: string, userId: string, today: s
     database,
     userId,
     {
-      customer: { id: old.customerId },
+      customer: { ...old.customer, id: undefined },
       lines: parse(z.array(lineSchema), lines),
       sourceText: old.sourceText,
     },

@@ -106,7 +106,7 @@ Casos de prueba: 100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]. Se ver
 - Vigencia por defecto **15 días** desde la emisión (`settings.validity_days`, editable por cotización). Se muestra en el PDF.
 - La fecha de emisión es la de **America/Panama** (el servidor corre en UTC). `valid_until` es el **último día válido**: vence cuando la fecha de Panamá es posterior (`valid_until < hoy`).
 - Cada línea guarda copia de precios, descuentos y desglose (`price_snapshot`: la entrada al motor y su resultado). Cambiar el catálogo **no** altera cotizaciones existentes; solo editar un borrador recalcula sus líneas con el catálogo vigente.
-- Vencida → estado `expired` (se aplica al leer o cambiar cotizaciones, sin tarea programada); se puede **re-cotizar** con precios vigentes (crea una nueva cotización, con número nuevo, mismo cliente y mismas líneas de entrada).
+- Vencida → estado `expired` (se aplica al leer o cambiar cotizaciones, sin tarea programada); se puede **re-cotizar** con precios vigentes (crea una nueva cotización, con número nuevo, una copia de los datos del cliente y las mismas líneas de entrada).
 
 ## BR-12 Estados
 ```
