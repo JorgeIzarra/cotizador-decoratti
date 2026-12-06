@@ -50,6 +50,8 @@ type ExtractedLine = {
   flags: { field: string; kind: "missing" | "uncertain"; reason: string }[];
   // Producto sin coincidencia única en el catálogo → un solo flag { field: "productId", kind: "uncertain" },
   // puesto por el código; los flags del LLM sobre productQuery/productId se ignoran.
+  // productQuery/room/fabric/motorHint con montos se conservan con flag uncertain; el reason de un
+  // flag del LLM con montos se reemplaza por un motivo genérico (AC-25).
 };  // Sin precios ni descuentos: si el LLM los devuelve, se descartan (BR-15)
 
 type LineInput = {                   // lo que la dueña confirma y se envía al motor
