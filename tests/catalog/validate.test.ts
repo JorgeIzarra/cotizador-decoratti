@@ -10,12 +10,22 @@ const gridProduct = {
   name: "Roller [DEMO]",
   pricingModel: "grid",
   discountGroup: "g",
-  grid: { unit: "inch", widths: [30, 40], heights: [36, 48], cells: [[100, 200], [300, null]] },
+  grid: {
+    unit: "inch",
+    widths: [30, 40],
+    heights: [36, 48],
+    cells: [
+      [100, 200],
+      [300, null],
+    ],
+  },
 };
 
 /** Valida un catálogo de un solo archivo con el producto modificado. */
 function parseWith(product: Record<string, unknown>, extra: Record<string, unknown> = {}) {
-  return parseCatalog([{ name: "test.json", data: { discountGroups: [group], products: [product], ...extra } }]);
+  return parseCatalog([
+    { name: "test.json", data: { discountGroups: [group], products: [product], ...extra } },
+  ]);
 }
 
 function expectInvalid(fn: () => unknown, fragment: string) {
@@ -36,27 +46,51 @@ describe("AC-14: validación del catálogo JSON", () => {
   });
 
   test("AC-14: anchos o altos no crecientes se rechazan", () => {
-    expectInvalid(() => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, widths: [40, 30] } }), "crecientes");
-    expectInvalid(() => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, heights: [36, 36] } }), "crecientes");
+    expectInvalid(
+      () => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, widths: [40, 30] } }),
+      "crecientes",
+    );
+    expectInvalid(
+      () => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, heights: [36, 36] } }),
+      "crecientes",
+    );
   });
 
   test("AC-14: una matriz no rectangular se rechaza", () => {
     const cells = [[100, 200], [300]];
-    expectInvalid(() => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, cells } }), "rectangular");
+    expectInvalid(
+      () => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, cells } }),
+      "rectangular",
+    );
     const rows = [[100, 200]];
-    expectInvalid(() => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, cells: rows } }), "rectangular");
+    expectInvalid(
+      () => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, cells: rows } }),
+      "rectangular",
+    );
   });
 
   test("AC-14: celdas negativas o con decimales se rechazan", () => {
-    const neg = [[100, -1], [300, null]];
-    expect(() => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, cells: neg } })).toThrow();
-    const float = [[100, 200.5], [300, null]];
-    expect(() => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, cells: float } })).toThrow();
+    const neg = [
+      [100, -1],
+      [300, null],
+    ];
+    expect(() =>
+      parseWith({ ...gridProduct, grid: { ...gridProduct.grid, cells: neg } }),
+    ).toThrow();
+    const float = [
+      [100, 200.5],
+      [300, null],
+    ];
+    expect(() =>
+      parseWith({ ...gridProduct, grid: { ...gridProduct.grid, cells: float } }),
+    ).toThrow();
   });
 
   test("AC-14: metros o medidas con decimales se rechazan (D-11: toldos en cm enteros)", () => {
     expect(() => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, unit: "m" } })).toThrow();
-    expect(() => parseWith({ ...gridProduct, grid: { ...gridProduct.grid, widths: [2.5, 3] } })).toThrow();
+    expect(() =>
+      parseWith({ ...gridProduct, grid: { ...gridProduct.grid, widths: [2.5, 3] } }),
+    ).toThrow();
   });
 
   test("AC-14: un campo desconocido es un error (objetos estrictos)", () => {
@@ -80,7 +114,9 @@ describe("AC-14: validación del catálogo JSON", () => {
 
   test("AC-14: descuento estándar mayor que el máximo se rechaza (BR-06)", () => {
     expect(() =>
-      parseCatalog([{ name: "g.json", data: { discountGroups: [{ ...group, standardBp: 3000 }] } }]),
+      parseCatalog([
+        { name: "g.json", data: { discountGroups: [{ ...group, standardBp: 3000 }] } },
+      ]),
     ).toThrow("maxBp");
     expect(() =>
       parseCatalog([{ name: "g.json", data: { discountGroups: [{ ...group, maxBp: 10001 }] } }]),
@@ -118,7 +154,10 @@ describe("AC-14: validación del catálogo JSON", () => {
     expectInvalid(
       () =>
         parseCatalog([
-          { name: "t.json", data: { discountGroups: [group], products: [gridProduct, derived("zz")] } },
+          {
+            name: "t.json",
+            data: { discountGroups: [group], products: [gridProduct, derived("zz")] },
+          },
         ]),
       "zz",
     );
@@ -154,12 +193,15 @@ const privateCatalog = process.env.PRIVATE_DATA_DIR
   ? join(process.env.PRIVATE_DATA_DIR, "catalog")
   : undefined;
 
-describe.skipIf(!privateCatalog || !existsSync(privateCatalog))("AC-14: catálogo real (local)", () => {
-  test("AC-14: el catálogo real pasa la validación", async () => {
-    const catalog = await readCatalogDir(privateCatalog ?? "");
-    expect(catalog.products.length).toBeGreaterThan(0);
-  });
+describe.skipIf(!privateCatalog || !existsSync(privateCatalog))(
+  "AC-14: catálogo real (local)",
+  () => {
+    test("AC-14: el catálogo real pasa la validación", async () => {
+      const catalog = await readCatalogDir(privateCatalog ?? "");
+      expect(catalog.products.length).toBeGreaterThan(0);
+    });
 
-  // [[PENDIENTE: muestra de celdas contra el PDF cuando exista $PRIVATE_DATA_DIR/catalog/ digitalizado]]
-  test.todo("AC-14: una muestra de celdas del real coincide con el PDF");
-});
+    // [[PENDIENTE: muestra de celdas contra el PDF cuando exista $PRIVATE_DATA_DIR/catalog/ digitalizado]]
+    test.todo("AC-14: una muestra de celdas del real coincide con el PDF");
+  },
+);

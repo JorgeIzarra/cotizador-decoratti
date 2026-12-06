@@ -1,8 +1,9 @@
-// Seed mínimo [DEMO]: ajustes generales y admin inicial. El catálogo DEMO llega con su propio issue.
+// Seed mínimo [DEMO]: ajustes generales, catálogo DEMO (si no hay catálogo) y admin inicial.
 import { z } from "zod";
 import { normalizeEmail } from "../api/auth";
+import { DEMO_CATALOG_DIR, importCatalog, readCatalogDir } from "./catalog";
 import { db, sql } from "./client";
-import { settings, users } from "./schema";
+import { products, settings, users } from "./schema";
 
 const DEMO_SETTINGS = [
   { key: "itbms_bp", value: 700 },
@@ -11,9 +12,14 @@ const DEMO_SETTINGS = [
   { key: "seller_name", value: "Vendedor DEMO" },
 ];
 
-/** Idempotente: no pisa ajustes ya existentes. */
+/**
+ * Idempotente: no pisa ajustes ya existentes. El catálogo DEMO solo entra si no hay productos,
+ * para no desactivar el catálogo real que `catalog:import` cargó en producción.
+ */
 export async function seedDemo(database = db) {
   await database.insert(settings).values(DEMO_SETTINGS).onConflictDoNothing();
+  const [anyProduct] = await database.select({ id: products.id }).from(products).limit(1);
+  if (!anyProduct) await importCatalog(database, await readCatalogDir(DEMO_CATALOG_DIR));
 }
 
 const adminEnv = z.object({

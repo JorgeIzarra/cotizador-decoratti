@@ -1,5 +1,4 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { sql as admin, createClient, dbReachable } from "../../src/db/client";
 import {
   catalogId,
   DEMO_CATALOG_DIR,
@@ -8,6 +7,7 @@ import {
   parseCatalog,
   readCatalogDir,
 } from "../../src/db/catalog";
+import { sql as admin, createClient, dbReachable } from "../../src/db/client";
 import { runMigrations } from "../../src/db/migrate";
 import { seedDemo } from "../../src/db/seed";
 
@@ -64,7 +64,15 @@ describe.skipIf(!reachable)("AC-14: importador del catálogo (BD real)", () => {
     const roller = catalog.products.find((p) => p.id === rollerId);
     expect(roller).toMatchObject({ category: "roller", pricingModel: "grid", active: true });
     expect(roller?.discountGroupId).toBe(catalogId("rollers"));
-    expect(catalog.priceGrids[rollerId]?.cells[4]).toEqual([6000, 6750, 7500, 8250, 9000, 9750, null]);
+    expect(catalog.priceGrids[rollerId]?.cells[4]).toEqual([
+      6000,
+      6750,
+      7500,
+      8250,
+      9000,
+      9750,
+      null,
+    ]);
     expect(catalog.priceGrids[catalogId("curtain-ripple-demo")]).toMatchObject({
       derivedFrom: catalogId("curtain-hotelero-demo"),
       derivedMarkupBp: 1500,

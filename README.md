@@ -24,7 +24,7 @@ cp .env.example .env          # completa los valores (nunca subas .env)
 bun install
 docker compose up -d db       # PostgreSQL 16 (DB_PORT=5433 si 5432 está ocupado; ajusta DATABASE_URL)
 bun run db:migrate            # aplica las migraciones de drizzle/
-bun run db:seed               # ajustes [DEMO]
+bun run db:seed               # ajustes y catálogo [DEMO] (data/catalog-demo/)
 bun run dev                   # http://localhost:3000
 bun run check                 # lint + tipos + pruebas
 ```

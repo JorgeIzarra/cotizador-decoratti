@@ -11,7 +11,8 @@
     "check": "bun run lint && bun run typecheck && bun run test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun src/db/migrate.ts",
-    "db:seed": "bun src/db/seed.ts"
+    "db:seed": "bun src/db/seed.ts",
+    "catalog:import": "bun src/db/catalog.ts"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",

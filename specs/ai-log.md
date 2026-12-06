@@ -162,3 +162,13 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 30 minutos (Claude)
 - **Merge con la auth (#16, PR #41):** `src/app.ts` quedó como `createApp` de `main` con las rutas web montadas después de `extract`. Con eso fallaban AC-33 (el CSS quedaba detrás de la sesión) y 2 pruebas de auth que esperaban 404 en `/` y `/catalog` porque las rutas aún no existían. TDD: prueba roja de `/assets/*` sin sesión, luego `/assets/*` en las rutas públicas de `requireSession`. Las pruebas de layout entran con una cookie firmada y una BD falsa (corren sin PostgreSQL) y comprueban que sin sesión redirigen a `/login`. La página de login con el Layout queda en #48. Localmente `localhost` resolvía a otro proceso en `[::1]:5433`, así que las pruebas con BD se corrieron con `127.0.0.1`. ~25 minutos.
+
+### 2026-12-06 — #15 Catálogo: importador y lectura (AC-14)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** esquema, repositorio e importador idempotente del catálogo: `db:seed` carga `data/catalog-demo/` y `catalog:import` carga `$PRIVATE_DATA_DIR/catalog/`; desactivar en lugar de borrar.
+- **Qué produjo:** el esquema ya existía (#6), así que no hubo migración. Formato JSON documentado en `specs/data-model.md`; `src/db/catalog.ts` (`parseCatalog`, `readCatalogDir`, `importCatalog`, `loadCatalog`, ids UUIDv5 por `key`); catálogo [DEMO] en 2 archivos; `seedDemo` lo carga solo si no hay productos. 20 pruebas nuevas (14 de validación, 6 de integración con BD) y 2 del catálogo real que se saltan sin `PRIVATE_DATA_DIR/catalog/`.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD y verification-before-completion; advisor; orchestration (Orca).
+- **Problemas de la IA:** el primer plan cargaba el DEMO en cada `db:seed` desactivando lo que faltaba: en producción habría apagado el catálogo real. Lo marcó el advisor antes de escribir código y quedó cubierto por una prueba. También se descartó aceptar tablas en metros (floats) en el JSON: los toldos se digitalizan ya en cm enteros (D-11).
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 40 minutos
