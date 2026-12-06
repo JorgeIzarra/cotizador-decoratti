@@ -12,7 +12,7 @@ Cada **producto** es un ítem con precio propio y pertenece a una **categoría**
 | `roller` | Línea Económica, Paris, New York, Sheer Elegance Traslúcidas, Sheer Elegance Blackout, Shangri-La | `grid` (pulgadas) |
 | `roller_volume` | Unica 1 %, Unica 3 %, Fresno (Black Out), Quebec (Black Out)… | `per_m2` (sin instalación) |
 | `curtain` | Velo Liso / Blackout Elite / Velo Nube e Hilo × Riel Grabber / Hotelero / Ripple Fold | `grid` (pulgadas) |
-| `awning` | Toldo Extensible M1, Vertical Screen 5 %, Vertical Lona | `grid` (metros, salida × ancho) |
+| `awning` | Toldo Extensible M1, Vertical Screen 5 %, Vertical Lona | `grid` (la lista viene en metros, salida × ancho; se guarda en **cm enteros**, ver BR-02 y D-11) |
 | `film` | 3M Prestige PR40/PR70 (48"/60"/72"), Summer Glass AP0580…, Protemax HPC/HIR/Reflectivo, Vinil Esmerilado | `per_m2` (incluye instalación) |
 | `mesh` | Malla Nylon, Polietileno Beige/Gris, Mascotas Mini Rombo | `per_m2` (incluye instalación) |
 Los productos pueden tener **variantes** (tela/color/tonalidad) solo descriptivas, sin efecto en precio. Relación telas ↔ líneas de roller: [[P-20]].
