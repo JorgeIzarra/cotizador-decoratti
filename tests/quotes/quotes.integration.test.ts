@@ -84,7 +84,7 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
       .values({ name: "Admin DEMO", email: "admin@demo.test", passwordHash: "x", role: "admin" })
       .returning({ id: users.id });
     userId = user?.id ?? "";
-  });
+  }, 30_000); // en frío: crear la BD y migrar puede pasar de los 5 s por defecto
 
   afterAll(async () => {
     await sql?.close();
@@ -311,8 +311,17 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     expect((await getQuote(db, q.id, "2026-12-22")).totalCents).toBe(q.totalCents);
 
     // Editar el cliente del nuevo borrador no toca a la cotización vencida (BR-12).
-    await updateQuote(db, fresh.id, { customer: { name: "Otro DEMO" } }, "2026-12-22");
+    const renamed = await updateQuote(
+      db,
+      fresh.id,
+      { customer: { name: "Otro DEMO" } },
+      "2026-12-22",
+    );
+    expect(renamed.customer).toMatchObject({ name: "Otro DEMO", address: "PH Demo" });
     expect((await getQuote(db, q.id, "2026-12-22")).customer.name).toBe("Cliente DEMO");
+    // null borra un campo de forma explícita; omitirlo lo conserva.
+    const cleared = await updateQuote(db, fresh.id, { customer: { address: null } }, "2026-12-22");
+    expect(cleared.customer).toMatchObject({ name: "Otro DEMO", address: null });
   });
 
   test("AC-19: una cotización enviada también vence; las finales no", async () => {
@@ -327,6 +336,17 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
       [accepted.number]: "accepted",
     });
     expect((await listQuotes(db, "expired", "2027-01-01")).map((q) => q.id)).toEqual([sent.id]);
+  });
+
+  test("historial: más reciente primero, con límite y un índice parcial para vencer", async () => {
+    for (let i = 0; i < 3; i++)
+      await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
+    expect((await listQuotes(db, undefined, TODAY, 2)).map((q) => q.number)).toEqual([3058, 3057]);
+    expect(await listQuotes(db, undefined, TODAY)).toHaveLength(3);
+    const res = await api().request("/api/quotes?limit=1");
+    expect(((await res.json()) as { quotes: unknown[] }).quotes).toHaveLength(1);
+    const [idx] = await sql`SELECT indexdef FROM pg_indexes WHERE indexname = 'quotes_due_idx'`;
+    expect(idx?.indexdef).toContain("WHERE");
   });
 
   test("AC-20: transiciones válidas e inválidas por la BD", async () => {
@@ -354,10 +374,18 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
       number: q.number,
       linesTotalCents: ROLLER_TOTAL / 2,
       validUntil: "2026-12-31",
-      customer: { name: "Otro DEMO" },
+      customer: { name: "Otro DEMO", address: "PH Demo" },
     });
     expect(edited.lines).toHaveLength(1);
     await rejects(updateQuote(db, q.id, { validUntil: "2026-12-01" }, TODAY), "VALIDATION_ERROR");
+    // Tampoco antes de hoy (Panamá), aunque sea después de la emisión.
+    await rejects(
+      updateQuote(db, q.id, { validUntil: "2026-12-08" }, "2026-12-10"),
+      "VALIDATION_ERROR",
+    );
+    expect(
+      (await updateQuote(db, q.id, { validUntil: "2026-12-10" }, "2026-12-10")).validUntil,
+    ).toBe("2026-12-10");
     await changeStatus(db, q.id, "sent", TODAY);
     await rejects(updateQuote(db, q.id, { lines: [rollerLine] }, TODAY), "INVALID_STATE");
     expect((await getQuote(db, q.id, TODAY)).linesTotalCents).toBe(ROLLER_TOTAL / 2);
@@ -378,6 +406,8 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     };
     expect(list.quotes).toHaveLength(1);
     expect((await app.request("/api/quotes?status=otro")).status).toBe(400);
+    expect((await app.request("/api/quotes?limit=201")).status).toBe(400);
+    expect((await app.request("/api/quotes?limit=0")).status).toBe(400);
 
     const bad = await post(app, "/api/quotes", {
       customer,
