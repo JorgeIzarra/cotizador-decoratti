@@ -1,0 +1,22 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Datos reales del negocio: viven FUERA del repo (PRIVATE_DATA_DIR). Estas reglas son una red de seguridad (ADR-0003).
+privado/
+*.private.*
+VALORES_REALES*
+data/private/
+cotizacion-ejemplos/
+LISTA_DE_PRECIOS*

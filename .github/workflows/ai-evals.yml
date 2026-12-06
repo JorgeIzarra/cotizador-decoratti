@@ -1,0 +1,24 @@
+name: Evals de IA
+on:
+  workflow_dispatch:
+    inputs:
+      model:
+        description: "Modelo de OpenRouter a evaluar"
+        required: false
+jobs:
+  evals:
+    runs-on: ubuntu-latest
+    env:
+      OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+      OPENROUTER_MODEL: ${{ inputs.model || vars.OPENROUTER_MODEL }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        if: hashFiles('scripts/evals/run.ts') != ''
+      - run: bun install --frozen-lockfile
+        if: hashFiles('scripts/evals/run.ts') != ''
+      - run: bun run scripts/evals/run.ts --out evals-report.md
+        if: hashFiles('scripts/evals/run.ts') != ''
+      - uses: actions/upload-artifact@v4
+        if: hashFiles('scripts/evals/run.ts') != ''
+        with: { name: evals-report, path: evals-report.md }

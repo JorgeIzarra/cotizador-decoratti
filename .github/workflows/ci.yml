@@ -1,0 +1,46 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main]
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: decoratti
+          POSTGRES_PASSWORD: decoratti
+          POSTGRES_DB: decoratti_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U decoratti" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://decoratti:decoratti@localhost:5432/decoratti_test
+      SESSION_SECRET: ci-only-not-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        if: hashFiles('package.json') != ''
+      - run: bun install --frozen-lockfile
+        if: hashFiles('package.json') != ''
+      - name: Lint y formato (Biome)
+        if: hashFiles('package.json') != ''
+        run: bun run lint
+      - name: Tipos
+        if: hashFiles('package.json') != ''
+        run: bun run typecheck
+      - name: Migraciones
+        if: hashFiles('package.json') != ''
+        run: bun run db:migrate
+      - name: Pruebas + cobertura
+        if: hashFiles('package.json') != ''
+        run: bun test --coverage
+      - name: Build
+        if: hashFiles('package.json') != ''
+        run: if grep -q '"build"' package.json; then bun run build; fi

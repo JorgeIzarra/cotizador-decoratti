@@ -1,0 +1,121 @@
+# Reglas de negocio — v2 (basadas en la lista de precios de dic. 2026)
+
+> Fuente: lista de precios interna y cotizaciones reales de DECORATTI (estructura en `CONTEXTO_PROYECTO.md` §11).
+> **Repo público:** todos los montos y porcentajes de este documento son **[DEMO]** o ejemplos. Los valores reales viven en el catálogo privado (`PRIVATE_DATA_DIR`) y en la BD de producción. **Nunca copies valores reales aquí.**
+> `[[P-xx]]` = pendiente de confirmar con la dueña (tabla §8 del contexto). Mientras tanto se implementa la opción indicada como **provisional** y se deja configurable.
+> **Todo el dinero en centavos enteros. Todos los porcentajes en puntos básicos (1 % = 100 bp).**
+
+## BR-01 Catálogo
+Cada **producto** es un ítem con precio propio y pertenece a una **categoría** y a un **grupo de descuento**:
+| Categoría | Ejemplos de productos | Modelo de precio |
+|---|---|---|
+| `roller` | Línea Económica, Paris, New York, Sheer Elegance Traslúcidas, Sheer Elegance Blackout, Shangri-La | `grid` (pulgadas) |
+| `roller_volume` | Unica 1 %, Unica 3 %, Fresno (Black Out), Quebec (Black Out)… | `per_m2` (sin instalación) |
+| `curtain` | Velo Liso / Blackout Elite / Velo Nube e Hilo × Riel Grabber / Hotelero / Ripple Fold | `grid` (pulgadas) |
+| `awning` | Toldo Extensible M1, Vertical Screen 5 %, Vertical Lona | `grid` (metros, salida × ancho) |
+| `film` | 3M Prestige PR40/PR70 (48"/60"/72"), Summer Glass AP0580…, Protemax HPC/HIR/Reflectivo, Vinil Esmerilado | `per_m2` (incluye instalación) |
+| `mesh` | Malla Nylon, Polietileno Beige/Gris, Mascotas Mini Rombo | `per_m2` (incluye instalación) |
+Los productos pueden tener **variantes** (tela/color/tonalidad) solo descriptivas, sin efecto en precio. Relación telas ↔ líneas de roller: [[P-20]].
+Los productos no se borran: se desactivan.
+
+## BR-02 Modelo `grid` (tabla ancho × alto)
+- La tabla tiene una lista ordenada de **anchos** y de **altos** (en pulgadas o en metros) y una celda de **precio de lista** por combinación; una celda vacía = medida no fabricable.
+- Conversión desde cm: pulgadas = cm / 2.54; metros = cm / 100. Para evitar float se compara en enteros (`cm × 100` contra `pulgadas × 254`).
+- Selección **provisional** [[P-16]]: se toma la **menor columna ≥ ancho** y la **menor fila ≥ alto**.
+- Si la medida supera el máximo de la tabla → error `MEASURE_OUT_OF_RANGE`; si la celda está vacía → `MEASURE_NOT_AVAILABLE`. La dueña puede entonces cargar un precio manual en la línea (queda marcado `manual_price`).
+- **Ripple Fold** = precio de la tabla **Hotelero** de la misma colección **+ recargo %** configurable (tabla derivada: `derived_from` + `derived_markup_bp`).
+
+## BR-03 Modelo `per_m2`
+- `area_cm2 = ancho_cm × alto_cm`; `area_cobrada = max(area_cm2, area_minima_cm2)`.
+- Área mínima: **1 m² para papel solar y esmerilado**; mallas [[P-23]]; rollers por volumen: sin mínimo (provisional).
+- En la cotización la **cantidad se expresa en m²** con 2 decimales (redondeo half-up a 0.01 m²) y el precio unitario es el precio por m² (como en su cotización de malla: 3.77 × $24).
+- Varias piezas del mismo producto pueden sumarse en una sola línea de m².
+
+## BR-04 Modelo `fixed` y accesorios
+| Accesorio | Precio | Aplica a |
+|---|---|---|
+| Cenefa | **Por tramo del ancho del roller** (36", 48", 60" … 192"): se toma el menor tramo ≥ ancho | Rollers |
+| Motor | Por tipo (6N, 10N, Doble Fuerza 20N, batería) y nº de lienzos (1–3) | Rollers, cortinas |
+| Control, cargador de batería | Fijo | Motorizados |
+| Motor y control para toldo | Fijo | Toldos |
+| Perfil / canaleta lateral | Por metro lineal | Rollers |
+| Riel dos vías (cortina de 2 paños, apertura desde el centro) | Fijo adicional | Cortinas |
+| Bastones Irisol | Fijo por tamaño | Cortinas |
+
+## BR-05 Instalación (servicios)
+| Servicio (código) | Unidad |
+|---|---|
+| Instalación de roller manual, dentro de Ciudad de Panamá (`roller_manual`) | por pieza |
+| Instalación de roller motorizado, incluye programación (`roller_motor`) | por pieza |
+| Desinstalación de roller (`roller_uninstall`) | por pieza |
+| Instalación de perfiles / canaletas (`profiles`) | por juego |
+| Instalación de cortina manual / motorizada (`curtain_manual`, `curtain_motor`) | por cortina |
+| Instalación de toldo manual / motorizado (`awning_manual`, `awning_motor`) | por toldo |
+- Precios: en el catálogo (DEMO en el repo, reales en privado).
+- Papel y mallas **no** llevan servicio de instalación: ya está incluido en su $/m².
+- Rollers por volumen: la instalación se cobra aparte por pieza.
+- Los servicios **no llevan descuento** (provisional [[P-18]]).
+
+## BR-06 Descuentos
+Cada **grupo de descuento** tiene `standard_bp` ("cotizar con", descuento estándar sobre el precio de lista) y `max_bp` ("descuento máximo"). Grupos: rollers (dos grupos según línea), cortinas, toldos, cenefas/motores/controles, perfiles, papel, mallas, rollers por volumen. **Los porcentajes reales están en el catálogo privado.**
+1. **Precio neto de un componente** = precio de lista × (1 − estándar), redondeado al centavo.
+2. **Descuento adicional por línea** (opcional, ingresado por la dueña, visible en el PDF) se aplica sobre el neto.
+3. **Tope** (provisional [[P-18]]): el descuento efectivo total sobre la lista no puede superar el máximo del grupo:
+   `(1 − estándar) × (1 − adicional) ≥ (1 − máximo)` → ejemplo [DEMO] con estándar 40 % y máximo 50 %: adicional máximo ≈ 16.67 %.
+   Si la línea mezcla grupos (roller + cenefa + motor), el tope se calcula por componente y se usa el **menor**.
+4. Intentar superar el tope → error `DISCOUNT_ABOVE_MAX` con el máximo permitido. **La IA nunca propone descuentos.**
+
+## BR-07 Cálculo de una línea
+```
+componentes   = producto (grid | per_m2 | fixed) + accesorios + servicios de instalación
+neto_i        = round(lista_i × (1 − estándar_i))         # servicios: neto = lista
+unitario      = Σ neto_i                                   # precio único que ve el cliente
+subtotal_lín  = unitario × cantidad                        # per_m2: cantidad = m² (2 decimales)
+desc_adic     = round(subtotal_lín × adicional)            # ≤ tope (BR-06)
+total_línea   = subtotal_lín − desc_adic
+```
+El desglose de componentes se guarda en `price_snapshot` (no se muestra al cliente).
+
+## BR-08 Cálculo de la cotización
+```
+subtotal  = Σ total_línea + recargo_zona + visitas_extra × precio_visita
+itbms     = round(subtotal × 7 %)
+total     = subtotal + itbms
+```
+Verificado contra cotizaciones reales: 440.61 → ITBMS 30.84; 517.00 → 36.19; 90.48 → 6.33.
+
+## BR-09 Zona y visitas
+- Recargo **fijo por cotización** según zona: Ciudad de Panamá $0; Panamá Oeste, Colón, Interior: [DEMO] hasta [[P-06]].
+- Primera visita de medición **gratis**; cada adicional: [DEMO] $15 hasta [[P-06]].
+
+## BR-10 Redondeo
+- **Al centavo, half-up**, en cada componente neto, en el descuento adicional y en el ITBMS. Nunca al dólar.
+- Internamente todo en enteros (centavos, cm², puntos básicos). Prohibido float para dinero.
+
+## BR-11 Vigencia y congelado de precios
+- Vigencia por defecto **15 días** desde la emisión (editable). Se muestra en el PDF.
+- Cada línea guarda copia de precios, descuentos y desglose (`price_snapshot`). Cambiar el catálogo **no** altera cotizaciones existentes.
+- Vencida → estado `expired`; se puede **re-cotizar** con precios vigentes (crea una nueva cotización).
+
+## BR-12 Estados
+```
+draft → sent → accepted
+              ↘ rejected
+draft / sent → expired (automático por fecha)
+```
+Solo `draft` es editable. `accepted`, `rejected` y `expired` son finales.
+
+## BR-13 Numeración
+Correlativa, entera, sin huecos por cotización emitida, continuando la de la dueña. Inicial configurable (provisional **3056**, [[P-22]]).
+
+## BR-14 Documento (PDF)
+- Encabezado: "Cotización", nombre del negocio, teléfonos, correo, RUC, vendedora y logo, leídos de `settings.company_header` (cargado desde la configuración privada; en el repo: valores [DEMO]) [[P-08]].
+- Datos: cliente (nombre, proyecto/dirección), número, fecha, **vigencia**.
+- Tabla: Artículo (descripción + medidas + tela) · Cantidad · Precio · Descuento (si hay) · Importe. Agrupación por ambiente opcional.
+- Totales: Total parcial · ITBMS (7 %) · Total General.
+- Términos y condiciones (texto de D-13 en `CONTEXTO_PROYECTO.md`): abono 60 % no reembolsable, saldo 40 % al instalar, descargo de instalación, garantía 1 año, inspección $25, tiempos de entrega 7/15 días hábiles.
+
+## BR-15 IA
+- La IA **solo extrae**: ambiente, producto (texto tal como lo dijo), categoría, colección/línea si la menciona, tela/color, riel, cantidad, ancho, alto, motorizado, tipo de motor si lo menciona, cenefa, dos vías, notas.
+- **Nunca** precios ni descuentos: si los devuelve, se descartan.
+- Resuelve el producto contra el catálogo con la herramienta MCP `buscar_producto`; sin coincidencia clara → `uncertain`. Campos ausentes → `missing`. La dueña siempre revisa y aprueba.

@@ -1,0 +1,44 @@
+name: Seguridad
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 13 * * 1"
+permissions:
+  contents: read
+  security-events: write
+jobs:
+  datos-privados:
+    # El repo es público: falla si se intenta subir datos del negocio (ADR-0003)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Bloquear archivos y datos privados
+        run: |
+          set -e
+          bad=$(git ls-files | grep -Ei '(^|/)(privado|data/private)/|LISTA_DE_PRECIOS|cotizacion-ejemplos|VALORES_REALES' || true)
+          if [ -n "$bad" ]; then echo "::error::Archivos privados en el repo:"; echo "$bad"; exit 1; fi
+          # Los patrones (teléfonos, correo, RUC reales) viven en el secreto PRIVATE_PATTERNS, no en el repo
+          if [ -z "$PRIVATE_PATTERNS" ]; then echo "::warning::Secreto PRIVATE_PATTERNS no configurado"; exit 0; fi
+          if git grep -qEi "$PRIVATE_PATTERNS" -- .; then
+            echo "::error::Datos de contacto reales del negocio en el repo (archivos):"; git grep -lEi "$PRIVATE_PATTERNS" -- .; exit 1; fi
+        env:
+          PRIVATE_PATTERNS: ${{ secrets.PRIVATE_PATTERNS }}
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  codeql:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: github/codeql-action/init@v3
+        if: hashFiles('package.json') != ''
+        with: { languages: javascript-typescript }
+      - uses: github/codeql-action/analyze@v3
+        if: hashFiles('package.json') != ''

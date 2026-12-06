@@ -1,0 +1,81 @@
+# API y herramientas MCP (borrador)
+
+> Las vistas usan htmx: muchas rutas devuelven fragmentos HTML. Las rutas `/api/*` devuelven JSON (para Telegram, pruebas e integración).
+> Todas requieren sesión salvo `/login` y `/health`. Entradas validadas con Zod.
+
+## Web (HTML)
+| Método | Ruta | Descripción |
+|---|---|---|
+| GET/POST | `/login`, `/logout` | Sesión |
+| GET | `/` | Historial de cotizaciones (filtro por estado) |
+| GET | `/quotes/new` | Formulario: cliente + texto libre |
+| POST | `/quotes/extract` | Texto → líneas propuestas por la IA (fragmento htmx) |
+| GET/POST | `/quotes/:id` | Ver / editar borrador, recalcular |
+| POST | `/quotes/:id/status` | Cambiar estado (`sent`, `accepted`, `rejected`) |
+| GET | `/quotes/:id/pdf` | Descargar PDF |
+| GET/POST | `/catalog`, `/catalog/:id` | Productos, tablas (editar celda), accesorios, servicios, descuentos, zonas, ajustes (admin) |
+| POST | `/catalog/:id/adjust` | Ajuste masivo ±X % de una línea (admin) |
+| POST | `/catalog/import` | Importar lista digitalizada (JSON validado) (admin) |
+
+## JSON
+| Método | Ruta | Cuerpo / respuesta |
+|---|---|---|
+| GET | `/health` | `{ ok: true, db: "up" }` |
+| POST | `/api/extract` | `{ text }` → `{ lines: ExtractedLine[] }` |
+| POST | `/api/quotes/preview` | `{ lines: LineInput[], zoneId, extraVisits }` → `QuoteTotals` (no guarda) |
+| POST | `/api/quotes` | crea borrador → `Quote` |
+| GET | `/api/quotes?status=` | lista |
+| GET | `/api/quotes/:id` | detalle |
+| PATCH | `/api/quotes/:id` | editar borrador |
+| POST | `/api/quotes/:id/status` | `{ status }` |
+| GET | `/api/catalog` | productos + variantes activos |
+
+## Tipos clave
+```ts
+type ExtractedLine = {
+  room: string | null;
+  productQuery: string;              // texto tal como lo dijo la dueña ("roller blackout paris")
+  category: "roller" | "roller_volume" | "curtain" | "awning" | "film" | "mesh" | null;
+  productId: string | null;          // resuelto contra el catálogo (buscar_producto)
+  fabric: string | null;             // tela / color / tonalidad mencionada
+  rail: "grabber" | "hotelero" | "ripple_fold" | null;   // cortinas
+  quantity: number | null;
+  widthCm: number | null;
+  heightCm: number | null;
+  motorized: boolean | null;
+  motorHint: string | null;          // "batería", "wifi"... si lo menciona
+  valance: boolean | null;           // cenefa
+  twoWay: boolean | null;            // riel dos vías / 2 paños
+  notes: string | null;
+  flags: { field: string; kind: "missing" | "uncertain"; reason: string }[];
+};  // Sin precios ni descuentos: si el LLM los devuelve, se descartan (BR-15)
+
+type LineInput = {                   // lo que la dueña confirma y se envía al motor
+  productId: string; quantity: number; widthCm: number; heightCm: number;
+  motorId?: string; valance?: boolean; twoWay?: boolean; profileMeters?: number;
+  uninstall?: boolean; extraDiscountBp?: number; manualPriceCents?: number; room?: string;
+};
+
+type QuoteTotals = {
+  lines: {
+    description: string; unit: "piece" | "m2"; quantity: number;
+    unitPriceCents: number; extraDiscountCents: number; lineTotalCents: number;
+    components: { kind: string; name: string; listCents: number; standardBp: number; netCents: number }[];
+  }[];
+  linesTotalCents: number; zoneSurchargeCents: number; visitsCents: number;
+  subtotalCents: number; itbmsCents: number; totalCents: number;
+};
+```
+
+## Errores
+`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "DISCOUNT_ABOVE_MAX" | "AI_UNAVAILABLE" | "UNAUTHORIZED", message, details? } }`
+
+## Servidor MCP (`/mcp`, transporte HTTP streamable)
+| Herramienta | Entrada | Salida |
+|---|---|---|
+| `buscar_producto` | `{ query }` | productos/variantes que coinciden |
+| `calcular_cotizacion` | `{ lines: LineInput[] sin descuentos ni precios, zoneId?, extraVisits? }` | `QuoteTotals` |
+| `crear_borrador` | `{ customer, lines, zoneId? }` | `{ quoteId, code, totals }` |
+| `listar_cotizaciones` | `{ status? }` | resumen |
+| `obtener_pdf` | `{ quoteId }` | URL de descarga |
+Las herramientas **nunca** aceptan precios ni descuentos como entrada (los descuentos adicionales solo los aplica la dueña en la interfaz).

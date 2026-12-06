@@ -1,0 +1,59 @@
+# Criterios de aceptación — v2
+
+> Formato Dado/Cuando/Entonces. Cada AC necesita al menos una prueba con su ID en el nombre (`test("AC-07: ...")`).
+> Estado: ⬜ sin prueba · 🟨 prueba escrita · ✅ pasa en CI. Las pruebas del motor usan un **catálogo fixture [DEMO]**, nunca la lista real (repo público).
+
+## Motor de precios
+| ID | Criterio | Estado |
+|---|---|---|
+| AC-01 | **Dado** un roller de una línea `grid` con medida exacta de columna y fila (ej. 50" × 60"), **entonces** el precio de lista es el de esa celda. | ⬜ |
+| AC-02 | **Dado** una medida entre columnas/filas (ej. 139 cm = 54.7"), **entonces** se usa la siguiente medida mayor (55"). *(provisional P-16)* | ⬜ |
+| AC-03 | **Dado** una medida mayor al máximo de la tabla o en celda vacía, **entonces** se obtiene `MEASURE_OUT_OF_RANGE` / `MEASURE_NOT_AVAILABLE` y se permite precio manual marcado. | ⬜ |
+| AC-04 | **Entonces** el precio neto de cada componente = lista × (1 − descuento estándar de su grupo), al centavo. | ⬜ |
+| AC-05 | **Dado** un roller con cenefa, **entonces** se suma la cenefa del menor tramo ≥ ancho; **dado** motorizado, se suma el motor elegido. | ⬜ |
+| AC-06 | **Entonces** se suma el servicio de instalación correcto según categoría y si es motorizado (roller, cortina, toldo); papel y mallas no suman instalación. | ⬜ |
+| AC-07 | **Dado** papel solar de 50 × 60 cm, **entonces** se cobra 1.00 m²; **dado** malla de 3.77 m², la cantidad es 3.77 y el importe 3.77 × precio/m². | ⬜ |
+| AC-08 | **Dado** cortina Ripple Fold, **entonces** el precio = tabla Hotelero de la misma colección + el recargo configurado; **dado** dos vías, se suma su cargo fijo. | ⬜ |
+| AC-09 | **Dado** un descuento adicional por línea dentro del tope, **entonces** se aplica sobre el neto y aparece en la línea; **si** supera el tope del grupo, `DISCOUNT_ABOVE_MAX` con el máximo permitido. | ⬜ |
+| AC-10 | **Entonces** ITBMS = round(7 % × subtotal) al centavo (casos: 440.61 → 30.84; 517.00 → 36.19; 90.48 → 6.33). | ⬜ |
+| AC-11 | **Dado** zona con recargo, se suma una vez por cotización; **dado** 2 visitas extra, se suman 2 × precio de visita y la primera no se cobra. | ⬜ |
+| AC-12 | Propiedades: total ≥ 0; una medida mayor nunca da un precio menor; mismo input → mismo output; el descuento efectivo nunca supera el máximo. | ⬜ |
+| AC-13 | **Dado** los casos dorados, **entonces** el sistema reproduce sus totales: versión pública con el catálogo DEMO (CI) y versión real con `PRIVATE_DATA_DIR` (solo local, se salta si no existe). *(P-17)* | ⬜ |
+
+## Catálogo
+| ID | Criterio | Estado |
+|---|---|---|
+| AC-14 | **Dado** un catálogo JSON (DEMO en el repo o real en privado), **cuando** se importa, **entonces** pasa la validación (tablas rectangulares y crecientes); para el real, una muestra de celdas coincide con el PDF (prueba local). | ⬜ |
+| AC-15 | **Cuando** la dueña edita un precio o una celda, **entonces** se refleja en cotizaciones **nuevas** de inmediato (< 1 min). | ⬜ |
+| AC-16 | **Cuando** aplica "+X %" a una línea completa, **entonces** todas sus celdas suben X % (al centavo) y queda registrado quién y cuándo. | ⬜ |
+| AC-17 | Solo `admin` edita catálogo, descuentos estándar/máximo y ajustes. | ⬜ |
+
+## Cotizaciones
+| ID | Criterio | Estado |
+|---|---|---|
+| AC-18 | **Dado** una cotización existente, **cuando** cambia el catálogo, **entonces** sus montos no cambian. | ⬜ |
+| AC-19 | Vigencia de 15 días por defecto; al pasar la fecha queda `expired`; re-cotizar crea una nueva con precios vigentes. | ⬜ |
+| AC-20 | Solo las transiciones de BR-12 son válidas; editar una no-borrador → `INVALID_STATE`. | ⬜ |
+| AC-21 | La numeración continúa desde el valor configurado (3056, 3057…) sin duplicados, incluso con dos creaciones simultáneas. | ⬜ |
+| AC-22 | El historial lista todas las cotizaciones y filtra por estado; requiere sesión. | ⬜ |
+
+## IA
+| ID | Criterio | Estado |
+|---|---|---|
+| AC-23 | **Dado** "3 roller blackout de 1.80 x 2.10 para los cuartos", **entonces** una línea: cantidad 3, 180 × 210 cm, ambiente "cuartos", categoría roller. | ⬜ |
+| AC-24 | **Dado** un texto sin medidas o con producto ambiguo, **entonces** se marcan `missing` / `uncertain`. | ⬜ |
+| AC-25 | **Si** el LLM devuelve precios o descuentos, se descartan. | ⬜ |
+| AC-26 | **Si** el LLM falla o devuelve JSON inválido, error claro y carga manual posible. | ⬜ |
+
+## PDF y experiencia
+| ID | Criterio | Estado |
+|---|---|---|
+| AC-27 | El PDF reproduce su formato: encabezado con datos del negocio, cliente, número, fecha, **vigencia**, líneas con descripción y medidas, columna de descuento si aplica, total parcial, ITBMS, total general y términos y condiciones. | ⬜ |
+| AC-28 | Flujo completo (texto → revisar → aprobar → PDF) en viewport de teléfono (390 × 844). | ⬜ |
+| AC-29 | Flujo completo en < 10 min con la dueña (prueba manual cronometrada, día 7). | ⬜ |
+
+## MCP y Telegram
+| ID | Criterio | Estado |
+|---|---|---|
+| AC-30 | Cada herramienta MCP responde según el contrato de `api.md` y rechaza precios o descuentos como entrada. | ⬜ |
+| AC-31 | Desde Telegram, un mensaje con el pedido devuelve un borrador con total y enlace al PDF. | ⬜ |

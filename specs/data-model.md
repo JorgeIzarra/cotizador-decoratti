@@ -1,0 +1,143 @@
+# Modelo de datos — v2
+
+> Fuente definitiva: el esquema Drizzle en `src/db/schema.ts`; este documento se actualiza con cada migración.
+> Dinero en **centavos** (`integer`), medidas en **cm**/**cm²** (`integer`), porcentajes en **puntos básicos** (`integer`, 1 % = 100).
+
+```mermaid
+erDiagram
+  discount_groups ||--o{ products : agrupa
+  discount_groups ||--o{ accessories : agrupa
+  products ||--o| price_grids : "tabla (si grid)"
+  products ||--o{ product_variants : tiene
+  users ||--o{ quotes : crea
+  customers ||--o{ quotes : recibe
+  zones ||--o{ quotes : aplica
+  quotes ||--|{ quote_lines : contiene
+  products ||--o{ quote_lines : "referencia"
+
+  discount_groups {
+    uuid id PK
+    text name "Rollers Económica/Paris/NY..."
+    int standard_bp "cotizar con"
+    int max_bp "descuento máximo"
+  }
+  products {
+    uuid id PK
+    text category "roller | roller_volume | curtain | awning | film | mesh"
+    text name "Línea Paris, Velo Liso – Riel Grabber, Summer Glass AP0580..."
+    text pricing_model "grid | per_m2 | fixed"
+    int price_per_m2_cents "si per_m2"
+    int min_area_cm2 "si per_m2 (papel: 10000)"
+    bool includes_installation "papel y mallas: true"
+    text install_service_code "servicio por defecto (manual)"
+    text install_service_motor_code "servicio si es motorizado"
+    uuid discount_group_id FK
+    text notes "ancho de rollo, garantía, tonalidades..."
+    bool active
+  }
+  price_grids {
+    uuid product_id PK, FK
+    text unit "inch | meter"
+    jsonb widths "ej. [30,35,40,...] (pulgadas) o [200,225,...] (cm para toldos)"
+    jsonb heights "idem"
+    jsonb cells "matriz alto × ancho de centavos; null = no fabricable"
+    text derived_from "product_id base (Ripple Fold = Hotelero)"
+    int derived_markup_bp "recargo en bp sobre la tabla base"
+    timestamptz updated_at
+  }
+  product_variants {
+    uuid id PK
+    uuid product_id FK
+    text name "tela / color / tonalidad (sin efecto en precio)"
+    bool active
+  }
+  accessories {
+    uuid id PK
+    text kind "valance | motor | control | charger | awning_motor | awning_control | profile | two_way_rail | baton"
+    text name "Motor 6N con wifi — 1 lienzo, Cenefa 60 pulgadas..."
+    text pricing "fixed | per_linear_m | tier_by_width"
+    int list_price_cents
+    int tier_max_width_cm "cenefas: límite superior del tramo"
+    text applies_to "roller | curtain | awning"
+    uuid discount_group_id FK
+    bool active
+  }
+  install_services {
+    text code PK "roller_manual, roller_motor, roller_uninstall, profiles, curtain_manual, curtain_motor, awning_manual, awning_motor"
+    text name
+    int price_cents
+    text unit "piece | set"
+  }
+  zones {
+    uuid id PK
+    text name
+    int surcharge_cents
+  }
+  settings {
+    text key PK "itbms_bp=700, validity_days=15, visit_price_cents, next_quote_number, seller_name, company_header (privado en producción)..."
+    jsonb value
+  }
+  users {
+    uuid id PK
+    text name
+    text email UK
+    text password_hash
+    text role "admin | staff"
+  }
+  customers {
+    uuid id PK
+    text name
+    text phone
+    text address "dirección o proyecto (PH...)"
+    text tax_id "opcional"
+  }
+  quotes {
+    uuid id PK
+    int number UK "correlativo, 3056..."
+    uuid user_id FK
+    uuid customer_id FK
+    uuid zone_id FK
+    text status "draft | sent | accepted | rejected | expired"
+    int extra_visits
+    int lines_total_cents
+    int zone_surcharge_cents
+    int visits_cents
+    int subtotal_cents
+    int itbms_cents
+    int total_cents
+    text source_text "texto original de la dueña"
+    date issued_at
+    date valid_until
+    timestamptz created_at
+    timestamptz updated_at
+  }
+  quote_lines {
+    uuid id PK
+    uuid quote_id FK
+    uuid product_id FK "nullable si es manual"
+    int position
+    text room "ambiente (opcional)"
+    text description "Suministro e instalación de ... — 180 × 210"
+    text unit "piece | m2"
+    int quantity "piezas"
+    int area_cm2 "si unit = m2"
+    int width_cm
+    int height_cm
+    bool motorized
+    bool valance
+    bool two_way
+    int unit_price_cents
+    int extra_discount_bp
+    int extra_discount_cents
+    int line_total_cents
+    bool manual_price
+    jsonb price_snapshot "componentes: lista, estándar, neto, accesorios, servicios"
+    jsonb ai_flags "missing / uncertain"
+  }
+```
+
+## Restricciones clave
+- `CHECK (width_cm BETWEEN 1 AND 2000)`, `CHECK (quantity > 0)`, `CHECK (total_cents >= 0)`, `CHECK (extra_discount_bp BETWEEN 0 AND 10000)`.
+- `quote_lines.quote_id` con `ON DELETE CASCADE`. Productos y accesorios se desactivan, no se borran.
+- Cotización + líneas + avance de `next_quote_number` en **una transacción**.
+- Las tablas (`price_grids`) se validan con Zod al importar: anchos y altos crecientes, matriz rectangular, celdas ≥ 0 o null.
