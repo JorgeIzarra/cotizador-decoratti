@@ -174,6 +174,16 @@
 - **Tiempo aprox.:** 40 minutos
 - **Revisión cruzada (claude/review, requiere cambios) atendida:** bloqueos: un catálogo sin productos apagaba todo (`notInArray` con lista vacía es `true`) → ahora se rechaza; papel y mallas sin `minAreaCm2` cobraban de menos (BR-03) → obligatorio. Además: `db:seed` no carga el DEMO en producción ni con `PRIVATE_DATA_DIR`; tope de `integer` en montos; variantes heredan `active`; se borra la tabla de un producto que deja de ser `grid`; `updated_at` solo cambia si la tabla cambia; prueba de atomicidad (pasó desde el inicio: la transacción ya revertía); tipos `InstallService` e `installServiceCode` iguales a los del PR #51 y `loadCatalog` los llena. Nota en `data/catalog-demo/README.md`: valores ficticios. TDD: 9 pruebas rojas y luego verdes. ~25 minutos.
 
+### 2026-12-06 — #48 Pulir el layout base
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (OpenCode ya no está disponible)
+- **Fase:** desarrollo
+- **Qué se pidió:** las observaciones de las revisiones del PR #47: 404 dentro del Layout, pestaña activa sin depender del color, htmx local, foco y anuncio con `hx-boost`, `serveStatic` con ruta absoluta, prueba del `integrity`; además (comentarios del issue) login/sin permiso en el shell y pruebas de `/assets` con prefijo codificado y staff → 403 sin BD.
+- **Qué produjo:** `Layout` con `current` y `nav` opcionales, `src/web/pages/not-found.tsx` y `app.notFound` en `createApp`, `public/assets/{htmx.min.js,app.js}`, estilos `.field`/`.form-error`/`.visually-hidden` y subrayado de la sección activa, login y sin permiso con el shell, AC-33 ampliado y 8 pruebas nuevas en `tests/web/layout.test.ts`.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, superpowers (test-driven-development, verification-before-completion); orchestration (Orca).
+- **Problemas de la IA:** ninguno relevante. El 404 va en `app.notFound` y no en `web.notFound` porque Hono no usa el `notFound` de una subapp montada con `route`. El hash SHA-384 de htmx descargado coincide con el SRI que ya usaba unpkg. El comportamiento de foco/anuncio en el navegador solo se verifica por presencia del script (no hay E2E aún).
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 30 minutos
+- **Correcciones de las revisiones (PR #49):** la segunda revisión notó que con `hx-boost` htmx 2 no hace swap de 4xx (el 403 de staff en Catálogo y el 404 no se veían). TDD: `<meta name="htmx-config">` con `responseHandling` (204 sin swap, 2xx/3xx y 403/404 con swap, el resto error), `hx-preserve` en `#anuncio`, `htmx:historyRestore` para el botón atrás, traversal contra `package.json` real y 404 de `/mcp` y del shell bajo `/assets`. ~15 minutos.
 ### 2026-12-06 — #22 UI de extracción: texto → líneas propuestas con datos faltantes marcados
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (relevo de OpenCode, ya no disponible)
 - **Fase:** desarrollo
@@ -185,3 +195,15 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 30 minutos
 - **Revisiones del PR #50 atendidas** (claude/review y la segunda revisión, ambas "requiere cambios"): los flags de la IA viajan en un hidden validado y se unen con los de la validación al reintentar (sus `missing` en campos ya validados se recalculan); `productId` se limpia al editar «Producto» y `specs/api.md` deja el `[[PENDIENTE]]` de re-resolverlo al guardar (#19/#20); topes de 50 líneas, cantidad, medidas y largo de textos; cualquier error de la extracción muestra la carga manual en vez de un 500; `aria-*` en el select de Categoría, líneas numeradas, `aria-label` por botón Quitar e indicador "Interpretando…"; borde `uncertain` más oscuro por contraste. Issue nuevo #53 para el selector de producto ambiguo. 16 pruebas nuevas (rojo y verde). ~25 minutos.
+
+### 2026-12-06 — #11 Motor de precios: descuentos, accesorios e instalación
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** descuento estándar por componente, descuento adicional por línea con tope del grupo, accesorios (cenefa por tramo, motor, dos vías) e instalación por servicio (AC-04, AC-05, AC-06, AC-09).
+- **Qué produjo:** `netCents` y `priceLine` en `src/domain/pricing/index.ts` (orden de BR-07, desglose `components`, tope en enteros con el menor de los grupos de la línea), `InstallService` y los códigos de instalación del producto en `types.ts`, fixture [DEMO] con servicios, segundo tramo de cenefa, motor y perfil; 28 pruebas nuevas en `tests/pricing/line.test.ts` (tope exacto 1666 bp y 1667 → `DISCOUNT_ABOVE_MAX`, línea mixta con tope 1250). Cobertura 100 % en `src/domain/pricing/`. BR-04/BR-06/BR-07 documentan los nuevos errores y dos pendientes.
+- **Skills / MCP usados:** decoratti-pricing, git-agent-workflow, ai-dev-log, Superpowers TDD y verification-before-completion; orchestration (Orca); advisor antes de implementar.
+- **Problemas de la IA:** el primer borrador elegía el tramo de cenefa más pequeño cuando la línea no traía ancho (per_m2 o fijo); se agregó la validación y su prueba. El advisor señaló que per_m2 debe aplicar el estándar al precio por m² y no reutilizar el importe de lista de `perM2Price`.
+- **Pendientes abiertos:** BR-07 aplica el descuento adicional al subtotal con servicios incluidos, mientras BR-05 dice que los servicios no llevan descuento (P-18); cenefa más ancha que el último tramo; instalación por pieza en rollers por volumen (cantidad en m²) y perfiles por metro lineal quedan fuera.
+- **Revisión cruzada (claude/review, requiere cambios) y Codex atendidas:** bloqueo: un motor en una malla de 5.35 m² se multiplicaba por los m² (701.39); ahora los accesorios se validan por categoría, activo y precio fijo y per_m2 no los admite. Jorge decidió P-18: la instalación va a lista, sin descuento adicional (tope 1250 → 5010, total 40070). Codex (P1): instalación de rollers por volumen por pieza. Además `MOTOR_REQUIRED`, `quantity` ≠ 1 en per_m2 rechazada y un piso en centavos para que el doble redondeo no pase el máximo (ejemplo [DEMO] 25.66 con 1111 bp: 20.52 → 20.53; barrido de 10 000 listas). TDD: 14 pruebas rojas y luego verdes. ~20 minutos.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 25 minutos

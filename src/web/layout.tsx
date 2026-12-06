@@ -17,7 +17,7 @@ const navigation: NavigationItem[] = [
 ];
 
 type NavLinksProps = {
-  current: Section;
+  current?: Section;
   variant: "top" | "tab";
 };
 
@@ -46,11 +46,14 @@ const NavLinks = ({ current, variant }: NavLinksProps) => (
 
 type LayoutProps = {
   title: string;
-  current: Section;
+  /** Sección activa; sin ella (404) ninguna pestaña queda marcada. */
+  current?: Section;
+  /** false: shell sin navegación para quien no ha iniciado sesión (login, 404 público). */
+  nav?: boolean;
   children?: Child;
 };
 
-export const Layout = ({ title, current, children }: LayoutProps) => (
+export const Layout = ({ title, current, nav = true, children }: LayoutProps) => (
   <html lang="es">
     <head>
       <meta charset="utf-8" />
@@ -63,16 +66,29 @@ export const Layout = ({ title, current, children }: LayoutProps) => (
         content="Cotizador DECORATTI: cotiza persianas, cortinas, papel solar y toldos durante la visita."
       />
       <title>{title} · Cotizador DECORATTI</title>
+      {/* Con hx-boost htmx 2 no hace swap de 4xx: 403 y 404 deben verse dentro del shell. */}
+      <meta
+        name="htmx-config"
+        content={JSON.stringify({
+          responseHandling: [
+            { code: "204", swap: false },
+            { code: "[23]..", swap: true },
+            { code: "40[34]", swap: true },
+            { code: "...", swap: false, error: true },
+          ],
+        })}
+      />
       <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
       <link rel="stylesheet" href="/assets/app.css" />
+      {/* htmx 2.0.11 local; integrity = SHA-384 del archivo (una prueba lo verifica) */}
       <script
-        src="https://unpkg.com/htmx.org@2.0.11/dist/htmx.min.js"
+        src="/assets/htmx.min.js"
         integrity="sha384-2OatzQy1H+Zd/IIrjr1TcuDGqLXeHhbooAyJY1KdQMKnr4LZ22k31GBLdYKHmVjg"
-        crossorigin="anonymous"
         defer
       />
+      <script src="/assets/app.js" defer />
     </head>
-    <body hx-boost="true">
+    <body hx-boost={nav ? "true" : undefined}>
       <a class="skip-link" href="#contenido">
         Saltar al contenido
       </a>
@@ -82,16 +98,22 @@ export const Layout = ({ title, current, children }: LayoutProps) => (
             <BrandMark />
             <span class="brand-name">DECORATTI</span>
           </a>
-          <nav class="top-nav" aria-label="Navegación principal">
-            <NavLinks current={current} variant="top" />
-          </nav>
+          {nav ? (
+            <nav class="top-nav" aria-label="Navegación principal">
+              <NavLinks current={current} variant="top" />
+            </nav>
+          ) : null}
         </header>
         <main id="contenido" class="app-main" tabindex={-1}>
           {children}
         </main>
-        <nav class="tabbar" aria-label="Navegación principal">
-          <NavLinks current={current} variant="tab" />
-        </nav>
+        {nav ? (
+          <nav class="tabbar" aria-label="Navegación principal">
+            <NavLinks current={current} variant="tab" />
+          </nav>
+        ) : null}
+        {/* app.js escribe aquí el título al navegar con hx-boost */}
+        <p id="anuncio" class="visually-hidden" aria-live="polite" hx-preserve="true" />
       </div>
     </body>
   </html>

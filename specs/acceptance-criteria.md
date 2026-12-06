@@ -9,12 +9,12 @@
 | AC-01 | **Dado** un roller de una línea `grid` con medida exacta de columna y fila (ej. 50" × 60"), **entonces** el precio de lista es el de esa celda. | ✅ |
 | AC-02 | **Dado** una medida entre columnas/filas (ej. 139 cm = 54.7"), **entonces** se usa la siguiente medida mayor (55"). *(provisional P-16)* | ✅ |
 | AC-03 | **Dado** una medida mayor al máximo de la tabla o en celda vacía, **entonces** se obtiene `MEASURE_OUT_OF_RANGE` / `MEASURE_NOT_AVAILABLE` y se permite precio manual marcado. | 🟨 |
-| AC-04 | **Entonces** el precio neto de cada componente = lista × (1 − descuento estándar de su grupo), al centavo. | ⬜ |
-| AC-05 | **Dado** un roller con cenefa, **entonces** se suma la cenefa del menor tramo ≥ ancho; **dado** motorizado, se suma el motor elegido. | ⬜ |
-| AC-06 | **Entonces** se suma el servicio de instalación correcto según categoría y si es motorizado (roller, cortina, toldo); papel y mallas no suman instalación. | ⬜ |
+| AC-04 | **Entonces** el precio neto de cada componente = lista × (1 − descuento estándar de su grupo), al centavo. | ✅ |
+| AC-05 | **Dado** un roller con cenefa, **entonces** se suma la cenefa del menor tramo ≥ ancho; **dado** motorizado, se suma el motor elegido. | ✅ |
+| AC-06 | **Entonces** se suma el servicio de instalación correcto según categoría y si es motorizado (roller, cortina, toldo); papel y mallas no suman instalación. | ✅ |
 | AC-07 | **Dado** papel solar de 50 × 60 cm, **entonces** se cobra 1.00 m²; **dado** malla de 5.35 m², la cantidad es 5.35 y el importe 5.35 × precio/m²; **dado** malla de 2.35 m², se cobran 4.00 m² (mínimo de mallas); **dado** varias piezas en una línea, se suman sus áreas y el mínimo se aplica a la suma *(provisional P-25)*. | ✅ |
-| AC-08 | **Dado** cortina Ripple Fold, **entonces** el precio = tabla Hotelero de la misma colección + el recargo configurado; **dado** dos vías, se suma su cargo fijo. | 🟨 |
-| AC-09 | **Dado** un descuento adicional por línea dentro del tope, **entonces** se aplica sobre el neto y aparece en la línea; **si** supera el tope del grupo, `DISCOUNT_ABOVE_MAX` con el máximo permitido. | ⬜ |
+| AC-08 | **Dado** cortina Ripple Fold, **entonces** el precio = tabla Hotelero de la misma colección + el recargo configurado; **dado** dos vías, se suma su cargo fijo. | ✅ |
+| AC-09 | **Dado** un descuento adicional por línea dentro del tope, **entonces** se aplica sobre el neto y aparece en la línea; **si** supera el tope del grupo, `DISCOUNT_ABOVE_MAX` con el máximo permitido. | ✅ |
 | AC-10 | **Entonces** ITBMS = round(7 % × subtotal) al centavo (casos: 100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]). | ⬜ |
 | AC-11 | **Dado** zona con recargo, se suma una vez por cotización; **dado** 2 visitas extra, se suman 2 × precio de visita y la primera no se cobra. | ⬜ |
 | AC-12 | Propiedades: total ≥ 0; una medida mayor nunca da un precio menor; mismo input → mismo output; el descuento efectivo nunca supera el máximo. | ⬜ |
@@ -52,7 +52,7 @@
 | AC-27 | El PDF reproduce su formato: encabezado con datos del negocio, cliente, número, fecha, **vigencia**, líneas con descripción y medidas, columna de descuento si aplica, total parcial, ITBMS, total general y términos y condiciones. | ⬜ |
 | AC-28 | Flujo completo (texto → revisar → aprobar → PDF) en viewport de teléfono (390 × 844). | ⬜ |
 | AC-29 | Flujo completo en < 10 min con la dueña (prueba manual cronometrada, día 7). | ⬜ |
-| AC-33 | **Dado** el layout base y una sesión válida (admin para `/catalog`), **cuando** se solicitan `/`, `/quotes/new` o `/catalog`, **entonces** responden 200 con el shell móvil (viewport, navegación Cotizaciones/Nueva/Catálogo con la sección activa, htmx cargado y hoja de estilos servida) y enlazan entre sí; sin sesión redirigen a `/login`, y `/assets/*` se sirve sin sesión. | 🟨 |
+| AC-33 | **Dado** el layout base y una sesión válida (admin para `/catalog`), **cuando** se solicitan `/`, `/quotes/new` o `/catalog`, **entonces** responden 200 con el shell móvil (viewport, navegación Cotizaciones/Nueva/Catálogo con la sección activa, htmx cargado y hoja de estilos servida) y enlazan entre sí; sin sesión redirigen a `/login`, y `/assets/*` se sirve sin sesión. La sección activa se distingue sin depender del color, htmx se sirve desde `/assets/` con `integrity`, al navegar con `hx-boost` el foco pasa al `main` y se anuncia la página, una ruta inexistente responde 404 dentro del shell (JSON bajo `/api` y `/mcp`) y login/sin permiso usan el shell sin navegación (#48). | 🟨 |
 
 ## MCP y Telegram
 | ID | Criterio | Estado |

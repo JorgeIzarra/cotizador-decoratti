@@ -117,7 +117,7 @@ describe("Ripple Fold (BR-02, tabla derivada)", () => {
     );
   });
 
-  // La suma a la línea (BR-07) queda para el issue de accesorios e instalación.
+  // La suma a la línea (BR-07) se prueba en line.test.ts.
   test("AC-08 (parcial): el riel dos vías tiene cargo fijo", () => {
     expect(fixedPrice(accessory("two-way-demo"))).toBe(4500);
   });

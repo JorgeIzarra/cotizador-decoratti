@@ -94,6 +94,15 @@ a {
   outline: none;
 }
 
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
 .skip-link {
   position: fixed;
   top: 12px;
@@ -187,6 +196,14 @@ a {
 .top-link[aria-current="page"] {
   background: var(--primary-wash);
   color: var(--primary);
+}
+
+/* Marca de la sección activa que no depende del color (al sol). */
+.top-link[aria-current="page"] span,
+.tab[aria-current="page"] span {
+  text-decoration-line: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
 }
 
 .top-link-primary {
@@ -320,6 +337,32 @@ a {
   border-color: var(--line);
   background: var(--bg);
   color: var(--ink);
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 20px;
+}
+
+.field label {
+  font-weight: 600;
+}
+
+.field input {
+  min-height: 48px;
+  padding: 10px 14px;
+  border: 1px solid var(--ink-muted);
+  border-radius: var(--radius-md);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.form-error {
+  margin-bottom: 20px;
+  color: var(--danger);
+  font-weight: 600;
 }
 
 .tabbar {
