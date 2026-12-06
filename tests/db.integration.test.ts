@@ -1,12 +1,17 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { eq } from "drizzle-orm";
 import { sql as admin, createClient, dbReachable } from "../src/db/client";
 import { runMigrations } from "../src/db/migrate";
+import { settings } from "../src/db/schema";
+import { seedDemo } from "../src/db/seed";
 
 // Se salta si no hay PostgreSQL accesible (local sin Docker); en CI corre con el servicio postgres.
 const reachable = await dbReachable();
-// BD desechable: la prueba nunca toca la BD de DATABASE_URL, solo la usa para crear esta.
-const TEST_DB = "decoratti_itest";
+// BD desechable con nombre único por corrida: nunca borra una BD que no haya creado ella misma.
+const TEST_DB = `decoratti_itest_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
+let created = false;
 let sql: ReturnType<typeof createClient>["sql"];
+let db: ReturnType<typeof createClient>["db"];
 
 // expect(...).rejects se cuelga con errores de Bun.SQL (Bun 1.3.11); try/catch sí funciona.
 async function rejects(query: PromiseLike<unknown>, constraint: string) {
@@ -63,19 +68,20 @@ function line(quoteId: string, overrides: Record<string, unknown> = {}) {
 
 describe.skipIf(!reachable)("migración inicial (BD real)", () => {
   beforeAll(async () => {
-    await admin.unsafe(`DROP DATABASE IF EXISTS ${TEST_DB} WITH (FORCE)`);
-    await admin.unsafe(`CREATE DATABASE ${TEST_DB}`);
+    await admin.unsafe(`CREATE DATABASE ${TEST_DB}`); // falla si ya existe: nunca la pisa
+    created = true;
     const url = new URL(process.env.DATABASE_URL ?? "");
     url.pathname = `/${TEST_DB}`;
     const client = createClient(url.toString());
     sql = client.sql;
+    db = client.db;
     await runMigrations(client.db);
     await runMigrations(client.db); // idempotente
   });
 
   afterAll(async () => {
     await sql?.close();
-    await admin.unsafe(`DROP DATABASE IF EXISTS ${TEST_DB} WITH (FORCE)`);
+    if (created) await admin.unsafe(`DROP DATABASE ${TEST_DB} WITH (FORCE)`);
   });
 
   test("crea todas las tablas del modelo de datos", async () => {
@@ -114,6 +120,47 @@ describe.skipIf(!reachable)("migración inicial (BD real)", () => {
     const q = await demoQuote(9003);
     await rejects(sql`UPDATE quotes SET total_cents = -1 WHERE id = ${q}`, "quotes_total_nonneg");
     await rejects(demoQuote(9003), "quotes_number_unique");
+  });
+
+  test("CHECK: ningún monto de la cotización puede ser negativo", async () => {
+    const q = await demoQuote(9006);
+    for (const col of [
+      "lines_total_cents",
+      "zone_surcharge_cents",
+      "visits_cents",
+      "subtotal_cents",
+      "itbms_cents",
+    ]) {
+      await rejects(
+        sql`UPDATE quotes SET ${sql({ [col]: -1 })} WHERE id = ${q}`,
+        `quotes_${col.replace("_cents", "")}_nonneg`,
+      );
+    }
+    await rejects(
+      sql`INSERT INTO quote_lines ${sql(line(q, { extra_discount_cents: -1 }))}`,
+      "quote_lines_extra_discount_cents_nonneg",
+    );
+  });
+
+  test("seed [DEMO]: idempotente y numeración inicial 3056 (data-model.md)", async () => {
+    await seedDemo(db);
+    await seedDemo(db);
+    const [row] = await sql`SELECT value FROM settings WHERE key = 'next_quote_number'`;
+    expect(row.value).toBe(3056);
+  });
+
+  test("jsonb vía Drizzle no queda doblemente codificado", async () => {
+    const matrix = [
+      [1000, null],
+      [2000, 3000],
+    ];
+    await db.insert(settings).values({ key: "demo_matrix", value: matrix });
+    const rows = await sql`
+      SELECT key, jsonb_typeof(value) AS t FROM settings
+      WHERE key IN ('itbms_bp', 'seller_name', 'demo_matrix') ORDER BY key`;
+    expect(rows.map((r: { t: string }) => r.t)).toEqual(["array", "number", "string"]);
+    const [back] = await db.select().from(settings).where(eq(settings.key, "demo_matrix"));
+    expect(back?.value).toEqual(matrix);
   });
 
   test("CHECK: descuento estándar ≤ máximo del grupo (BR-06)", async () => {
