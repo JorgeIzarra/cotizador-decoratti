@@ -51,7 +51,9 @@ function unauthorized(c: Context) {
 /** Exige sesión en todo salvo las rutas públicas: una ruta nueva queda protegida por defecto. */
 export const requireSession = ({ db, secret }: AuthDeps) =>
   createMiddleware<AuthEnv>(async (c, next) => {
-    if (c.req.path === "/login" || c.req.path === "/health") return next();
+    const { path } = c.req;
+    // /assets/* son estáticos sin datos: la página de login y el layout los necesitan sin sesión.
+    if (path === "/login" || path === "/health" || path.startsWith("/assets/")) return next();
     if (!c.req.header("Cookie")) return unauthorized(c);
     const value = await getSignedCookie(c, requireSecret(secret), COOKIE);
     const [id, expires] = value ? value.split(".") : [];

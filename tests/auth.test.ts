@@ -148,8 +148,8 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     expect(res.headers.get("HX-Redirect")).toBe("/login");
   });
 
-  test("AC-22: con sesión pasa el guardia (la ruta aún no existe → 404)", async () => {
-    expect((await get("/", await staff())).status).toBe(404);
+  test("AC-22: con sesión pasa el guardia y llega al layout (#17)", async () => {
+    expect((await get("/", await staff())).status).toBe(200);
   });
 
   test("sesión: cookie alterada, sin firma, vencida o de otro secreto no autentica", async () => {
@@ -211,7 +211,7 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
   });
 
   test("AC-17: admin pasa el guardia de rol; anónimo va a /login", async () => {
-    expect((await get("/catalog", await admin())).status).toBe(404); // ruta aún no construida
+    expect((await get("/catalog", await admin())).status).toBe(200);
     expect((await get("/catalog")).status).toBe(302);
   });
 
