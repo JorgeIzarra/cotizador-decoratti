@@ -5,6 +5,7 @@ import { AiUnavailableError, type ChatMessage } from "../src/ai/llm";
 import ac23 from "./fixtures/llm/ac23-cuartos.json";
 import ac24 from "./fixtures/llm/ac24-sin-medidas.json";
 import ac25 from "./fixtures/llm/ac25-con-precios.json";
+import notesWithPrice from "./fixtures/llm/ac25-precio-en-notes.json";
 import metros from "./fixtures/llm/invalido-metros.json";
 
 /** Cliente LLM falso: devuelve las respuestas en orden y guarda cada llamada. Nunca hay red. */
@@ -159,5 +160,94 @@ describe("inMemoryResolver", () => {
   test("filtra por categoría y no inventa coincidencias", async () => {
     expect(await resolve("paris", "curtain")).toEqual([]);
     expect(await resolve("cortina", null)).toEqual([]);
+  });
+});
+
+describe("extractLines — revisión del PR #42 (#43)", () => {
+  const withNotes = (notes: string | null) => ({ lines: [{ ...ac23.lines[0], notes }] });
+
+  test("AC-25: un precio o descuento dentro de notes se descarta y se marca", async () => {
+    const { llm } = fakeLlm(notesWithPrice);
+
+    const [line] = await extractLines("dos roller paris", { llm, resolve });
+
+    expect(line?.notes).toBeNull();
+    expect(JSON.stringify(line)).not.toMatch(/\$|45|descuento/);
+    expect(line?.flags).toContainEqual(
+      expect.objectContaining({ field: "notes", kind: "uncertain" }),
+    );
+  });
+
+  test.each([
+    ["sale en B/. 30"],
+    ["cuesta 120 dólares"],
+    ["precio especial"],
+    ["hacerle una rebaja"],
+    ["total 250 balboas"],
+    ["20% off"],
+  ])("AC-25: notes con monto %p → null", async (notes) => {
+    const { llm } = fakeLlm(withNotes(notes));
+
+    const [line] = await extractLines(PHRASE, { llm, resolve });
+
+    expect(line?.notes).toBeNull();
+  });
+
+  test.each([["instalar el lunes en la mañana"], ["tela screen al 5 % de apertura"]])(
+    "AC-25: notes sin montos %p se conservan",
+    async (notes) => {
+      const { llm } = fakeLlm(withNotes(notes));
+
+      const [line] = await extractLines(PHRASE, { llm, resolve });
+
+      expect(line?.notes).toBe(notes);
+      expect(line?.flags.some((f) => f.field === "notes")).toBe(false);
+    },
+  );
+
+  test("AC-24: el prompt no permite suponer cantidad 1: lo no dicho va en null + missing", async () => {
+    const { llm, calls } = fakeLlm(ac23);
+
+    await extractLines(PHRASE, { llm, resolve });
+
+    const system = calls[0]?.[0]?.content ?? "";
+    expect(system).not.toMatch(/usa 1/);
+    expect(system).not.toMatch(/"quantity":1[,}]/);
+    expect(system).toMatch(/`quantity`[^\n]*`null`[^\n]*`missing`/);
+  });
+
+  test("AC-24: el flag de producto siempre va en productId (el prompt no pide productQuery)", async () => {
+    const { llm, calls } = fakeLlm(notesWithPrice);
+
+    const [line] = await extractLines("dos roller paris", { llm, resolve });
+
+    // El LLM marcó productQuery, pero el producto se resolvió: no queda flag de producto.
+    expect(line?.productId).toBe("p-paris");
+    expect(line?.flags.some((f) => f.field === "productQuery" || f.field === "productId")).toBe(
+      false,
+    );
+    expect(calls[0]?.[0]?.content).not.toMatch(/`uncertain` en `productQuery`/);
+  });
+
+  test("AC-24: producto sin resolver → un solo flag uncertain en productId aunque el LLM ya marcara", async () => {
+    const reply = {
+      lines: [
+        {
+          ...ac24.lines[0],
+          flags: [
+            { field: "productQuery", kind: "uncertain", reason: "ambiguo" },
+            { field: "productId", kind: "uncertain", reason: "ambiguo" },
+          ],
+        },
+      ],
+    };
+    const { llm } = fakeLlm(reply);
+
+    const [line] = await extractLines("una cortina bonita", { llm, resolve });
+
+    const product = line?.flags.filter(
+      (f) => f.field === "productQuery" || f.field === "productId",
+    );
+    expect(product).toEqual([expect.objectContaining({ field: "productId", kind: "uncertain" })]);
   });
 });
