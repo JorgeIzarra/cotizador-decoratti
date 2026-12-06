@@ -41,4 +41,5 @@ export function createExtract(deps: ExtractDeps) {
 }
 
 // [[PENDIENTE: resolver con la herramienta MCP buscar_producto (#28)]]; mientras, catálogo vacío → todo `uncertain`.
-export const extract = createExtract({ llm: openRouterClient(), resolve: inMemoryResolver([]) });
+export const extractDeps: ExtractDeps = { llm: openRouterClient(), resolve: inMemoryResolver([]) };
+export const extract = createExtract(extractDeps);

@@ -173,3 +173,14 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 30 minutos
 - **Correcciones de las revisiones (PR #49):** la segunda revisión notó que con `hx-boost` htmx 2 no hace swap de 4xx (el 403 de staff en Catálogo y el 404 no se veían). TDD: `<meta name="htmx-config">` con `responseHandling` (204 sin swap, 2xx/3xx y 403/404 con swap, el resto error), `hx-preserve` en `#anuncio`, `htmx:historyRestore` para el botón atrás, traversal contra `package.json` real y 404 de `/mcp` y del shell bajo `/assets`. ~15 minutos.
+### 2026-12-06 — #22 UI de extracción: texto → líneas propuestas con datos faltantes marcados
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (relevo de OpenCode, ya no disponible)
+- **Fase:** desarrollo
+- **Qué se pidió:** mostrar los flags `missing`/`uncertain` del módulo IA, corregir y aprobar las líneas, y carga manual si la IA falla, sin tocar el Layout (se pule en paralelo en #48).
+- **Qué produjo:** AC-34 en `specs/acceptance-criteria.md`; `src/web/extract-view.tsx` (fragmentos htmx: extraer, agregar línea, aprobar con validación en el servidor), formulario en `src/web/pages/new-quote.tsx`, `public/assets/extract.css` enlazada desde la página (no toca `app.css`), `extractDeps` exportado para no crear un segundo cliente OpenRouter; 11 pruebas en `tests/web/extract-view.test.ts` con el LLM simulado (commit rojo y luego verde).
+- **Decisiones:** los fragmentos responden 200 también en error porque htmx no muestra 4xx/5xx por defecto; "Aprobar" valida y confirma las líneas pero no guarda (no existe aún `POST /api/quotes`, #19/#20); el selector de producto ambiguo pasa al issue #53 (depende de #15 y #28) y mientras tanto el flag se muestra en el campo Producto, editable.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD y verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** ninguno relevante; el worktree nuevo no tenía `node_modules` y las pruebas fallaban por `hono/utils/cookie` hasta correr `bun install`.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 30 minutos
+- **Revisiones del PR #50 atendidas** (claude/review y la segunda revisión, ambas "requiere cambios"): los flags de la IA viajan en un hidden validado y se unen con los de la validación al reintentar (sus `missing` en campos ya validados se recalculan); `productId` se limpia al editar «Producto» y `specs/api.md` deja el `[[PENDIENTE]]` de re-resolverlo al guardar (#19/#20); topes de 50 líneas, cantidad, medidas y largo de textos; cualquier error de la extracción muestra la carga manual en vez de un 500; `aria-*` en el select de Categoría, líneas numeradas, `aria-label` por botón Quitar e indicador "Interpretando…"; borde `uncertain` más oscuro por contraste. Issue nuevo #53 para el selector de producto ambiguo. 16 pruebas nuevas (rojo y verde). ~25 minutos.
