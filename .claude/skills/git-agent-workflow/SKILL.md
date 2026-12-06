@@ -9,6 +9,7 @@ description: Usar siempre al crear ramas, hacer commits, abrir o revisar PRs, o 
 |---|---|---|
 | Claude Code | `agent/claude/<rol>/<issue>-<slug>` | `agent/claude/backend/12-area-minima` |
 | OpenCode | `agent/opencode/<rol>/<issue>-<slug>` | `agent/opencode/frontend/15-vista-historial` |
+| Copilot | `agent/copilot/<rol>/<issue>-<slug>` | `agent/copilot/qa/20-casos-ia` |
 | Jorge | `human/<issue>-<slug>` | `human/30-ajustes-pdf` |
 Roles: `planner`, `backend`, `frontend`, `qa`, `devops`, `docs`, `review`.
 Siempre desde `main` actualizado. Una rama = un issue. `main` nunca recibe push directo.
@@ -20,21 +21,22 @@ Si Orca ya creó el worktree y la rama, **úsalos**; renómbrala solo si no cump
 
 <por qué, si no es obvio>
 
-Agent: <claude-code|opencode>/<rol>
+Agent: <claude-code|opencode|copilot>/<rol>
 Model: <modelo usado>
 Co-Authored-By: <ver abajo>
 ```
 - Tipos: `feat`, `fix`, `test`, `refactor`, `docs`, `ci`, `chore`.
 - Claude Code: `Co-Authored-By: Claude <noreply@anthropic.com>`.
 - OpenCode: `Co-Authored-By: OpenCode (DeepSeek) <opencode@agents.local>`.
+- Copilot: `Co-Authored-By: GitHub Copilot <copilot@agents.local>`.
 - Humano: sin trailers `Agent`/`Model`.
 - Commits pequeños: prueba (roja) y código (verde) pueden ir separados; eso evidencia el TDD.
 
 ## Pull Requests
 - Título: `[<agente>/<rol>] <resumen> (#issue)`, ej. `[claude/backend] Área mínima por producto (#12)`.
 - Cuerpo: plantilla `.github/pull_request_template.md` completa, con `Closes #N`.
-- Etiquetas: `agent:claude` | `agent:opencode` | `human`, más `area:*`.
-- **Revisión cruzada:** PR de Claude → lo revisa OpenCode; PR de OpenCode → lo revisa Claude. La revisión se deja como **comentario** en el PR (`gh pr review --comment` o `gh pr comment`) empezando por `Revisión de <agente>/review:` y usando el checklist de la plantilla.
+- Etiquetas: `agent:claude` | `agent:opencode` | `agent:copilot` | `human`, más `area:*`.
+- **Revisión cruzada:** PR de Claude → lo revisa OpenCode; PR de OpenCode → lo revisa Claude; PR de Copilot → lo revisa Claude. **Copilot** hace además la segunda revisión de todo PR de Claude u OpenCode. La revisión se deja como **comentario** en el PR (`gh pr review --comment` o `gh pr comment`) empezando por `Revisión de <agente>/review:` y usando el checklist de la plantilla.
 - El agente **nunca** hace merge. Jorge hace *squash merge* cuando el CI está en verde y hay revisión.
 
 ## Issues

@@ -8,7 +8,7 @@ Agrega una entrada al final de `specs/ai-log.md`, dentro del mismo PR de la tare
 
 ```markdown
 ### AAAA-MM-DD — #<issue> <título corto>
-- **Agente / modelo:** <claude-code|opencode> / <modelo>, rol <rol>
+- **Agente / modelo:** <claude-code|opencode|copilot> / <modelo>, rol <rol>
 - **Fase:** requerimientos | arquitectura | desarrollo | code review | testing | deployment | feedback
 - **Qué se pidió:** <1 línea>
 - **Qué produjo:** <archivos/funciones clave, nº de pruebas>

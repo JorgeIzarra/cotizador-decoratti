@@ -6,7 +6,7 @@ Aplicación web para que DECORATTI (persianas, cortinas, papel de protección so
 
 > **Nota:** los precios, descuentos y datos del negocio en este repo son **[DEMO]**. Los valores reales de DECORATTI no se publican (ADR-0003).
 
-Proyecto final de **Tópicos Especiales II** (UTP · FISC · 1GS-241 · II-2026) — Jorge Izarra. Desarrollado con multiagentes (Claude Code + OpenCode orquestados con Orca).
+Proyecto final de **Tópicos Especiales II** (UTP · FISC · 1GS-241 · II-2026) — Jorge Izarra. Desarrollado con multiagentes (Claude Code + OpenCode + GitHub Copilot CLI orquestados con Orca).
 
 ## Qué hace
 - Texto libre (o dictado del teclado) → **líneas de cotización estructuradas** con IA, marcando datos faltantes.

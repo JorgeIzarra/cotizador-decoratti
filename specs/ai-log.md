@@ -6,8 +6,9 @@
 ## Resumen (actualizar al cierre)
 | Métrica | Valor |
 |---|---|
-| Issues cerrados por Claude Code / OpenCode / humano | – / – / – |
+| Issues cerrados por Claude Code / OpenCode / Copilot / humano | – / – / – / – |
 | PRs con revisión cruzada | – |
+| PRs con segunda revisión de Copilot | – |
 | % de PRs que pasaron CI al primer intento | – |
 | Errores de la IA atrapados por pruebas o revisión | – |
 | Costo aproximado (tokens / US$) | – |
@@ -40,3 +41,13 @@
 - **Problemas de la IA:** Biome 2 intentó formatear también los `.md` (27 errores); se acotó `files.includes` a `src/`, `tests/` y los JSON de configuración. La revisión cruzada detectó que las futuras vistas `.tsx` quedaban fuera del lint; corregido con `src/**/*.{ts,tsx}` y `tests/**/*.{ts,tsx}`.
 - **Intervención humana:** pendiente de revisión.
 - **Tiempo aprox.:** 25 minutos
+
+### 2026-12-05 — #32 Incorporar Copilot como tercer agente
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol planner
+- **Fase:** requerimientos
+- **Qué se pidió:** sumar GitHub Copilot CLI al equipo con un rol definido y documentado.
+- **Qué produjo:** rol Reviewer 2 + QA de apoyo en AGENTS.md, CONTEXTO_PROYECTO.md (D-30, §4, §5, §12), CLAUDE.md, skills git-agent-workflow y ai-dev-log, plantilla de PR y README; etiqueta `agent:copilot`.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, orchestration (Orca)
+- **Problemas de la IA:** ninguno
+- **Intervención humana:** Jorge decidió incorporar Copilot; pendiente de revisión
+- **Tiempo aprox.:** 10 minutos
