@@ -44,6 +44,7 @@
 | AC-24 | **Dado** un texto sin medidas o con producto ambiguo, **entonces** se marcan `missing` / `uncertain`. | 🟨 |
 | AC-25 | **Si** el LLM devuelve precios o descuentos, se descartan. | 🟨 |
 | AC-26 | **Si** el LLM falla o devuelve JSON inválido, error claro y carga manual posible. | 🟨 |
+| AC-34 | **Dado** el pedido en texto libre en `/quotes/new`, **cuando** se envía, **entonces** se muestran las líneas propuestas editables (medidas en cm) con cada campo `missing`/`uncertain` marcado y su motivo; si la IA falla, el error y una línea vacía para cargarla a mano; al aprobar, las líneas sin producto, cantidad, ancho o alto válidos se devuelven marcadas. Requiere sesión. Los flags de la IA se conservan al corregir; topes en el servidor: 50 líneas, cantidad ≤ 1000, medidas ≤ 10 000 cm, textos acotados. [[PENDIENTE: selector de producto ambiguo (#53); guardar el borrador (#19, #20)]] | 🟨 |
 
 ## PDF y experiencia
 | ID | Criterio | Estado |
@@ -51,7 +52,7 @@
 | AC-27 | El PDF reproduce su formato: encabezado con datos del negocio, cliente, número, fecha, **vigencia**, líneas con descripción y medidas, columna de descuento si aplica, total parcial, ITBMS, total general y términos y condiciones. | ⬜ |
 | AC-28 | Flujo completo (texto → revisar → aprobar → PDF) en viewport de teléfono (390 × 844). | ⬜ |
 | AC-29 | Flujo completo en < 10 min con la dueña (prueba manual cronometrada, día 7). | ⬜ |
-| AC-33 | **Dado** el layout base y una sesión válida (admin para `/catalog`), **cuando** se solicitan `/`, `/quotes/new` o `/catalog`, **entonces** responden 200 con el shell móvil (viewport, navegación Cotizaciones/Nueva/Catálogo con la sección activa, htmx cargado y hoja de estilos servida) y enlazan entre sí; sin sesión redirigen a `/login`, y `/assets/*` se sirve sin sesión. | 🟨 |
+| AC-33 | **Dado** el layout base y una sesión válida (admin para `/catalog`), **cuando** se solicitan `/`, `/quotes/new` o `/catalog`, **entonces** responden 200 con el shell móvil (viewport, navegación Cotizaciones/Nueva/Catálogo con la sección activa, htmx cargado y hoja de estilos servida) y enlazan entre sí; sin sesión redirigen a `/login`, y `/assets/*` se sirve sin sesión. La sección activa se distingue sin depender del color, htmx se sirve desde `/assets/` con `integrity`, al navegar con `hx-boost` el foco pasa al `main` y se anuncia la página, una ruta inexistente responde 404 dentro del shell (JSON bajo `/api` y `/mcp`) y login/sin permiso usan el shell sin navegación (#48). | 🟨 |
 
 ## MCP y Telegram
 | ID | Criterio | Estado |

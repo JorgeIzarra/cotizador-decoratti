@@ -34,7 +34,7 @@
 | GET | `/health` | `{ ok: true, db: "up" \| "down" \| "unknown" }` — `down` si la BD no responde; `unknown` sin `DATABASE_URL` |
 | POST | `/api/extract` | `{ text }` (1–2000 caracteres) → `{ lines: ExtractedLine[] }`; 400 `VALIDATION_ERROR` si el cuerpo no es válido; 503 `AI_UNAVAILABLE` si el LLM falla, se agota el timeout (20 s) o devuelve dos respuestas inválidas (se reintenta 1 vez con el error de Zod) → carga manual. `productId` lo resuelve el código, nunca el LLM; `quantity`, `widthCm`, `heightCm` en `null` llevan flag `missing`. Requiere sesión. |
 | POST | `/api/quotes/preview` | `{ lines: LineInput[], zoneId, extraVisits }` → `QuoteTotals` (no guarda) |
-| POST | `/api/quotes` | crea borrador → `Quote` |
+| POST | `/api/quotes` | crea borrador → `Quote`. [[PENDIENTE (#19, #20): el servidor vuelve a resolver/verificar cada `productId` contra el catálogo al guardar y calcula todo monto con el motor; nunca confía en el `productId` del formulario (viaja en un input oculto de la UI de extracción) ni en precios del cliente.]] |
 | GET | `/api/quotes?status=` | lista |
 | GET | `/api/quotes/:id` | detalle |
 | PATCH | `/api/quotes/:id` | editar borrador |

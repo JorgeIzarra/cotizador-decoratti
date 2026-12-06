@@ -163,6 +163,28 @@
 - **Tiempo aprox.:** 30 minutos (Claude)
 - **Merge con la auth (#16, PR #41):** `src/app.ts` quedó como `createApp` de `main` con las rutas web montadas después de `extract`. Con eso fallaban AC-33 (el CSS quedaba detrás de la sesión) y 2 pruebas de auth que esperaban 404 en `/` y `/catalog` porque las rutas aún no existían. TDD: prueba roja de `/assets/*` sin sesión, luego `/assets/*` en las rutas públicas de `requireSession`. Las pruebas de layout entran con una cookie firmada y una BD falsa (corren sin PostgreSQL) y comprueban que sin sesión redirigen a `/login`. La página de login con el Layout queda en #48. Localmente `localhost` resolvía a otro proceso en `[::1]:5433`, así que las pruebas con BD se corrieron con `127.0.0.1`. ~25 minutos.
 
+### 2026-12-06 — #48 Pulir el layout base
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (OpenCode ya no está disponible)
+- **Fase:** desarrollo
+- **Qué se pidió:** las observaciones de las revisiones del PR #47: 404 dentro del Layout, pestaña activa sin depender del color, htmx local, foco y anuncio con `hx-boost`, `serveStatic` con ruta absoluta, prueba del `integrity`; además (comentarios del issue) login/sin permiso en el shell y pruebas de `/assets` con prefijo codificado y staff → 403 sin BD.
+- **Qué produjo:** `Layout` con `current` y `nav` opcionales, `src/web/pages/not-found.tsx` y `app.notFound` en `createApp`, `public/assets/{htmx.min.js,app.js}`, estilos `.field`/`.form-error`/`.visually-hidden` y subrayado de la sección activa, login y sin permiso con el shell, AC-33 ampliado y 8 pruebas nuevas en `tests/web/layout.test.ts`.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, superpowers (test-driven-development, verification-before-completion); orchestration (Orca).
+- **Problemas de la IA:** ninguno relevante. El 404 va en `app.notFound` y no en `web.notFound` porque Hono no usa el `notFound` de una subapp montada con `route`. El hash SHA-384 de htmx descargado coincide con el SRI que ya usaba unpkg. El comportamiento de foco/anuncio en el navegador solo se verifica por presencia del script (no hay E2E aún).
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 30 minutos
+- **Correcciones de las revisiones (PR #49):** la segunda revisión notó que con `hx-boost` htmx 2 no hace swap de 4xx (el 403 de staff en Catálogo y el 404 no se veían). TDD: `<meta name="htmx-config">` con `responseHandling` (204 sin swap, 2xx/3xx y 403/404 con swap, el resto error), `hx-preserve` en `#anuncio`, `htmx:historyRestore` para el botón atrás, traversal contra `package.json` real y 404 de `/mcp` y del shell bajo `/assets`. ~15 minutos.
+### 2026-12-06 — #22 UI de extracción: texto → líneas propuestas con datos faltantes marcados
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (relevo de OpenCode, ya no disponible)
+- **Fase:** desarrollo
+- **Qué se pidió:** mostrar los flags `missing`/`uncertain` del módulo IA, corregir y aprobar las líneas, y carga manual si la IA falla, sin tocar el Layout (se pule en paralelo en #48).
+- **Qué produjo:** AC-34 en `specs/acceptance-criteria.md`; `src/web/extract-view.tsx` (fragmentos htmx: extraer, agregar línea, aprobar con validación en el servidor), formulario en `src/web/pages/new-quote.tsx`, `public/assets/extract.css` enlazada desde la página (no toca `app.css`), `extractDeps` exportado para no crear un segundo cliente OpenRouter; 11 pruebas en `tests/web/extract-view.test.ts` con el LLM simulado (commit rojo y luego verde).
+- **Decisiones:** los fragmentos responden 200 también en error porque htmx no muestra 4xx/5xx por defecto; "Aprobar" valida y confirma las líneas pero no guarda (no existe aún `POST /api/quotes`, #19/#20); el selector de producto ambiguo pasa al issue #53 (depende de #15 y #28) y mientras tanto el flag se muestra en el campo Producto, editable.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD y verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** ninguno relevante; el worktree nuevo no tenía `node_modules` y las pruebas fallaban por `hono/utils/cookie` hasta correr `bun install`.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 30 minutos
+- **Revisiones del PR #50 atendidas** (claude/review y la segunda revisión, ambas "requiere cambios"): los flags de la IA viajan en un hidden validado y se unen con los de la validación al reintentar (sus `missing` en campos ya validados se recalculan); `productId` se limpia al editar «Producto» y `specs/api.md` deja el `[[PENDIENTE]]` de re-resolverlo al guardar (#19/#20); topes de 50 líneas, cantidad, medidas y largo de textos; cualquier error de la extracción muestra la carga manual en vez de un 500; `aria-*` en el select de Categoría, líneas numeradas, `aria-label` por botón Quitar e indicador "Interpretando…"; borde `uncertain` más oscuro por contraste. Issue nuevo #53 para el selector de producto ambiguo. 16 pruebas nuevas (rojo y verde). ~25 minutos.
+
 ### 2026-12-06 — #11 Motor de precios: descuentos, accesorios e instalación
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
 - **Fase:** desarrollo

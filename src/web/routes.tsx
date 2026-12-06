@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { Hono } from "hono";
 import { serveStatic } from "hono/bun";
 import { jsxRenderer } from "hono/jsx-renderer";
@@ -29,7 +30,7 @@ web.use(
   ),
 );
 
-web.get("/assets/*", serveStatic({ root: "./public" }));
+web.get("/assets/*", serveStatic({ root: join(import.meta.dir, "../../public") }));
 
 web.get("/", (c) => c.render(<QuotesPage />, { title: "Cotizaciones", current: "quotes" }));
 web.get("/quotes/new", (c) =>

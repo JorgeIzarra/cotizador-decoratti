@@ -4,12 +4,15 @@ import {
   type AuthDeps,
   type AuthEnv,
   createAuthRoutes,
+  isApiPath,
   requireRole,
   requireSession,
 } from "./api/auth";
-import { extract } from "./api/extract";
+import { extract, extractDeps } from "./api/extract";
 import { health } from "./api/health";
 import { db } from "./db/client";
+import { createExtractView } from "./web/extract-view";
+import { notFoundPage } from "./web/pages/not-found";
 import { web } from "./web/routes";
 
 export const isProduction = () => process.env.NODE_ENV === "production" || !!process.env.RENDER;
@@ -31,7 +34,13 @@ export function createApp(
   app.route("/", health);
   app.route("/", createAuthRoutes(deps));
   app.route("/", extract);
+  app.route("/", createExtractView(extractDeps));
   app.route("/", web);
+  app.notFound((c) =>
+    isApiPath(c)
+      ? c.json({ error: { code: "NOT_FOUND", message: "No encontrado" } }, 404)
+      : c.html(notFoundPage(!!c.get("user")), 404),
+  );
   return app;
 }
 
