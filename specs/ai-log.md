@@ -129,3 +129,14 @@
 - **Tiempo aprox.:** 25 minutos
 
 - **Integración con #42 (módulo IA):** al hacer merge de `main`, `/api/extract` quedó montada detrás de `requireSession` (cierra el PENDIENTE del #42); la prueba AC-26 pasa a usar la ruta directamente porque la app ahora exige sesión.
+
+### 2026-12-05 — #43 Módulo IA: AC-25 y AC-24 tras la revisión del PR #42
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** code review → desarrollo
+- **Qué se pidió:** atender las observaciones de OpenCode al PR #42: montos dentro de `notes`, la excepción "usa 1" del prompt y el campo del flag de producto.
+- **Qué produjo:** `src/ai/extract.ts` descarta `notes` que mencionen montos o palabras de precio/descuento (con flag `uncertain` en `notes`) e ignora los flags del LLM sobre el producto (el código pone uno solo en `productId`); prompt v2 sin suponer cantidad; `specs/api.md` documenta ambos. 12 pruebas nuevas y el fixture `ac25-precio-en-notes.json`.
+- **Skills / MCP usados:** llm-extraction, git-agent-workflow, ai-dev-log, Superpowers TDD y verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** al editar con un script de Python, `\b` dentro de un string normal se convirtió en un carácter de retroceso y el regex dejó de detectar palabras; lo atraparon las pruebas rojas. Una prueba propia era demasiado amplia (buscaba "descuento" y lo encontraba en el motivo del flag) y se ajustó a los montos de la nota.
+- **Intervención humana:** Jorge fusionó el #42 con observaciones y abrió el #43; pendiente de revisión.
+- **Tiempo aprox.:** 20 minutos
+- **Segunda revisión (claude-code/review) atendida:** el `reason` de los flags del LLM se sanea; el regex ya no marca "blackout total", "off white" ni "cubrir el total de la ventana" (`total`/`off` exigen un número) y detecta "a 45 c/u", "dcto 10", "USD45", "B/45", "gratis la instalación" y "cobrarle 45"; `productQuery`/`room`/`fabric`/`motorHint` con montos se marcan sin borrarse; comentario `shortcut:` de lista negra; las pruebas del flag de producto llevan "#43" en lugar de AC-24. 21 pruebas nuevas. ~15 minutos.

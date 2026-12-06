@@ -1,0 +1,27 @@
+{
+  "lines": [
+    {
+      "room": "sala",
+      "productQuery": "roller paris",
+      "category": "roller",
+      "productId": null,
+      "fabric": null,
+      "rail": null,
+      "quantity": 2,
+      "widthCm": 180,
+      "heightCm": 210,
+      "motorized": false,
+      "motorHint": null,
+      "valance": true,
+      "twoWay": null,
+      "notes": "Le dije que sale a $45 c/u y con 10% de descuento si cierra hoy",
+      "flags": [
+        {
+          "field": "productQuery",
+          "kind": "uncertain",
+          "reason": "No estoy seguro de la línea"
+        }
+      ]
+    }
+  ]
+}
