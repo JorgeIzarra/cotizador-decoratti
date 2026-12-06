@@ -2,12 +2,18 @@
 // ni ids del cliente: valida estricto, re-resuelve contra el catálogo activo y calcula con el motor.
 import { and, asc, desc, eq, inArray, lt, sql as raw } from "drizzle-orm";
 import { z } from "zod";
-import { type LineInput, type PricedLine, PricingError, priceLine } from "../domain/pricing";
+import {
+  type LineInput,
+  type PricedLine,
+  PricingError,
+  priceLine,
+  quoteTotals,
+} from "../domain/pricing";
 import type { Catalog } from "../domain/pricing/types";
 import { addDays, canTransition, type QuoteStatus, quoteStatuses } from "../domain/quotes";
 import { loadCatalog } from "./catalog";
 import type { db as defaultDb } from "./client";
-import { customers, quoteLines, quotes, settings } from "./schema";
+import { customers, quoteLines, quotes, settings, zones } from "./schema";
 
 type Db = typeof defaultDb;
 type Tx = Parameters<Parameters<Db["transaction"]>[0]>[0];
@@ -58,6 +64,8 @@ const customerSchema = z.strictObject({
 const editable = {
   lines: z.array(lineSchema).min(1).max(50),
   sourceText: text(2000).optional(),
+  zoneId: z.uuid().nullable().optional(), // null = sin zona (Ciudad de Panamá, BR-09)
+  extraVisits: z.number().int().min(0).max(100).optional(),
   validUntil: z.iso.date().optional(),
 };
 const createSchema = z.strictObject({ customer: customerSchema, ...editable });
@@ -137,15 +145,31 @@ function priceLines(catalog: Catalog, lines: readonly ParsedLine[]) {
     };
   });
 }
-type PricedRow = ReturnType<typeof priceLines>[number];
 
-/**
- * Montos de la cotización a partir de sus líneas.
- * [[PENDIENTE (#12/#54): zona, visitas e ITBMS con los totales del motor]]; mientras, solo líneas.
- */
-function linesSubtotal(lines: readonly PricedRow[]) {
-  const linesTotalCents = lines.reduce((sum, l) => sum + l.lineTotalCents, 0);
-  return { linesTotalCents, subtotalCents: linesTotalCents, totalCents: linesTotalCents };
+/** Montos de la cotización (BR-08, BR-09) con la zona y los ajustes vigentes en la BD. */
+async function amounts(
+  database: Db,
+  lines: readonly { lineTotalCents: number }[],
+  zoneId: string | null,
+  extraVisits: number,
+) {
+  let zoneSurchargeCents = 0;
+  if (zoneId) {
+    const [zone] = await database
+      .select({ cents: zones.surchargeCents })
+      .from(zones)
+      .where(eq(zones.id, zoneId));
+    if (!zone) throw invalid("Zona inexistente", { field: "zoneId" });
+    zoneSurchargeCents = zone.cents;
+  }
+  const [itbmsBp, visitPriceCents] = await Promise.all([
+    intSetting(database, "itbms_bp"),
+    intSetting(database, "visit_price_cents"),
+  ]);
+  return quoteTotals(
+    lines.map((l) => ({ totalCents: l.lineTotalCents })),
+    { zoneSurchargeCents, extraVisits, visitPriceCents, itbmsBp },
+  );
 }
 
 /** Vence en la BD lo que pasó su fecha (BR-11): se llama antes de leer o cambiar cotizaciones. */
@@ -166,12 +190,13 @@ async function takeNumber(tx: Tx): Promise<number> {
   return rows[0].n;
 }
 
-async function validityDays(database: Db): Promise<number> {
+async function intSetting(database: Db, key: string): Promise<number> {
   const [row] = await database
     .select({ value: settings.value })
     .from(settings)
-    .where(eq(settings.key, "validity_days"));
-  if (!Number.isInteger(row?.value)) throw new Error("Falta el ajuste validity_days");
+    .where(eq(settings.key, key));
+  if (!Number.isInteger(row?.value))
+    throw new Error(`Falta el ajuste ${key} (corre bun run db:seed)`);
   return row?.value as number;
 }
 
@@ -188,12 +213,17 @@ async function insertDraft(
     lines: readonly ParsedLine[];
     sourceText?: string | null;
     validUntil?: string;
+    zoneId?: string | null;
+    extraVisits?: number;
   },
   today: string,
 ) {
   checkValidUntil(data.validUntil, today);
   const lines = priceLines(await loadCatalog(database), data.lines);
-  const validUntil = data.validUntil ?? addDays(today, await validityDays(database));
+  const zoneId = data.zoneId ?? null;
+  const extraVisits = data.extraVisits ?? 0;
+  const totals = await amounts(database, lines, zoneId, extraVisits);
+  const validUntil = data.validUntil ?? addDays(today, await intSetting(database, "validity_days"));
   const id = await database.transaction(async (tx) => {
     // Fila propia por cotización: editar un borrador nunca cambia el cliente de otra (BR-12).
     const [customer] = await tx
@@ -210,7 +240,9 @@ async function insertDraft(
         sourceText: data.sourceText ?? null,
         issuedAt: today,
         validUntil,
-        ...linesSubtotal(lines),
+        zoneId,
+        extraVisits,
+        ...totals,
       })
       .returning({ id: quotes.id });
     const quoteId = quote?.id as string;
@@ -266,6 +298,10 @@ export async function updateQuote(database: Db, id: string, input: unknown, toda
   const current = await getQuote(database, id, today); // vence antes y da NOT_FOUND
   if (current.status !== "draft") throw invalidState(current.status);
   const lines = data.lines && priceLines(await loadCatalog(database), data.lines);
+  const zoneId = data.zoneId === undefined ? current.zoneId : data.zoneId;
+  const extraVisits = data.extraVisits ?? current.extraVisits;
+  // Líneas sin editar: sus montos congelados; zona, visitas e ITBMS con los ajustes vigentes.
+  const totals = await amounts(database, lines ?? current.lines, zoneId, extraVisits);
   await database.transaction(async (tx) => {
     // Bloquea la fila y vuelve a mirar el estado: otro cambio pudo entrar entre medio.
     const [locked] = await tx
@@ -290,7 +326,9 @@ export async function updateQuote(database: Db, id: string, input: unknown, toda
       .update(quotes)
       .set({
         updatedAt: new Date(),
-        ...(lines ? linesSubtotal(lines) : {}),
+        zoneId,
+        extraVisits,
+        ...totals,
         ...(data.sourceText === undefined ? {} : { sourceText: data.sourceText }),
         ...(data.validUntil === undefined ? {} : { validUntil: data.validUntil }),
       })
@@ -324,6 +362,8 @@ export async function requote(database: Db, id: string, userId: string, today: s
       customer: { ...old.customer, id: undefined },
       lines: parse(z.array(lineSchema), lines),
       sourceText: old.sourceText,
+      zoneId: old.zoneId,
+      extraVisits: old.extraVisits,
     },
     today,
   );

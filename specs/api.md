@@ -34,10 +34,10 @@
 | GET | `/health` | `{ ok: true, db: "up" \| "down" \| "unknown" }` — `down` si la BD no responde; `unknown` sin `DATABASE_URL` |
 | POST | `/api/extract` | `{ text }` (1–2000 caracteres) → `{ lines: ExtractedLine[] }`; 400 `VALIDATION_ERROR` si el cuerpo no es válido; 503 `AI_UNAVAILABLE` si el LLM falla, se agota el timeout (20 s) o devuelve dos respuestas inválidas (se reintenta 1 vez con el error de Zod) → carga manual. `productId` lo resuelve el código, nunca el LLM; `quantity`, `widthCm`, `heightCm` en `null` llevan flag `missing`. Requiere sesión. |
 | POST | `/api/quotes/preview` | `{ lines: LineInput[], zoneId, extraVisits }` → `QuoteTotals` (no guarda) |
-| POST | `/api/quotes` | `{ customer, lines: QuoteLineInput[], sourceText?, validUntil? }` → 201 `Quote` (borrador con número, ver "Cotizaciones (#19)") |
+| POST | `/api/quotes` | `{ customer, lines: QuoteLineInput[], zoneId?, extraVisits?, sourceText?, validUntil? }` → 201 `Quote` (borrador con número, ver "Cotizaciones (#19)") |
 | GET | `/api/quotes?status=` | `{ quotes: QuoteSummary[] }` (más reciente primero) |
 | GET | `/api/quotes/:id` | `Quote` |
-| PATCH | `/api/quotes/:id` | `{ customer?, lines?, sourceText?, validUntil? }` → `Quote`; solo `draft`, si no 409 `INVALID_STATE` |
+| PATCH | `/api/quotes/:id` | `{ customer?, lines?, zoneId?, extraVisits?, sourceText?, validUntil? }` → `Quote`; solo `draft`, si no 409 `INVALID_STATE` |
 | POST | `/api/quotes/:id/status` | `{ status: "sent" \| "accepted" \| "rejected" }` → `Quote`; transición inválida → 409 `INVALID_STATE` |
 | POST | `/api/quotes/:id/requote` | solo `expired` → 201 `Quote` nueva con precios vigentes |
 | GET | `/api/catalog` | productos + variantes activos |
@@ -46,7 +46,7 @@
 - **El servidor nunca confía en el cliente:** los esquemas Zod son estrictos (un campo desconocido como `unitPriceCents`, `description` o `manualPriceCents` → 400 `VALIDATION_ERROR`); cada `productId` y `accessoryIds` se vuelve a buscar en el catálogo **activo** (`loadCatalog`) y todo monto sale de `priceLine`. Un id inexistente o inactivo → 400 `VALIDATION_ERROR` con `details.line`. La descripción la arma el servidor. El usuario sale de la sesión.
 - `QuoteLineInput` = `LineInput` del motor (`src/domain/pricing`) + `room`: `{ productId, quantity?, widthCm?, heightCm?, pieces?, motorized?, valance?, twoWay?, accessoryIds?, extraDiscountBp?, room? }`; medidas enteras 1–2000 cm, 1–50 líneas. Producto `per_m2` sin `pieces`: se toman `quantity` piezas de `widthCm × heightCm`. Difiere del `LineInput` de abajo (`motorId`, `profileMeters`, `uninstall`, `manualPriceCents` no existen aún) [[PENDIENTE: precio manual (AC-03) y perfiles/desinstalación]].
 - `customer`: `{ name, phone?, address?, taxId? }`. Errores del motor → 422 con su código (`DISCOUNT_ABOVE_MAX` lleva `details.maxAllowedBp` y `details.line`).
-- Totales: por ahora `linesTotalCents = subtotalCents = totalCents` (suma de las líneas) y zona, visitas e ITBMS en 0 [[PENDIENTE (#12): conectar los totales de la cotización (zona, visitas, ITBMS) en `linesSubtotal` de `src/db/quotes.ts` con el `quoteTotals` del motor (PR #54)]].
+- Totales (BR-08, BR-09): `quoteTotals` del motor con `zones.surcharge_cents` de `zoneId` (`null` = sin zona; inexistente → 400 `VALIDATION_ERROR`), `extraVisits` (entero 0–100) y `settings.itbms_bp` / `settings.visit_price_cents` leídos de la BD. Editar zona o visitas de un borrador recalcula los totales sin tocar las líneas congeladas. Re-cotizar conserva zona y visitas.
 - Vencimiento y numeración: BR-11 y BR-13.
 
 ## Tipos clave
@@ -91,7 +91,7 @@ type QuoteTotals = {
 ```
 
 ## Errores
-`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "INVALID_MEASURE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "DISCOUNT_ABOVE_MAX" | "AI_UNAVAILABLE" | "UNAUTHORIZED" | "FORBIDDEN", message, details? } }`
+`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "INVALID_MEASURE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "INVALID_QUANTITY" | "INVALID_DISCOUNT" | "ACCESSORY_NOT_APPLICABLE" | "MOTOR_REQUIRED" | "DISCOUNT_ABOVE_MAX" | "AI_UNAVAILABLE" | "UNAUTHORIZED" | "FORBIDDEN", message, details? } }`
 
 ## Servidor MCP (`/mcp`, transporte HTTP streamable)
 | Herramienta | Entrada | Salida |
