@@ -70,7 +70,7 @@
 ### Proceso
 | ID | Decisión |
 |---|---|
-| D-30 | **Claude Code** para lo complejo; **OpenCode + DeepSeek** (gratis) para lo básico; **GitHub Copilot CLI** como revisor 2 y QA de apoyo; orquestados con **Orca** (Orca maneja ramas y worktrees). Revisión cruzada entre agentes en cada PR + segunda revisión de Copilot. |
+| D-30 | **Claude Code** para lo complejo; **OpenCode + DeepSeek** (gratis) para lo básico; **GitHub Copilot CLI** como revisor 2 y QA de apoyo; orquestados con **Orca** (Orca maneja ramas y worktrees). Dos revisiones con veredicto por PR: la cruzada entre agentes y una segunda (Copilot o un subagente revisor de Claude). |
 | D-31 | Skills externas: **Superpowers**, **Impeccable**, **Ponytail** (`lite`/`full`). Claude-Mem descartado. Skills propias: `decoratti-pricing`, `git-agent-workflow`, `ai-dev-log`, `spec-first`, `llm-extraction`, `mcp-tool`. |
 | D-32 | Estrategia de pruebas y CI de §10, aprobada. |
 | D-33 | La dueña probará la app antes del 16 (fase de feedback). |
@@ -78,11 +78,11 @@
 ## 4. Roles de agentes
 | Rol | Herramienta | Responsabilidad |
 |---|---|---|
-| **Director** | Jorge | Prioriza, aprueba specs, valida con la dueña, hace merge |
+| **Director** | Jorge | Prioriza, aprueba specs, valida con la dueña, decide cada merge (lo ejecuta él o lo pide al coordinador; regla en `git-agent-workflow`) |
 | Arquitecto / Planner | Claude Code | Specs, modelo de datos, ADRs, issues |
 | Backend dev | Claude Code | Motor de precios, API, BD, IA, MCP, Telegram, digitalización de la lista |
 | Reviewer | Claude Code ↔ OpenCode | Revisión cruzada de PRs |
-| Reviewer 2 | Copilot | Segunda revisión de todos los PRs |
+| Reviewer 2 | Copilot (relevo: subagente revisor de Claude) | Segunda revisión según la tabla de `git-agent-workflow` |
 | QA | Claude Code (diseño) + OpenCode (casos) + Copilot (apoyo) | Unitarias, propiedades, E2E |
 | Frontend / UX | OpenCode | Vistas, responsive, Impeccable |
 | DevOps | OpenCode | CI, Dockerfile, despliegue |
@@ -91,7 +91,7 @@
 
 ## 5. Convenciones de Git
 Detalle en `.claude/skills/git-agent-workflow/SKILL.md`. Resumen:
-- `main` solo recibe PRs con CI en verde; Jorge hace **merge commit** (squash y rebase desactivados en GitHub; las ramas no se borran).
+- `main` solo recibe PRs con CI en verde; Jorge decide cada merge y lo ejecuta él o el coordinador a su pedido (regla única en la skill `git-agent-workflow`), con **merge commit** (squash y rebase desactivados en GitHub; las ramas no se borran).
 - Ramas: `human/<issue>-<slug>`, `agent/claude/<rol>/<issue>-<slug>`, `agent/opencode/<rol>/<issue>-<slug>`, `agent/copilot/<rol>/<issue>-<slug>`.
 - Commits Conventional Commits en español + trailers `Agent:`, `Model:`, `Co-Authored-By:`.
 - Etiquetas: `agent:claude`, `agent:opencode`, `agent:copilot`, `human`, `area:*`, `fase:*`, `blocked`.
@@ -171,9 +171,9 @@ P-01 stack (D-22) · P-02 ITBMS al centavo (D-10) · P-03 cortinas de 2 paños (
 - Cobertura: motor de precios ≥ 95 %, IA y estados ≥ 85 %, global ≥ 70 %.
 - Trazabilidad: cada `AC-xx` tiene una prueba con su ID en el nombre.
 - Workflows: `ci.yml` (obligatorio), `e2e.yml`, `security.yml` (gitleaks + CodeQL + **guardia de datos privados**), `ai-evals.yml` (manual).
-- Protección de `main` (gratis en repo público). Sin aprobaciones obligatorias: la revisión cruzada va como comentario en el PR.
+- Protección de `main` (gratis en repo público). Sin *approvals* obligatorios de GitHub: las dos revisiones van como comentarios en el PR, cada una con `Veredicto: aprobado | requiere cambios`.
 - Pruebas que necesitan datos reales (casos dorados reales, validación del catálogo real) leen `PRIVATE_DATA_DIR` y **se saltan** si no está definido (en CI siempre se saltan).
-- Definition of Done: spec al día → pruebas primero → CI verde → revisión del otro agente → entrada en AI log → merge de Jorge → CHANGELOG.
+- Definition of Done: spec al día → pruebas primero → CI verde → dos revisiones con veredicto aprobado → entrada en AI log → merge decidido por Jorge → CHANGELOG.
 
 ## 11. Estructura de la lista de precios real (dic. 2026) — sin valores
 > Valores reales: solo en `Semestral Topicos\privado\VALORES_REALES_NEGOCIO.md` y en la lista original (privados). Aquí solo la **estructura**.
@@ -212,6 +212,7 @@ P-01 stack (D-22) · P-02 ITBMS al centavo (D-10) · P-03 cortinas de 2 paños (
 | 2026-12-05 | MongoDB como opción | PostgreSQL | Datos relacionales y dinero |
 | 2026-12-05 | Railway (pago) | Render gratis (D-25) | Costo cero; limitaciones aceptables para la demo |
 | 2026-12-05 | Claude-Mem propuesto | Descartado | Memoria fuera del repo; costo y telemetría |
+| 2026-12-06 | Solo Jorge hace los merges | Jorge decide; ejecuta él o el coordinador a su pedido, indicándolo en el mensaje del merge; dos revisiones con veredicto explícito | Ahorra clics sin ocultar quién decide ni quién ejecuta |
 | 2026-12-05 | Squash merge | **Merge commit**, ramas conservadas | Squash perdía los commits por agente, sus trailers y la secuencia TDD que se evalúan |
 | 2026-12-05 | Dos agentes (Claude Code, OpenCode) | Tres: + **GitHub Copilot CLI** como revisor 2 y QA de apoyo (D-30) | Jorge tiene Copilot disponible en Orca; más revisión sin costo extra |
 | 2026-12-05 | Mallas sin área mínima definida (P-23); tablas de toldos en cm | Mallas: mínimo **4 m²**; piezas de una línea de m² suman áreas; toldos: entrada en cm y tabla guardada en cm enteros (D-06, D-11) | Respuestas de la dueña; sin float en medidas (AGENTS.md) |

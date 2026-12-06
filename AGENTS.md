@@ -35,9 +35,9 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 3. Planea (Superpowers `writing-plans`) → TDD → implementa.
 4. Corre localmente: `bun run check` (lint + tipos + pruebas).
 5. Commits con trailers de agente (ver skill `git-agent-workflow`).
-6. Abre PR con la plantilla, `Closes #N`, y pide revisión: PR de Claude → OpenCode; PR de OpenCode → Claude; PR de Copilot → Claude. Copilot hace además la segunda revisión de los PRs de Claude y OpenCode (nunca de los suyos).
+6. Abre PR con la plantilla y `Closes #N`. Necesita **dos revisiones con veredicto** según la tabla de la skill `git-agent-workflow`.
 7. Registra la tarea en `specs/ai-log.md` (skill `ai-dev-log`).
-8. **No hagas merge.** Jorge (director) hace el merge.
+8. **No hagas merge** (salvo el coordinador cuando Jorge lo pide). Jorge decide cada merge; regla completa en la skill `git-agent-workflow`.
 
 ## Roles
 | Rol | Herramienta | Tareas típicas |
@@ -45,7 +45,7 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 | Arquitecto / Planner | Claude Code | specs, modelo de datos, ADRs, desglose en issues |
 | Backend dev | Claude Code | motor de precios, API, BD, módulo IA, servidor MCP, bot Telegram |
 | Reviewer | Claude Code ↔ OpenCode | revisión cruzada de PRs |
-| Reviewer 2 | Copilot | segunda revisión de **todos** los PRs (bugs, pruebas, fugas de datos privados) |
+| Reviewer 2 | Copilot (relevo: subagente revisor de Claude) | segunda revisión según la tabla de `git-agent-workflow` (bugs, pruebas, fugas de datos privados) |
 | QA | Claude Code (diseño) + OpenCode (casos) + Copilot (apoyo) | pruebas unitarias, propiedades, E2E |
 | Frontend / UX | OpenCode | vistas, responsive, Impeccable |
 | DevOps | OpenCode | CI, Dockerfile, despliegue |

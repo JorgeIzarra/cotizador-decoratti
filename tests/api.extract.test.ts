@@ -1,9 +1,8 @@
 import { describe, expect, test } from "bun:test";
-import { createExtract } from "../src/api/extract";
-import { app } from "../src/app";
+import { createExtract, extract } from "../src/api/extract";
 import ac23 from "./fixtures/llm/ac23-cuartos.json";
 
-const post = (route: { request: typeof app.request }, body: unknown) =>
+const post = (route: { request: typeof extract.request }, body: unknown) =>
   route.request("/api/extract", {
     method: "POST",
     headers: { "content-type": "application/json" },
@@ -58,12 +57,12 @@ describe("POST /api/extract", () => {
     expect(called).toBe(false);
   });
 
-  test("AC-26: la app monta la ruta; sin OPENROUTER_* responde AI_UNAVAILABLE sin red", async () => {
+  test("AC-26: la ruta por defecto, sin OPENROUTER_* responde AI_UNAVAILABLE sin red", async () => {
     const saved = { key: process.env.OPENROUTER_API_KEY, model: process.env.OPENROUTER_MODEL };
     delete process.env.OPENROUTER_API_KEY;
     delete process.env.OPENROUTER_MODEL;
     try {
-      const res = await post(app, { text: "3 roller" });
+      const res = await post(extract, { text: "3 roller" });
       expect(res.status).toBe(503);
     } finally {
       if (saved.key !== undefined) process.env.OPENROUTER_API_KEY = saved.key;

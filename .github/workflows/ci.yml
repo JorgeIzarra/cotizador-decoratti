@@ -22,7 +22,7 @@ jobs:
           --health-timeout 5s --health-retries 10
     env:
       DATABASE_URL: postgres://decoratti:decoratti@localhost:5432/decoratti_test
-      SESSION_SECRET: ci-only-not-secret
+      SESSION_SECRET: ci-only-not-secret-ci-only-not-secret
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
