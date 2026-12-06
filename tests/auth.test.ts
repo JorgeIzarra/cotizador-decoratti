@@ -1,7 +1,7 @@
-import { afterAll, beforeAll, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, spyOn, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { createApp } from "../src/app";
-import { sql as server, createClient, dbReachable } from "../src/db/client";
+import { createClient, dbReachable, sql as server } from "../src/db/client";
 import { runMigrations } from "../src/db/migrate";
 import { users } from "../src/db/schema";
 import { seedAdmin } from "../src/db/seed";
@@ -214,7 +214,10 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
 
   test("sin SESSION_SECRET válido no se crea sesión; /health sigue público", async () => {
     const broken = createApp({ db: client.db, secret: "corto", secure: false });
+    const log = spyOn(console, "error").mockImplementation(() => {});
     const res = await login(STAFF.email, STAFF.password, broken);
+    expect(String(log.mock.calls[0]?.[0])).toContain("SESSION_SECRET");
+    log.mockRestore();
     expect(res.status).toBe(500);
     expect(res.headers.get("set-cookie")).toBeNull();
     expect((await broken.request("/health")).status).toBe(200);
