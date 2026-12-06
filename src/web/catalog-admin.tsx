@@ -23,7 +23,7 @@ const MAX_CENTS = 2_147_483_647; // integer de PostgreSQL
 const ADJUST_MIN_BP = -9000; // [[PENDIENTE: confirmar el rango con la dueña]] (specs/api.md)
 const ADJUST_MAX_BP = 10_000;
 
-// ——— Entradas como texto, sin float ———
+// Entradas como texto, sin float
 
 /** "$1,234.5" → 123450 centavos; null si no es un monto válido (≥ 0, hasta 2 decimales). */
 export function parseMoney(raw: string): number | null {
@@ -62,7 +62,7 @@ const moneyInput = (cents: number | null | undefined) =>
 const fieldValue = (body: Record<string, unknown>, key: string) =>
   typeof body[key] === "string" ? body[key] : "";
 
-// ——— Vistas ———
+// Vistas
 
 const Alert = ({ children }: { children: Child }) => (
   <p class="alert" role="alert">
@@ -211,6 +211,7 @@ const GridTable = ({
                       class="cell"
                       hx-get={`/catalog/${productId}/cell?row=${r}&col=${col}`}
                       hx-target="#cell-editor"
+                      hx-swap="innerHTML show:top"
                       aria-label={`Alto ${h}${u}, ancho ${w}${u}: ${cell === null ? "no fabricable" : text}`}
                     >
                       {text}
@@ -374,7 +375,7 @@ const ProductPanel = (p: PanelProps) => {
   );
 };
 
-// ——— Datos ———
+// Datos
 
 /** Huella de los precios actuales: la vista previa la manda y aplicar la exige igual. */
 const fingerprint = (product: ProductRow, grid?: GridRow) =>

@@ -208,3 +208,14 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 25 minutos
 - **Integración con #51:** merge de `main` (fixture y tipos de #51 como fuente) y prueba de integración `loadCatalog(db)` → `priceLine` con el DEMO: roller motorizado con motor e instalación (2 piezas, total [DEMO] 312.00). Pasó al primer intento porque ambas piezas ya existían; se comprobó que falla si `loadCatalog` no devuelve los servicios de instalación. ~10 minutos.
+
+### 2026-12-06 — #18 Administración del catálogo: celdas, precios, ajuste masivo ±X % y descuentos
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend + backend (relevo de OpenCode, ya no disponible)
+- **Fase:** desarrollo
+- **Qué se pidió:** vistas de administración del catálogo solo para admin: editar precios y celdas, ajuste masivo ±X % con vista previa en una transacción y descuentos estándar/máximo (AC-15, AC-16, AC-17), con CSRF y montos en centavos.
+- **Qué produjo:** rutas en `specs/api.md` y tabla `catalog_changes` en `specs/data-model.md` (spec primero); migración `0003_catalog_changes`; `adjustCents` en el motor; `src/web/catalog-admin.tsx` (lista, panel de producto, editor de una celda, precio/recargo, vista previa y aplicación del ajuste con token, grupos de descuento, últimos cambios con usuario y fecha) montado con la BD inyectada en `createApp`; `public/assets/catalog.css`. 4 pruebas unitarias y 11 de integración con BD real (commit rojo y luego verde).
+- **Decisiones:** el ajuste se recalcula en el servidor dentro de la transacción (`FOR UPDATE`) y exige el `token` (huella de los precios) de la vista previa, así un doble toque no aplica dos veces; rango −90 % a +100 % provisional ([[PENDIENTE]] con la dueña); una tabla derivada solo edita su recargo; accesorios, servicios, zonas y ajustes generales quedan fuera de #18.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD y verification-before-completion, Impeccable `critique`; orchestration (Orca); advisor antes de implementar.
+- **Problemas de la IA:** ninguno en el código; las pruebas con BD se saltaban en local porque `localhost` resolvía a IPv6 y Bun.SQL cerraba la conexión: se corrieron con `127.0.0.1` sin tocar `.env`. La crítica de Impeccable (detector) marcó un borde lateral en los avisos y exceso de rayas; se corrigieron, junto con celdas de 48 px y el editor de celda que ahora se desplaza a la vista.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 45 minutos
