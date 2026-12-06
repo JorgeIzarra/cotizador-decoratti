@@ -11,6 +11,11 @@ describe("administración del catálogo: entradas y ajuste (sin BD)", () => {
     expect(parseMoney("0.29")).toBe(29); // 0.29 * 100 en float da 28.999…
     expect(parseMoney("0")).toBe(0);
     expect(parseMoney("21474836.47")).toBe(2_147_483_647);
+    expect(parseMoney("21,474,836.47")).toBe(2_147_483_647);
+    expect(parseMoney("1,000")).toBe(100000);
+    // Coma decimal de los teclados en español: se rechaza, nunca se lee como miles.
+    for (const bad of ["45,50", "45,5", "1,00", "1,0000", ",500", "1,000,00", "12,345.678"])
+      expect(parseMoney(bad)).toBeNull();
     for (const bad of ["", "abc", "-1", "1.234", "1e3", "21474836.48", "1..2", "."])
       expect(parseMoney(bad)).toBeNull();
   });
