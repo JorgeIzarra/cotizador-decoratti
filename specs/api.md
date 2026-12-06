@@ -68,7 +68,7 @@ type QuoteTotals = {
 ```
 
 ## Errores
-`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "DISCOUNT_ABOVE_MAX" | "AI_UNAVAILABLE" | "UNAUTHORIZED", message, details? } }`
+`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "INVALID_MEASURE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "DISCOUNT_ABOVE_MAX" | "AI_UNAVAILABLE" | "UNAUTHORIZED", message, details? } }`
 
 ## Servidor MCP (`/mcp`, transporte HTTP streamable)
 | Herramienta | Entrada | Salida |

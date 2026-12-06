@@ -178,6 +178,31 @@ describe.skipIf(!reachable)("migración inicial (BD real)", () => {
     expect(n).toBe(0);
   });
 
+  test("CHECK: producto fixed exige list_price_cents >= 0 (BR-04)", async () => {
+    const fixed = { category: "curtain", name: "Fijo DEMO", pricing_model: "fixed" };
+    await rejects(sql`INSERT INTO products ${sql(fixed)}`, "products_fixed_price");
+    await rejects(
+      sql`INSERT INTO products ${sql({ ...fixed, list_price_cents: -1 })}`,
+      "products_list_price_nonneg",
+    );
+    await sql`INSERT INTO products ${sql({ ...fixed, list_price_cents: 0 })}`;
+  });
+
+  test("CHECK: las tablas usan unit inch | cm; metros ya no (D-11)", async () => {
+    const grid = (unit: string) => ({ unit, widths: "[200]", heights: "[150]", cells: "[[1000]]" });
+    const product = async () => {
+      const [p] = await sql`
+        INSERT INTO products (category, name, pricing_model)
+        VALUES ('awning', 'Toldo DEMO', 'grid') RETURNING id`;
+      return p.id as string;
+    };
+    await rejects(
+      sql`INSERT INTO price_grids ${sql({ product_id: await product(), ...grid("meter") })}`,
+      "price_grids_unit",
+    );
+    await sql`INSERT INTO price_grids ${sql({ product_id: await product(), ...grid("cm") })}`;
+  });
+
   test("FK: una línea con producto inexistente se rechaza", async () => {
     const q = await demoQuote(9005);
     await rejects(
