@@ -58,9 +58,9 @@ describe("totales de la cotización (BR-08, BR-09)", () => {
 
   test("visitas extra negativas o no enteras → INVALID_QUANTITY", () => {
     for (const extraVisits of [-1, 1.5, Number.NaN]) {
-      expect(() =>
-        quoteTotals([], { ...settings, zoneSurchargeCents: 0, extraVisits }),
-      ).toThrow(PricingError);
+      expect(() => quoteTotals([], { ...settings, zoneSurchargeCents: 0, extraVisits })).toThrow(
+        PricingError,
+      );
     }
   });
 
