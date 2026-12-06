@@ -208,3 +208,15 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 25 minutos
 - **Integración con #51:** merge de `main` (fixture y tipos de #51 como fuente) y prueba de integración `loadCatalog(db)` → `priceLine` con el DEMO: roller motorizado con motor e instalación (2 piezas, total [DEMO] 312.00). Pasó al primer intento porque ambas piezas ya existían; se comprobó que falla si `loadCatalog` no devuelve los servicios de instalación. ~10 minutos.
+
+### 2026-12-06 — #13 Pruebas de propiedades del motor de precios (AC-12)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol QA (relevo de OpenCode, ya no disponible)
+- **Fase:** pruebas
+- **Qué se pidió:** propiedades de `priceLine`: descuento efectivo ≤ máximo, montos ≥ 0, servicios sin descuento, monotonía en medidas e idempotencia; solo pruebas y specs.
+- **Qué produjo:** `tests/pricing/properties.test.ts` (9 pruebas, ~18 700 aserciones): generador mulberry32 con semilla fija (fast-check no está instalado y no se agregó la dependencia), 500 casos por propiedad con grupos de descuento aleatorios (0 ≤ estándar ≤ máximo, a veces iguales) sobre el catálogo [DEMO]; un fallo imprime la semilla. AC-12 pasa a 🟨 y BR-10 documenta el hallazgo como `[[PENDIENTE: P-18]]`.
+- **Hallazgo:** con estándar = máximo, el redondeo half-up del neto estándar (BR-06.1) deja la línea hasta ½ centavo por componente y pieza bajo lista × (1 − máximo) (lista [DEMO] 0.13 con 30 %/30 % → 0.09, 30.77 %). El piso de BR-10 solo limita el adicional, así que el motor cumple el spec; queda a decisión de Jorge/la dueña. No se cambió la lógica.
+- **Verificación:** las pruebas pasan al primer intento (el motor ya existía, sin fase roja real); se comprobó que fallan con mutaciones del motor: sin piso del adicional, adicional sobre la instalación, instalación con descuento, tope con `ceil` y una tabla no monótona.
+- **Skills / MCP usados:** decoratti-pricing, git-agent-workflow, ai-dev-log, Superpowers verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** el primer borrador buscaba el grupo de cada componente por su `standardBp` (ambiguo con grupos aleatorios iguales); se cambió a buscarlo por el id del producto o accesorio.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 25 minutos

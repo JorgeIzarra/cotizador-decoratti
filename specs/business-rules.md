@@ -101,6 +101,7 @@ Casos de prueba: 100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]. Se ver
 - **Al centavo, half-up**, en cada componente neto, en el descuento adicional y en el ITBMS. Nunca al dólar.
 - Internamente todo en enteros (centavos, cm², puntos básicos). Prohibido float para dinero.
 - El doble redondeo (neto y luego adicional) podría pasar el máximo por menos de un centavo: el descuento adicional en centavos se limita para que cada componente nunca quede por debajo de ⌈lista × (1 − máximo)⌉ (AC-12).
+- El piso solo limita el adicional: si el grupo tiene estándar = máximo (o casi), el redondeo half-up del neto estándar (BR-06.1) puede dejar la línea hasta ½ centavo por componente y pieza bajo lista × (1 − máximo). Ejemplo [DEMO]: lista 0.13 con 30 %/30 % → neto 0.09 (30.77 %). [[PENDIENTE: P-18 — ¿se acepta o el neto estándar se redondea hacia arriba?]]
 
 ## BR-11 Vigencia y congelado de precios
 - Vigencia por defecto **15 días** desde la emisión (editable). Se muestra en el PDF.
