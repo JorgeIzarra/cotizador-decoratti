@@ -37,7 +37,7 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 5. Commits con trailers de agente (ver skill `git-agent-workflow`).
 6. Abre PR con la plantilla, `Closes #N`, y pide revisión: PR de Claude → OpenCode; PR de OpenCode → Claude; PR de Copilot → Claude. Copilot hace además la segunda revisión de los PRs de Claude y OpenCode (nunca de los suyos).
 7. Registra la tarea en `specs/ai-log.md` (skill `ai-dev-log`).
-8. **No hagas merge.** Jorge (director) hace el merge.
+8. **Merge: Jorge decide cada uno.** Solo el coordinador (Claude Code) puede ejecutarlo, y únicamente cuando Jorge lo pide de forma explícita para ese PR, con las dos revisiones en "aprobado" y el CI en verde. Se hace con `gh pr merge <N> --merge` y en el cuerpo del merge va `Aprobado por Jorge; ejecutado por claude-code/coordinator`. Ningún otro agente hace merge.
 
 ## Roles
 | Rol | Herramienta | Tareas típicas |

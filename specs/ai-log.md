@@ -106,3 +106,13 @@
 - **Problemas de la IA:** en la primera versión de las pruebas faltaba `await` en `expect(...).rejects` y `tsc` rechazó `res.json()` sin tipo; ambos se corrigieron antes del commit verde. El descarte de precios es por clave (Zod quita claves desconocidas): un monto escrito dentro de `notes` no se detecta, solo se prohíbe en el prompt.
 - **Intervención humana:** pendiente de revisión. Pendientes: modelo de OpenRouter tras las evals (#23), `buscar_producto` real (#28; hoy el resolvedor por defecto es un catálogo vacío → todo `uncertain`), sesión en `/api/extract` (#16).
 - **Tiempo aprox.:** 40 minutos
+
+### 2026-12-06 — #45 Merges ejecutados por el coordinador
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol planner
+- **Fase:** requerimientos
+- **Qué se pidió:** que el coordinador pueda ejecutar los merges sin ocultar que lo hace.
+- **Qué produjo:** regla en AGENTS.md, skill git-agent-workflow y CONTEXTO_PROYECTO.md (§4, §5, §10, §12): Jorge aprueba cada merge de forma explícita; el coordinador lo ejecuta con `gh pr merge --merge` y lo indica en el mensaje.
+- **Skills / MCP usados:** git-agent-workflow, spec-first
+- **Problemas de la IA:** ninguno. Jorge preguntó si los merges podían aparecer como manuales; Claude lo desaconsejó por transparencia y propuso esta alternativa.
+- **Intervención humana:** decisión de Jorge (opción 1); pendiente de revisión
+- **Tiempo aprox.:** 5 minutos
