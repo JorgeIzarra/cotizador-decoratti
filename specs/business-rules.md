@@ -118,9 +118,10 @@ Los campos de `QuoteAmounts` son las columnas homónimas de `quotes`; el `QuoteT
 - El doble redondeo (neto y luego adicional) podría pasar el máximo por menos de un centavo: el descuento adicional en centavos se limita para que cada componente nunca quede por debajo de ⌈lista × (1 − máximo)⌉ (AC-12).
 
 ## BR-11 Vigencia y congelado de precios
-- Vigencia por defecto **15 días** desde la emisión (editable). Se muestra en el PDF.
-- Cada línea guarda copia de precios, descuentos y desglose (`price_snapshot`). Cambiar el catálogo **no** altera cotizaciones existentes.
-- Vencida → estado `expired`; se puede **re-cotizar** con precios vigentes (crea una nueva cotización).
+- Vigencia por defecto **15 días** desde la emisión (`settings.validity_days`, editable por cotización). Se muestra en el PDF.
+- La fecha de emisión es la de **America/Panama** (el servidor corre en UTC). `valid_until` es el **último día válido**: vence cuando la fecha de Panamá es posterior (`valid_until < hoy`).
+- Cada línea guarda copia de precios, descuentos y desglose (`price_snapshot`: la entrada al motor y su resultado). Cambiar el catálogo **no** altera cotizaciones existentes; solo editar un borrador recalcula sus líneas con el catálogo vigente.
+- Vencida → estado `expired` (se aplica al leer o cambiar cotizaciones, sin tarea programada); se puede **re-cotizar** con precios vigentes (crea una nueva cotización, con número nuevo, una copia de los datos del cliente y las mismas líneas de entrada).
 
 ## BR-12 Estados
 ```
@@ -132,6 +133,7 @@ Solo `draft` es editable. `accepted`, `rejected` y `expired` son finales.
 
 ## BR-13 Numeración
 Correlativa, entera, sin huecos por cotización emitida, continuando la de la dueña. Inicial configurable (provisional **3056**, [[P-22]]).
+El número se asigna al **crear el borrador**: se toma y avanza `settings.next_quote_number` con bloqueo de fila en la misma transacción que la cotización y sus líneas (sin `SEQUENCE`, que deja huecos al deshacer). Una creación rechazada no consume número. Sin ese ajuste la creación falla (correr `bun run db:seed`).
 
 ## BR-14 Documento (PDF)
 - Encabezado: "Cotización", nombre del negocio, teléfonos, correo, RUC, vendedora y logo, leídos de `settings.company_header` (cargado desde la configuración privada; en el repo: valores [DEMO]) [[P-08]].

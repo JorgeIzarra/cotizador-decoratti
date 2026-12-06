@@ -5,6 +5,7 @@ import {
   check,
   customType,
   date,
+  index,
   integer,
   pgTable,
   text,
@@ -232,6 +233,8 @@ export const quotes = pgTable(
     check("quotes_itbms_nonneg", sql`${t.itbmsCents} >= 0`),
     check("quotes_total_nonneg", sql`${t.totalCents} >= 0`),
     check("quotes_valid_after_issued", sql`${t.validUntil} >= ${t.issuedAt}`),
+    // expireDue corre en cada lectura: solo recorre las que aún pueden vencer (BR-11).
+    index("quotes_due_idx").on(t.status, t.validUntil).where(sql`${t.status} IN ('draft','sent')`),
   ],
 );
 

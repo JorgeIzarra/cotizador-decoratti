@@ -8,6 +8,7 @@ import { products, settings, users } from "./schema";
 const DEMO_SETTINGS = [
   { key: "itbms_bp", value: 700 },
   { key: "validity_days", value: 15 },
+  { key: "visit_price_cents", value: 1500 }, // BR-09 [DEMO] hasta P-06
   { key: "next_quote_number", value: 3056 }, // correlativo de data-model.md / AC-21
   { key: "seller_name", value: "Vendedor DEMO" },
 ];
