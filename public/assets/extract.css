@@ -84,7 +84,7 @@ li.flag-missing {
 
 .flag-uncertain input,
 .flag-uncertain select {
-  border: 2px solid var(--sun);
+  border: 2px solid oklch(0.55 0.12 70); /* --sun no llega a 3:1 sobre la tarjeta */
 }
 
 .alert {
@@ -103,4 +103,9 @@ li.flag-missing {
 
 .review-actions .button {
   flex: 1 1 10rem;
+}
+
+#extract-busy {
+  margin: 0;
+  color: var(--ink-muted);
 }

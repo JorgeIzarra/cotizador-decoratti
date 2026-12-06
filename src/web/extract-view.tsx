@@ -19,22 +19,36 @@ const draftFields = [
   "notes",
   "extra",
 ] as const;
-type Draft = Record<(typeof draftFields)[number], string> & { flags: Flag[] };
+/** `flags`: lo que se muestra; `aiFlags`: los de la IA, que viajan en un hidden para no perderse. */
+type Draft = Record<(typeof draftFields)[number], string> & { flags: Flag[]; aiFlags: Flag[] };
 
 // Campos sin input propio: viajan juntos en `extra` y se validan al volver (frontera de confianza).
-const extraSchema = extractedLineSchema.pick({
-  rail: true,
-  motorized: true,
-  motorHint: true,
-  valance: true,
-  twoWay: true,
-});
+const extraSchema = extractedLineSchema
+  .pick({ rail: true, motorized: true, valance: true, twoWay: true })
+  .extend({ motorHint: z.string().max(100).nullable().default(null) });
 type Extra = z.infer<typeof extraSchema>;
 const parseExtra = (raw: string): Extra => {
   try {
     return extraSchema.parse(JSON.parse(raw));
   } catch {
     return extraSchema.parse({});
+  }
+};
+
+const flagsSchema = z
+  .array(
+    z.object({
+      field: z.string().max(50),
+      kind: z.enum(["missing", "uncertain"]),
+      reason: z.string().max(300),
+    }),
+  )
+  .max(30);
+const parseFlags = (raw: string | undefined): Flag[] => {
+  try {
+    return flagsSchema.parse(JSON.parse(raw ?? ""));
+  } catch {
+    return [];
   }
 };
 
@@ -54,6 +68,7 @@ const emptyDraft = (): Draft => ({
   >),
   extra: "{}",
   flags: [],
+  aiFlags: [],
 });
 
 const toDraft = (line: ExtractedLine): Draft => {
@@ -71,6 +86,7 @@ const toDraft = (line: ExtractedLine): Draft => {
     notes: text(line.notes),
     extra: JSON.stringify({ rail, motorized, motorHint, valance, twoWay }),
     flags: line.flags,
+    aiFlags: line.flags,
   };
 };
 
@@ -109,7 +125,12 @@ const Field = ({ id, name, label, draft, unit, flagFields = [name] }: FieldProps
         {unit ? ` (${unit})` : ""}
       </label>
       {name === "category" ? (
-        <select id={inputId} name={name}>
+        <select
+          id={inputId}
+          name={name}
+          aria-invalid={kind === "missing" ? "true" : undefined}
+          aria-describedby={kind ? `${inputId}-flag` : undefined}
+        >
           <option value="">Sin definir</option>
           {categories.map((c) => (
             <option value={c} selected={draft.category === c}>
@@ -128,6 +149,12 @@ const Field = ({ id, name, label, draft, unit, flagFields = [name] }: FieldProps
           step={numeric ? "1" : undefined}
           aria-invalid={kind === "missing" ? "true" : undefined}
           aria-describedby={kind ? `${inputId}-flag` : undefined}
+          // El productId resuelto deja de valer si la dueña cambia el producto.
+          oninput={
+            name === "productQuery"
+              ? "this.closest('fieldset').querySelector('[name=productId]').value=''"
+              : undefined
+          }
         />
       )}
       {kind ? (
@@ -141,14 +168,15 @@ const Field = ({ id, name, label, draft, unit, flagFields = [name] }: FieldProps
 
 const shownFlagFields = new Set<string>([...draftFields, "productId"]);
 
-export const LineCard = ({ draft }: { draft: Draft }) => {
+export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
   const id = `l${crypto.randomUUID().slice(0, 8)}`;
   const other = draft.flags.filter((f) => !shownFlagFields.has(f.field));
   const extra = extraSummary(parseExtra(draft.extra));
   return (
     <fieldset class="line-card">
-      <legend>Línea</legend>
+      <legend>Línea {n}</legend>
       <input type="hidden" name="productId" value={draft.productId} />
+      <input type="hidden" name="flags" value={JSON.stringify(draft.aiFlags)} />
       <input type="hidden" name="extra" value={draft.extra} />
       <Field
         id={id}
@@ -180,6 +208,7 @@ export const LineCard = ({ draft }: { draft: Draft }) => {
         type="button"
         class="button button-secondary"
         onclick="this.closest('fieldset').remove()"
+        aria-label={`Quitar línea ${n}`}
       >
         Quitar línea
       </button>
@@ -201,8 +230,8 @@ const ReviewForm = ({ drafts, alert }: { drafts: Draft[]; alert?: string }) => (
       Revisa lo marcado, corrige y aprueba. Los precios los calcula el sistema, no la IA.
     </p>
     <div id="lines">
-      {drafts.map((d) => (
-        <LineCard draft={d} />
+      {drafts.map((d, i) => (
+        <LineCard draft={d} n={i + 1} />
       ))}
     </div>
     <div class="review-actions">
@@ -212,6 +241,7 @@ const ReviewForm = ({ drafts, alert }: { drafts: Draft[]; alert?: string }) => (
         hx-get="/quotes/new/line"
         hx-target="#lines"
         hx-swap="beforeend"
+        hx-vals='js:{n: document.querySelectorAll(".line-card").length + 1}'
       >
         Agregar línea
       </button>
@@ -241,22 +271,35 @@ const Approved = ({ lines }: { lines: ExtractedLine[] }) => (
 );
 
 const textSchema = z.string().trim().min(1).max(2000);
-const countSchema = z.coerce.number().int().positive();
-const countFields = ["quantity", "widthCm", "heightCm"] as const;
+const MAX_LINES = 50;
+// Topes en la frontera: nada de esto llega al motor sin pasar por aquí.
+const countMax = { quantity: 1000, widthCm: 10_000, heightCm: 10_000 } as const;
+const textMax = { productQuery: 200, room: 100, fabric: 100, notes: 500 } as const;
+const missing = (field: string, reason: string): Flag => ({ field, kind: "missing", reason });
 
-/** Flags de lo que falta para aprobar una línea; vacío = lista. */
+/** Flags de lo que falta o sobra para aprobar una línea; vacío = lista. */
 const missingToApprove = (d: Draft): Flag[] => [
-  ...(d.productQuery.trim()
-    ? []
-    : [{ field: "productQuery", kind: "missing" as const, reason: "Indica el producto." }]),
-  ...countFields
-    .filter((f) => !countSchema.safeParse(d[f]).success)
-    .map((field) => ({
-      field,
-      kind: "missing" as const,
-      reason: "Debe ser un número entero mayor que 0.",
-    })),
+  ...(d.productQuery.trim() ? [] : [missing("productQuery", "Indica el producto.")]),
+  ...Object.entries(textMax)
+    .filter(([f, max]) => d[f as keyof typeof textMax].length > max)
+    .map(([f, max]) => missing(f, `Máximo ${max} caracteres.`)),
+  ...Object.entries(countMax)
+    .filter(
+      ([f, max]) =>
+        !z.coerce
+          .number()
+          .int()
+          .min(1)
+          .max(max)
+          .safeParse(d[f as keyof typeof countMax]).success,
+    )
+    .map(([f, max]) => missing(f, `Debe ser un número entero entre 1 y ${max}.`)),
 ];
+const checkedFields = new Set<string>([
+  "productQuery",
+  ...Object.keys(countMax),
+  ...Object.keys(textMax),
+]);
 
 /**
  * Vista de extracción (AC-34): texto → líneas editables con flags → aprobar.
@@ -272,35 +315,57 @@ export function createExtractView(deps: ExtractDeps) {
       const lines = await extractLines(text.data, deps);
       return c.html(<ReviewForm drafts={lines.length ? lines.map(toDraft) : [emptyDraft()]} />);
     } catch (err) {
-      if (!(err instanceof AiUnavailableError)) throw err;
+      // Cualquier fallo deja la carga manual: un 500 htmx no lo mostraría.
+      if (!(err instanceof AiUnavailableError)) console.error("extract-view:", err);
       return c.html(
         <ReviewForm
           drafts={[emptyDraft()]}
-          alert="La IA no está disponible en este momento. Carga las líneas a mano."
+          alert={
+            err instanceof AiUnavailableError
+              ? "La IA no está disponible en este momento. Carga las líneas a mano."
+              : "No se pudo interpretar el pedido. Carga las líneas a mano."
+          }
         />,
       );
     }
   });
 
-  route.get("/quotes/new/line", (c) => c.html(<LineCard draft={emptyDraft()} />));
+  route.get("/quotes/new/line", (c) => {
+    const n = z.coerce.number().int().min(1).max(MAX_LINES).catch(1).parse(c.req.query("n"));
+    return c.html(<LineCard draft={emptyDraft()} n={n} />);
+  });
 
   route.post("/quotes/new/review", async (c) => {
     const body = await c.req.parseBody({ all: true });
     const values = (k: string) =>
       [body[k] ?? []].flat().map((v) => (typeof v === "string" ? v : ""));
-    const drafts: Draft[] = values("productQuery").map((_, i) => ({
+    const all = values("productQuery");
+    const drafts: Draft[] = all.slice(0, MAX_LINES).map((_, i) => ({
       ...(Object.fromEntries(draftFields.map((f) => [f, values(f)[i] ?? ""])) as Omit<
         Draft,
-        "flags"
+        "flags" | "aiFlags"
       >),
       flags: [],
+      aiFlags: parseFlags(values("flags")[i]),
     }));
     if (!drafts.length)
       return c.html(<ReviewForm drafts={[emptyDraft()]} alert="Agrega al menos una línea." />);
+    if (all.length > MAX_LINES)
+      return c.html(
+        <ReviewForm drafts={drafts} alert={`Máximo ${MAX_LINES} líneas; se quitaron las demás.`} />,
+      );
 
-    const checked = drafts.map((d) => ({ ...d, flags: missingToApprove(d) }));
-    if (checked.some((d) => d.flags.length))
+    const errors = drafts.map(missingToApprove);
+    if (errors.some((e) => e.length)) {
+      // Los flags de la IA siguen visibles; sus `missing` en campos validados aquí se recalculan.
+      const checked = drafts.map((d, i) => {
+        const aiFlags = d.aiFlags.filter(
+          (f) => !(f.kind === "missing" && checkedFields.has(f.field)),
+        );
+        return { ...d, aiFlags, flags: [...aiFlags, ...(errors[i] ?? [])] };
+      });
       return c.html(<ReviewForm drafts={checked} alert="Completa los datos marcados." />);
+    }
 
     const lines = drafts.map((d) =>
       extractedLineSchema.parse({

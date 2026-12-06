@@ -147,8 +147,8 @@ describe("UI de extracción", () => {
 
 const hidden = (html: string, name: string) =>
   (inputTag(html, name).match(/value="([^"]*)"/)?.[1] ?? "").replaceAll("&quot;", '"');
-const review = (route: ReturnType<typeof view>, fields: [string, string][]) =>
-  route.request("/quotes/new/review", form(fields)).then((r) => r.text());
+const review = async (route: ReturnType<typeof view>, fields: [string, string][]) =>
+  (await route.request("/quotes/new/review", form(fields))).text();
 
 describe("UI de extracción: revisión (PR #50)", () => {
   test("AC-24: los flags de la IA se conservan tras un aprobar fallido", async () => {

@@ -13,6 +13,7 @@ export const NewQuotePage = () => (
       hx-post="/quotes/new/extract"
       hx-target="#review"
       hx-disabled-elt="find button"
+      hx-indicator="#extract-busy"
     >
       <label for="order-text">Pedido</label>
       <textarea
@@ -26,7 +27,10 @@ export const NewQuotePage = () => (
       <button type="submit" class="button button-primary">
         Interpretar pedido
       </button>
+      <p id="extract-busy" class="htmx-indicator" role="status">
+        Interpretando el pedido… puede tardar unos segundos.
+      </p>
     </form>
-    <div id="review" aria-live="polite" />
+    <div id="review" />
   </>
 );
