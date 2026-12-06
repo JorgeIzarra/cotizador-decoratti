@@ -5,6 +5,17 @@ import { type ExtractedLine, extractionSchema } from "./schema";
 
 const SYSTEM_PROMPT = await Bun.file(new URL("./prompts/extract.md", import.meta.url)).text();
 const REQUIRED = ["quantity", "widthCm", "heightCm"] as const;
+const PRODUCT_FIELDS = new Set(["productQuery", "productId"]);
+// Montos o palabras de precio/descuento (sin tildes). Un "5 %" suelto se permite: es apertura de tela.
+const MONEY =
+  /[$€]|b\/\.|\b(usd|dolar(es)?|balboas?|precios?|costos?|cuesta|descuentos?|rebajas?|ofertas?|total|off)\b/;
+const mentionsMoney = (text: string) =>
+  MONEY.test(
+    text
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase(),
+  );
 
 export type ExtractDeps = { llm: LlmClient; resolve: ProductResolver };
 
@@ -56,7 +67,8 @@ export async function extractLines(text: string, deps: ExtractDeps): Promise<Ext
   const lines = await askLlm(text, deps.llm);
   return Promise.all(
     lines.map(async (line) => {
-      const flags = [...line.flags];
+      // El flag del producto lo decide el catálogo, nunca el LLM: siempre en `productId`.
+      const flags = line.flags.filter((f) => !PRODUCT_FIELDS.has(f.field));
       for (const field of REQUIRED) {
         if (line[field] === null && !hasFlag(line, field, "missing"))
           flags.push({ field, kind: "missing", reason: "No se indicó en el texto." });
@@ -71,7 +83,17 @@ export async function extractLines(text: string, deps: ExtractDeps): Promise<Ext
             ? "Varios productos coinciden."
             : "Sin coincidencia en el catálogo.",
         });
-      return { ...line, productId, flags };
+      // BR-15/AC-25: una nota con montos o descuentos se descarta entera.
+      let notes = line.notes;
+      if (notes !== null && mentionsMoney(notes)) {
+        notes = null;
+        flags.push({
+          field: "notes",
+          kind: "uncertain",
+          reason: "Se descartó una nota con precios o descuentos.",
+        });
+      }
+      return { ...line, productId, notes, flags };
     }),
   );
 }

@@ -172,7 +172,7 @@ describe("extractLines — revisión del PR #42 (#43)", () => {
     const [line] = await extractLines("dos roller paris", { llm, resolve });
 
     expect(line?.notes).toBeNull();
-    expect(JSON.stringify(line)).not.toMatch(/\$|45|descuento/);
+    expect(JSON.stringify(line)).not.toMatch(/\$|45|10%|cierra hoy/);
     expect(line?.flags).toContainEqual(
       expect.objectContaining({ field: "notes", kind: "uncertain" }),
     );
