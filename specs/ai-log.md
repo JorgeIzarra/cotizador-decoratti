@@ -162,3 +162,13 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 30 minutos (Claude)
 - **Merge con la auth (#16, PR #41):** `src/app.ts` quedó como `createApp` de `main` con las rutas web montadas después de `extract`. Con eso fallaban AC-33 (el CSS quedaba detrás de la sesión) y 2 pruebas de auth que esperaban 404 en `/` y `/catalog` porque las rutas aún no existían. TDD: prueba roja de `/assets/*` sin sesión, luego `/assets/*` en las rutas públicas de `requireSession`. Las pruebas de layout entran con una cookie firmada y una BD falsa (corren sin PostgreSQL) y comprueban que sin sesión redirigen a `/login`. La página de login con el Layout queda en #48. Localmente `localhost` resolvía a otro proceso en `[::1]:5433`, así que las pruebas con BD se corrieron con `127.0.0.1`. ~25 minutos.
+
+### 2026-12-06 — #48 Pulir el layout base
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (OpenCode ya no está disponible)
+- **Fase:** desarrollo
+- **Qué se pidió:** las observaciones de las revisiones del PR #47: 404 dentro del Layout, pestaña activa sin depender del color, htmx local, foco y anuncio con `hx-boost`, `serveStatic` con ruta absoluta, prueba del `integrity`; además (comentarios del issue) login/sin permiso en el shell y pruebas de `/assets` con prefijo codificado y staff → 403 sin BD.
+- **Qué produjo:** `Layout` con `current` y `nav` opcionales, `src/web/pages/not-found.tsx` y `app.notFound` en `createApp`, `public/assets/{htmx.min.js,app.js}`, estilos `.field`/`.form-error`/`.visually-hidden` y subrayado de la sección activa, login y sin permiso con el shell, AC-33 ampliado y 8 pruebas nuevas en `tests/web/layout.test.ts`.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, superpowers (test-driven-development, verification-before-completion); orchestration (Orca).
+- **Problemas de la IA:** ninguno relevante. El 404 va en `app.notFound` y no en `web.notFound` porque Hono no usa el `notFound` de una subapp montada con `route`. El hash SHA-384 de htmx descargado coincide con el SRI que ya usaba unpkg. El comportamiento de foco/anuncio en el navegador solo se verifica por presencia del script (no hay E2E aún).
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 30 minutos

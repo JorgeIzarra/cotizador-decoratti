@@ -35,7 +35,7 @@ export function requireSecret(secret: string | undefined): string {
   return secret;
 }
 
-const isApiPath = (c: Context) => /^\/(api|mcp)(\/|$)/.test(c.req.path);
+export const isApiPath = (c: Context) => /^\/(api|mcp)(\/|$)/.test(c.req.path);
 
 function unauthorized(c: Context) {
   if (c.req.header("HX-Request")) {
