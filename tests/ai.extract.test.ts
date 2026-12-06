@@ -185,6 +185,14 @@ describe("extractLines — revisión del PR #42 (#43)", () => {
     ["hacerle una rebaja"],
     ["total 250 balboas"],
     ["20% off"],
+    ["a 45 c/u"],
+    ["dcto 10"],
+    ["desc. 10"],
+    ["con 10% menos"],
+    ["USD45"],
+    ["B/45"],
+    ["gratis la instalación"],
+    ["cobrarle 45"],
   ])("AC-25: notes con monto %p → null", async (notes) => {
     const { llm } = fakeLlm(withNotes(notes));
 
@@ -193,17 +201,24 @@ describe("extractLines — revisión del PR #42 (#43)", () => {
     expect(line?.notes).toBeNull();
   });
 
-  test.each([["instalar el lunes en la mañana"], ["tela screen al 5 % de apertura"]])(
-    "AC-25: notes sin montos %p se conservan",
-    async (notes) => {
-      const { llm } = fakeLlm(withNotes(notes));
+  test.each([
+    ["instalar el lunes en la mañana"],
+    ["tela screen al 5 % de apertura"],
+    ["off white"],
+    ["color off-white"],
+    ["blackout total"],
+    ["oscurecimiento total"],
+    ["cubrir el total de la ventana"],
+    ["tela color cobre"],
+    ["descripción: ventana alta"],
+  ])("AC-25: notes sin montos %p se conservan", async (notes) => {
+    const { llm } = fakeLlm(withNotes(notes));
 
-      const [line] = await extractLines(PHRASE, { llm, resolve });
+    const [line] = await extractLines(PHRASE, { llm, resolve });
 
-      expect(line?.notes).toBe(notes);
-      expect(line?.flags.some((f) => f.field === "notes")).toBe(false);
-    },
-  );
+    expect(line?.notes).toBe(notes);
+    expect(line?.flags.some((f) => f.field === "notes")).toBe(false);
+  });
 
   test("AC-24: el prompt no permite suponer cantidad 1: lo no dicho va en null + missing", async () => {
     const { llm, calls } = fakeLlm(ac23);
@@ -216,7 +231,7 @@ describe("extractLines — revisión del PR #42 (#43)", () => {
     expect(system).toMatch(/`quantity`[^\n]*`null`[^\n]*`missing`/);
   });
 
-  test("AC-24: el flag de producto siempre va en productId (el prompt no pide productQuery)", async () => {
+  test("#43: el flag de producto siempre va en productId (el prompt no pide productQuery)", async () => {
     const { llm, calls } = fakeLlm(notesWithPrice);
 
     const [line] = await extractLines("dos roller paris", { llm, resolve });
@@ -229,7 +244,7 @@ describe("extractLines — revisión del PR #42 (#43)", () => {
     expect(calls[0]?.[0]?.content).not.toMatch(/`uncertain` en `productQuery`/);
   });
 
-  test("AC-24: producto sin resolver → un solo flag uncertain en productId aunque el LLM ya marcara", async () => {
+  test("#43: producto sin resolver → un solo flag uncertain en productId aunque el LLM ya marcara", async () => {
     const reply = {
       lines: [
         {
@@ -249,5 +264,52 @@ describe("extractLines — revisión del PR #42 (#43)", () => {
       (f) => f.field === "productQuery" || f.field === "productId",
     );
     expect(product).toEqual([expect.objectContaining({ field: "productId", kind: "uncertain" })]);
+  });
+});
+
+describe("extractLines — segunda revisión del PR #44", () => {
+  const withLine = (patch: object) => ({ lines: [{ ...ac23.lines[0], ...patch }] });
+
+  test("AC-25: el reason de un flag del LLM con montos se reemplaza por un motivo genérico", async () => {
+    const reason = "cliente pidió a $45 con 10% desc.";
+    const { llm } = fakeLlm(withLine({ flags: [{ field: "widthCm", kind: "uncertain", reason }] }));
+
+    const [line] = await extractLines(PHRASE, { llm, resolve });
+
+    const flag = line?.flags.find((f) => f.field === "widthCm");
+    expect(flag?.kind).toBe("uncertain");
+    expect(flag?.reason).not.toMatch(/\$|45|desc\./);
+  });
+
+  test("AC-25: el reason de un flag sin montos se conserva", async () => {
+    const reason = "no está claro si son metros o pulgadas";
+    const { llm } = fakeLlm(withLine({ flags: [{ field: "widthCm", kind: "uncertain", reason }] }));
+
+    const [line] = await extractLines(PHRASE, { llm, resolve });
+
+    expect(line?.flags.find((f) => f.field === "widthCm")?.reason).toBe(reason);
+  });
+
+  test.each([["room"], ["fabric"], ["motorHint"]])(
+    "AC-25: %s con un monto se conserva, pero se marca uncertain",
+    async (field) => {
+      const { llm } = fakeLlm(withLine({ [field]: "algo de $45" }));
+
+      const [line] = await extractLines(PHRASE, { llm, resolve });
+
+      expect((line as Record<string, unknown>)[field]).toBe("algo de $45");
+      expect(line?.flags).toContainEqual(expect.objectContaining({ field, kind: "uncertain" }));
+    },
+  );
+
+  test("AC-25: productQuery con un monto se conserva, pero se marca uncertain", async () => {
+    const { llm } = fakeLlm(withLine({ productQuery: "roller blackout de $45" }));
+
+    const [line] = await extractLines(PHRASE, { llm, resolve });
+
+    expect(line?.productQuery).toBe("roller blackout de $45");
+    expect(line?.flags).toContainEqual(
+      expect.objectContaining({ field: "productQuery", kind: "uncertain" }),
+    );
   });
 });
