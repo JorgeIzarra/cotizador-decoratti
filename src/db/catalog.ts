@@ -406,11 +406,12 @@ const orUndefined = <T>(v: T | null) => v ?? undefined;
 
 /** Catálogo activo para el motor de precios (ids = UUID de la BD). */
 export async function loadCatalog(database: Db = defaultDb): Promise<Catalog> {
-  const [groups, productList, grids, accessoryList] = await Promise.all([
+  const [groups, productList, grids, accessoryList, services] = await Promise.all([
     database.select().from(discountGroups),
     database.select().from(products).where(eq(products.active, true)),
     database.select().from(priceGrids), // todas: una derivada activa puede apoyarse en una base inactiva
     database.select().from(accessories).where(eq(accessories.active, true)),
+    database.select().from(installServices),
   ]);
   return {
     discountGroups: groups,
@@ -423,6 +424,8 @@ export async function loadCatalog(database: Db = defaultDb): Promise<Catalog> {
       listPriceCents: orUndefined(p.listPriceCents),
       minAreaCm2: orUndefined(p.minAreaCm2),
       includesInstallation: p.includesInstallation,
+      installServiceCode: orUndefined(p.installServiceCode),
+      installServiceMotorCode: orUndefined(p.installServiceMotorCode),
       discountGroupId: p.discountGroupId ?? "", // el importador siempre lo pone
       active: p.active,
     })),
@@ -451,6 +454,7 @@ export async function loadCatalog(database: Db = defaultDb): Promise<Catalog> {
       discountGroupId: a.discountGroupId ?? "",
       active: a.active,
     })),
+    installServices: services,
   };
 }
 
