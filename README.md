@@ -21,13 +21,11 @@ Bun · TypeScript · Hono · htmx · PostgreSQL · Drizzle · Zod · MCP SDK · 
 ## Empezar
 ```bash
 cp .env.example .env          # completa los valores (nunca subas .env)
-docker compose up -d db
 bun install
-bun run db:migrate && bun run db:seed
 bun run dev                   # http://localhost:3000
 bun run check                 # lint + tipos + pruebas
 ```
-[[PENDIENTE: confirmar comandos tras el issue de scaffolding]]
+La base de datos (`docker compose up -d db`, `bun run db:migrate`, `bun run db:seed`) llega con el issue #6; por ahora los scripts de BD responden "pendiente issue #6".
 
 ## Documentación
 | Documento | Contenido |
