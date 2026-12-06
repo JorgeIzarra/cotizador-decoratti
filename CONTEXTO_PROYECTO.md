@@ -91,7 +91,7 @@
 
 ## 5. Convenciones de Git
 Detalle en `.claude/skills/git-agent-workflow/SKILL.md`. Resumen:
-- `main` solo recibe PRs con CI en verde; Jorge hace squash merge.
+- `main` solo recibe PRs con CI en verde; Jorge hace **merge commit** (squash y rebase desactivados en GitHub; las ramas no se borran).
 - Ramas: `human/<issue>-<slug>`, `agent/claude/<rol>/<issue>-<slug>`, `agent/opencode/<rol>/<issue>-<slug>`, `agent/copilot/<rol>/<issue>-<slug>`.
 - Commits Conventional Commits en español + trailers `Agent:`, `Model:`, `Co-Authored-By:`.
 - Etiquetas: `agent:claude`, `agent:opencode`, `agent:copilot`, `human`, `area:*`, `fase:*`, `blocked`.
@@ -211,6 +211,7 @@ P-01 stack (D-22) · P-02 ITBMS al centavo (D-10) · P-03 cortinas de 2 paños (
 | 2026-12-05 | MongoDB como opción | PostgreSQL | Datos relacionales y dinero |
 | 2026-12-05 | Railway (pago) | Render gratis (D-25) | Costo cero; limitaciones aceptables para la demo |
 | 2026-12-05 | Claude-Mem propuesto | Descartado | Memoria fuera del repo; costo y telemetría |
+| 2026-12-05 | Squash merge | **Merge commit**, ramas conservadas | Squash perdía los commits por agente, sus trailers y la secuencia TDD que se evalúan |
 | 2026-12-05 | Dos agentes (Claude Code, OpenCode) | Tres: + **GitHub Copilot CLI** como revisor 2 y QA de apoyo (D-30) | Jorge tiene Copilot disponible en Orca; más revisión sin costo extra |
 
 ## 13. Registro de la sesión de planificación (2026-12-05)
