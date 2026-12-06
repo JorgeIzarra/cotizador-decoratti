@@ -218,3 +218,4 @@
 - **Problemas de la IA:** Biome reformateó la prueba (formato), sin errores de lógica.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 15 minutos
+- **Revisiones (claude/review y segunda revisión, aprobadas con observaciones):** el tipo `QuoteTotals` del motor chocaba con el de `specs/api.md` → `QuoteAmounts`; BR-08 citaba P-18 sin corresponder; topes int4 de `quotes` e `itbmsBp` ≤ 10 000; las pruebas de datos inválidos ahora comprueban que no son `PricingError` (contrato 4xx/500) y cubren `itbmsBp` 0 y 7.5 y `totalCents` 1.5; AC-10/AC-11 en 🟨 hasta #19. TDD: 2 pruebas rojas y luego verdes. ~10 minutos.

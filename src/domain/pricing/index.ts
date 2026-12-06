@@ -302,7 +302,8 @@ export interface QuoteSettings {
   itbmsBp: number;
 }
 
-export interface QuoteTotals {
+/** Quote-level amounts (columns of `quotes`). The API's QuoteTotals = priced lines + these. */
+export interface QuoteAmounts {
   linesTotalCents: number;
   zoneSurchargeCents: number;
   visitsCents: number;
@@ -311,29 +312,37 @@ export interface QuoteTotals {
   totalCents: number;
 }
 
-const assertCents = (value: number, what: string): void => {
-  if (!Number.isSafeInteger(value) || value < 0) throw new Error(`${what} inválido: ${value}`);
+// quotes.* amounts are Postgres integer (int4).
+const MAX_CENTS = 2_147_483_647;
+
+const assertCents = (value: number, what: string, max = MAX_CENTS): void => {
+  if (!Number.isSafeInteger(value) || value < 0 || value > max)
+    throw new Error(`${what} inválido: ${value}`);
 };
 
 /** Quote totals in BR-08 order. Takes priceLine results (or frozen snapshots): only totalCents is read. */
 export function quoteTotals(
   lines: readonly Pick<PricedLine, "totalCents">[],
   settings: QuoteSettings,
-): QuoteTotals {
+): QuoteAmounts {
   const { zoneSurchargeCents, extraVisits, visitPriceCents, itbmsBp } = settings;
   if (!Number.isSafeInteger(extraVisits) || extraVisits < 0)
     throw new PricingError("INVALID_QUANTITY");
   assertCents(zoneSurchargeCents, "recargo de zona");
   assertCents(visitPriceCents, "precio de visita");
-  assertCents(itbmsBp, "ITBMS");
+  assertCents(itbmsBp, "ITBMS", 10_000);
   let linesTotalCents = 0;
   for (const { totalCents } of lines) {
     assertCents(totalCents, "total de línea");
     linesTotalCents += totalCents;
   }
+  assertCents(linesTotalCents, "total de líneas");
   const visitsCents = extraVisits * visitPriceCents;
+  assertCents(visitsCents, "visitas");
   const subtotalCents = linesTotalCents + zoneSurchargeCents + visitsCents;
+  assertCents(subtotalCents, "subtotal");
   const itbms = itbmsCents(subtotalCents, itbmsBp);
+  assertCents(subtotalCents + itbms, "total");
   return {
     linesTotalCents,
     zoneSurchargeCents,

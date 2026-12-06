@@ -103,10 +103,10 @@ quoteTotals(
     visitPriceCents: number;                // settings.visit_price_cents
     itbmsBp: number;                        // settings.itbms_bp (700 = 7 %)
   },
-): { linesTotalCents; zoneSurchargeCents; visitsCents; subtotalCents; itbmsCents; totalCents }
+): QuoteAmounts  // { linesTotalCents; zoneSurchargeCents; visitsCents; subtotalCents; itbmsCents; totalCents }
 itbmsCents(subtotalCents, itbmsBp)          // round(subtotal × itbmsBp / 10 000) half-up
 ```
-Los campos de salida son las columnas homónimas de `quotes`. `extraVisits` negativo o no entero → `INVALID_QUANTITY`; montos o ajustes negativos o no enteros → error (dato inválido, no del usuario). Zona y visitas no llevan descuento (P-18). Quien llama lee la zona y los ajustes de la BD.
+Los campos de `QuoteAmounts` son las columnas homónimas de `quotes`; el `QuoteTotals` de la API (`specs/api.md`) = `lines[]` + `QuoteAmounts`. `extraVisits` negativo o no entero → `PricingError("INVALID_QUANTITY")` (4xx). Montos o ajustes negativos o no enteros, `itbmsBp` > 10 000 o un monto (suma de líneas, visitas, subtotal o total) mayor que 2 147 483 647 (int4 de `quotes`) → `Error` genérico (dato inválido, 500), nunca `PricingError`. No hay descuento a nivel de cotización: zona y visitas se cobran completas. Quien llama lee la zona y los ajustes de la BD.
 
 ## BR-09 Zona y visitas
 - Recargo **fijo por cotización** según zona: Ciudad de Panamá $0; Panamá Oeste, Colón, Interior: [DEMO] hasta [[P-06]].
