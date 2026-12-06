@@ -51,6 +51,7 @@ export interface PerM2Price {
   chargedAreaCm2: number;
   /** Quantity shown on the quote: m² × 100, half-up to 0.01 m² (BR-03). */
   quantityHundredthsM2: number;
+  /** List amount (price/m² × quantity); the standard discount (BR-07) is applied later. */
   amountCents: number;
 }
 

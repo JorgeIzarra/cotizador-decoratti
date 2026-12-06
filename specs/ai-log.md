@@ -71,3 +71,13 @@
 - **Problemas de la IA:** la planificación original indicaba squash merge; lo detectó Claude en claude.ai al repasar los criterios de evaluación.
 - **Intervención humana:** Jorge trajo la recomendación; pendiente de revisión
 - **Tiempo aprox.:** 5 minutos
+
+### 2026-12-05 — #10 Motor de precios: tablas, m² y fijos
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** motor puro con los modelos `grid` (tabla ancho × alto), `per_m2` (área mínima, m² con 2 decimales) y `fixed`, con TDD y catálogo fixture [DEMO].
+- **Qué produjo:** `src/domain/pricing/` (`gridListPrice`, `perM2Price`, `fixedPrice`, `roundHalfUp`, `PricingError`, tipos del catálogo), `tests/fixtures/catalog.ts` [DEMO] y `tests/pricing/engine.test.ts` (22 pruebas; AC-01, AC-02, AC-03, AC-07, AC-08 y bordes). Cobertura de `src/domain/pricing/index.ts`: 100 %. Commits separados rojo → verde.
+- **Skills / MCP usados:** decoratti-pricing, git-agent-workflow, spec-first, ai-dev-log, superpowers:test-driven-development, superpowers:verification-before-completion, orchestration (Orca)
+- **Problemas de la IA:** la primera versión de la prueba de dos vías (AC-08) sumaba los precios dentro de la propia prueba, así que no probaba código del motor; la revisión previa (advisor) lo detectó y quedó como prueba parcial del cargo fijo. El commit rojo no pasó por Biome (faltaba `bun install` en el worktree); se formateó en el commit verde.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 40 minutos

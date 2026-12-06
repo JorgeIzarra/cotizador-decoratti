@@ -111,9 +111,9 @@ describe("Ripple Fold (BR-02, tabla derivada)", () => {
     );
   });
 
-  test("AC-08: dos vías suma su cargo fijo", () => {
-    const ripple = gridListPrice(grids, "curtain-ripple-demo", 150, 243);
-    expect(ripple + fixedPrice(accessory("two-way-demo"))).toBe(11512 + 4500);
+  // La suma a la línea (BR-07) queda para el issue de accesorios e instalación.
+  test("AC-08 (parcial): el riel dos vías tiene cargo fijo", () => {
+    expect(fixedPrice(accessory("two-way-demo"))).toBe(4500);
   });
 
   test("tabla derivada con base inexistente es un error de catálogo", () => {
