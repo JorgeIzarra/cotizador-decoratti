@@ -32,6 +32,14 @@ export class QuoteError extends Error {
 
 const invalid = (message: string, details?: Record<string, unknown>) =>
   new QuoteError("VALIDATION_ERROR", 400, message, details);
+const INT4_MAX = 2_147_483_647; // columnas integer de PostgreSQL
+const outOfRange = (details?: Record<string, unknown>) =>
+  new QuoteError(
+    "AMOUNT_OUT_OF_RANGE",
+    422,
+    "El monto o el área no caben en la cotización",
+    details,
+  );
 const notFound = () => new QuoteError("NOT_FOUND", 404, "Cotización no encontrada");
 const invalidState = (status: string) =>
   new QuoteError("INVALID_STATE", 409, `No se permite en una cotización ${status}`);
@@ -131,7 +139,7 @@ function priceLines(catalog: Catalog, lines: readonly ParsedLine[]) {
         ? `${input.widthCm} × ${input.heightCm}`
         : "";
     const perM2 = priced.unit === "m2";
-    return {
+    const row = {
       productId: product.id,
       position: i,
       room: room ?? null,
@@ -150,12 +158,21 @@ function priceLines(catalog: Catalog, lines: readonly ParsedLine[]) {
       lineTotalCents: priced.totalCents,
       priceSnapshot: { input: { ...input, ...(room ? { room } : {}) }, priced },
     };
+    const ints = [
+      row.quantity,
+      row.areaCm2 ?? 0,
+      row.unitPriceCents,
+      row.extraDiscountCents,
+      row.lineTotalCents,
+    ];
+    if (ints.some((v) => v > INT4_MAX)) throw outOfRange({ line: i });
+    return row;
   });
 }
 
 /** Montos de la cotización (BR-08, BR-09) con la zona y los ajustes vigentes en la BD. */
 async function amounts(
-  database: Db,
+  database: Db | Tx,
   lines: readonly { lineTotalCents: number }[],
   zoneId: string | null,
   extraVisits: number,
@@ -173,10 +190,18 @@ async function amounts(
     intSetting(database, "itbms_bp"),
     intSetting(database, "visit_price_cents"),
   ]);
-  return quoteTotals(
-    lines.map((l) => ({ totalCents: l.lineTotalCents })),
-    { zoneSurchargeCents, extraVisits, visitPriceCents, itbmsBp },
-  );
+  // Ajustes corruptos son un error del servidor (500); con ajustes sanos, un desborde viene de los datos.
+  if (itbmsBp > 10_000 || visitPriceCents < 0 || itbmsBp < 0)
+    throw new Error("Ajustes itbms_bp o visit_price_cents fuera de rango");
+  try {
+    return quoteTotals(
+      lines.map((l) => ({ totalCents: l.lineTotalCents })),
+      { zoneSurchargeCents, extraVisits, visitPriceCents, itbmsBp },
+    );
+  } catch (e) {
+    if (e instanceof PricingError) throw e; // extraVisits ya lo valida Zod
+    throw outOfRange();
+  }
 }
 
 /** Vence en la BD lo que pasó su fecha (BR-11): se llama antes de leer o cambiar cotizaciones. */
@@ -197,7 +222,7 @@ async function takeNumber(tx: Tx): Promise<number> {
   return rows[0].n;
 }
 
-async function intSetting(database: Db, key: string): Promise<number> {
+async function intSetting(database: Db | Tx, key: string): Promise<number> {
   const [row] = await database
     .select({ value: settings.value })
     .from(settings)
@@ -314,23 +339,25 @@ export async function updateQuote(database: Db, id: string, input: unknown, toda
   const current = await getQuote(database, id, today); // vence antes y da NOT_FOUND
   if (current.status !== "draft") throw invalidState(current.status);
   const lines = data.lines && priceLines(await loadCatalog(database), data.lines);
-  const zoneId = data.zoneId === undefined ? current.zoneId : data.zoneId;
-  const extraVisits = data.extraVisits ?? current.extraVisits;
-  // Líneas sin editar: sus montos congelados; zona, visitas e ITBMS con los ajustes vigentes.
-  const totals = await amounts(database, lines ?? current.lines, zoneId, extraVisits);
   await database.transaction(async (tx) => {
-    // Bloquea la fila y vuelve a mirar el estado: otro cambio pudo entrar entre medio.
-    const [locked] = await tx
-      .select({ status: quotes.status, issuedAt: quotes.issuedAt })
-      .from(quotes)
-      .where(eq(quotes.id, id))
-      .for("update");
+    // Todo lo que depende de la fila se lee con el bloqueo: dos PATCH cruzados no se pisan.
+    const [locked] = await tx.select().from(quotes).where(eq(quotes.id, id)).for("update");
     if (locked?.status !== "draft") throw invalidState(locked?.status ?? "inexistente");
     // Ni antes de la emisión ni antes de hoy: no se puede editar una vigencia ya vencida.
     checkValidUntil(data.validUntil, locked.issuedAt > today ? locked.issuedAt : today);
+    const zoneId = data.zoneId === undefined ? locked.zoneId : data.zoneId;
+    const extraVisits = data.extraVisits ?? locked.extraVisits;
+    // Líneas sin editar: sus montos congelados; zona, visitas e ITBMS con los ajustes vigentes.
+    const kept =
+      lines ??
+      (await tx
+        .select({ lineTotalCents: quoteLines.lineTotalCents })
+        .from(quoteLines)
+        .where(eq(quoteLines.quoteId, id)));
+    const totals = await amounts(tx, kept, zoneId, extraVisits);
     // Drizzle omite las claves undefined: solo cambia lo enviado.
     if (data.customer && Object.keys(data.customer).length)
-      await tx.update(customers).set(data.customer).where(eq(customers.id, current.customerId));
+      await tx.update(customers).set(data.customer).where(eq(customers.id, locked.customerId));
     if (lines) {
       await tx.delete(quoteLines).where(eq(quoteLines.quoteId, id));
       await tx.insert(quoteLines).values(lines.map((l) => ({ ...l, quoteId: id })));
