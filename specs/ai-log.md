@@ -32,6 +32,16 @@
 - **Decisiones humanas:** aprobar el nuevo modelo de precios; primero repo privado y luego **público con los datos sensibles fuera** (GitHub Pro no disponible). Claude limpió de los specs los precios, descuentos y datos de contacto reales que había copiado y los movió a una carpeta privada fuera del repo.
 - **Lección:** validar supuestos con datos reales el día 0 evitó reescribir el motor de precios a mitad del proyecto.
 
+### 2026-12-05 — #5 Scaffolding Bun + Hono + TypeScript estricto
+- **Agente / modelo:** opencode / deepseek-v4.1-flash-free, rol devops
+- **Fase:** desarrollo
+- **Qué se pidió:** crear el proyecto Bun + Hono con TypeScript estricto, Biome, `bun test`, la estructura `src/{domain,db,web,api,ai,mcp,pdf}`, `tests/` y `GET /health`, con el CI en verde.
+- **Qué produjo:** scaffolding completo: `package.json` con scripts (`dev`, `lint`, `typecheck`, `test`, `check`, `db:migrate`, `db:seed`), `tsconfig.json` strict, `biome.json` (lint y formato para `.ts` y `.tsx`), `bun.lock`, `src/app.ts`, `src/index.ts`, `src/api/health.ts`, carpetas de `src/` y `tests/health.test.ts` (1 prueba, 2 expectativas).
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log; sin MCP.
+- **Problemas de la IA:** Biome 2 intentó formatear también los `.md` (27 errores); se acotó `files.includes` a `src/`, `tests/` y los JSON de configuración. La revisión cruzada detectó que las futuras vistas `.tsx` quedaban fuera del lint; corregido con `src/**/*.{ts,tsx}` y `tests/**/*.{ts,tsx}`.
+- **Intervención humana:** pendiente de revisión.
+- **Tiempo aprox.:** 25 minutos
+
 ### 2026-12-05 — #32 Incorporar Copilot como tercer agente
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol planner
 - **Fase:** requerimientos
@@ -40,4 +50,4 @@
 - **Skills / MCP usados:** git-agent-workflow, spec-first, orchestration (Orca)
 - **Problemas de la IA:** ninguno
 - **Intervención humana:** Jorge decidió incorporar Copilot; pendiente de revisión
-- **Tiempo aprox.:** 10
+- **Tiempo aprox.:** 10 minutos
