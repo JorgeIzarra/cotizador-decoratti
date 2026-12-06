@@ -1,0 +1,375 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, test } from "bun:test";
+import { Hono } from "hono";
+import type { AuthEnv } from "../../src/api/auth";
+import { createQuotes } from "../../src/api/quotes";
+import { catalogId } from "../../src/db/catalog";
+import { sql as admin, createClient, dbReachable } from "../../src/db/client";
+import { runMigrations } from "../../src/db/migrate";
+import {
+  changeStatus,
+  createQuote,
+  getQuote,
+  listQuotes,
+  QuoteError,
+  requote,
+  updateQuote,
+} from "../../src/db/quotes";
+import { users } from "../../src/db/schema";
+import { seedDemo } from "../../src/db/seed";
+
+// Se salta sin PostgreSQL; BD desechable con nombre único (mismo patrón que db.integration.test.ts).
+const reachable = await dbReachable();
+const TEST_DB = `decoratti_itest_${crypto.randomUUID().replaceAll("-", "").slice(0, 12)}`;
+let created = false;
+let sql: ReturnType<typeof createClient>["sql"];
+let db: ReturnType<typeof createClient>["db"];
+let userId: string;
+
+const TODAY = "2026-12-06";
+const ROLLER = catalogId("roller-demo");
+const FILM = catalogId("film-demo");
+const MOTOR = catalogId("motor-demo");
+const customer = { name: "Cliente DEMO", address: "PH Demo" };
+// 127 × 152 cm = 50" × 59.8" → celda 50 × 60 = 72.00 [DEMO]; estándar 40 % → 43.20 + instalación 15.00.
+const rollerLine = { productId: ROLLER, quantity: 2, widthCm: 127, heightCm: 152, room: "Sala" };
+const ROLLER_TOTAL = 2 * (4320 + 1500);
+
+// expect(...).rejects se cuelga con errores de Bun.SQL (Bun 1.3.11); try/catch sí funciona.
+async function rejects(promise: Promise<unknown>, code: string) {
+  try {
+    await promise;
+  } catch (e) {
+    expect(e).toBeInstanceOf(QuoteError);
+    expect((e as QuoteError).code).toBe(code);
+    return e as QuoteError;
+  }
+  throw new Error(`se esperaba ${code}`);
+}
+
+const nextNumber = async () =>
+  (await sql`SELECT (value #>> '{}')::int AS n FROM settings WHERE key = 'next_quote_number'`)[0].n;
+
+function api(today = TODAY) {
+  const app = new Hono<AuthEnv>();
+  app.use(async (c, next) => {
+    c.set("user", { id: userId, name: "Admin DEMO", role: "admin" });
+    await next();
+  });
+  app.route(
+    "/",
+    createQuotes(db, () => today),
+  );
+  return app;
+}
+const post = (app: Hono<AuthEnv>, path: string, body: unknown) =>
+  app.request(path, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+
+describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
+  beforeAll(async () => {
+    await admin.unsafe(`CREATE DATABASE ${TEST_DB}`);
+    created = true;
+    const url = new URL(process.env.DATABASE_URL ?? "");
+    url.pathname = `/${TEST_DB}`;
+    const client = createClient(url.toString());
+    sql = client.sql;
+    db = client.db;
+    await runMigrations(db);
+    await seedDemo(db, {});
+    const [user] = await db
+      .insert(users)
+      .values({ name: "Admin DEMO", email: "admin@demo.test", passwordHash: "x", role: "admin" })
+      .returning({ id: users.id });
+    userId = user?.id ?? "";
+  });
+
+  afterAll(async () => {
+    await sql?.close();
+    if (created) await admin.unsafe(`DROP DATABASE ${TEST_DB} WITH (FORCE)`);
+  });
+
+  beforeEach(async () => {
+    await sql`DELETE FROM quotes`;
+    await sql`DELETE FROM customers`;
+    await sql`UPDATE settings SET value = '3056'::jsonb WHERE key = 'next_quote_number'`;
+    await sql`UPDATE discount_groups SET standard_bp = 4000 WHERE id = ${catalogId("rollers")}`;
+    await sql`UPDATE products SET active = true`;
+  });
+
+  test("AC-21: la numeración arranca en el valor configurado y avanza de uno en uno", async () => {
+    const a = await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
+    const b = await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
+    expect([a.number, b.number]).toEqual([3056, 3057]);
+    expect(await nextNumber()).toBe(3058);
+  });
+
+  test("AC-21: dos o más creaciones simultáneas no duplican ni saltan números", async () => {
+    const quotes = await Promise.all(
+      Array.from({ length: 6 }, () =>
+        createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY),
+      ),
+    );
+    expect(quotes.map((q) => q.number).sort()).toEqual([3056, 3057, 3058, 3059, 3060, 3061]);
+  });
+
+  test("AC-21: una creación rechazada no consume número", async () => {
+    await rejects(
+      createQuote(db, userId, { customer, lines: [{ ...rollerLine, widthCm: 999 }] }, TODAY),
+      "MEASURE_OUT_OF_RANGE",
+    );
+    await rejects(
+      createQuote(
+        db,
+        userId,
+        { customer, lines: [{ ...rollerLine, productId: crypto.randomUUID() }] },
+        TODAY,
+      ),
+      "VALIDATION_ERROR",
+    );
+    const q = await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
+    expect(q.number).toBe(3056);
+  });
+
+  test("borrador: montos del motor, descripción del servidor, snapshot y vigencia de 15 días", async () => {
+    const q = await createQuote(
+      db,
+      userId,
+      { customer, lines: [rollerLine], sourceText: "2 rollers sala" },
+      TODAY,
+    );
+    expect(q).toMatchObject({
+      status: "draft",
+      issuedAt: TODAY,
+      validUntil: "2026-12-21",
+      linesTotalCents: ROLLER_TOTAL,
+      subtotalCents: ROLLER_TOTAL,
+      totalCents: ROLLER_TOTAL,
+      sourceText: "2 rollers sala",
+      customer: { name: "Cliente DEMO", address: "PH Demo" },
+    });
+    const [line] = q.lines;
+    expect(line).toMatchObject({
+      productId: ROLLER,
+      position: 0,
+      room: "Sala",
+      unit: "piece",
+      quantity: 2,
+      widthCm: 127,
+      heightCm: 152,
+      unitPriceCents: 5820,
+      lineTotalCents: ROLLER_TOTAL,
+      description: "Suministro e instalación de Roller Línea Demo — 127 × 152 cm",
+    });
+    expect(line?.priceSnapshot).toMatchObject({
+      input: { productId: ROLLER, quantity: 2, widthCm: 127, heightCm: 152 },
+      priced: { totalCents: ROLLER_TOTAL },
+    });
+  });
+
+  test("línea per_m2: quantity = piezas y área cobrada en area_cm2", async () => {
+    const q = await createQuote(
+      db,
+      userId,
+      { customer, lines: [{ productId: FILM, quantity: 2, widthCm: 100, heightCm: 150 }] },
+      TODAY,
+    );
+    expect(q.lines[0]).toMatchObject({ unit: "m2", quantity: 2, areaCm2: 30_000 });
+    expect(q.lines[0]?.priceSnapshot).toMatchObject({
+      input: {
+        pieces: [
+          { widthCm: 100, heightCm: 150 },
+          { widthCm: 100, heightCm: 150 },
+        ],
+      },
+      priced: { quantity: 300 },
+    });
+  });
+
+  test("el servidor rechaza precios, descripciones e ids que no estén en el catálogo activo", async () => {
+    for (const bad of [
+      { ...rollerLine, unitPriceCents: 1 },
+      { ...rollerLine, description: "gratis" },
+      { ...rollerLine, manualPriceCents: 1 },
+      { ...rollerLine, widthCm: 2001 },
+      { ...rollerLine, accessoryIds: [crypto.randomUUID()] },
+    ]) {
+      await rejects(createQuote(db, userId, { customer, lines: [bad] }, TODAY), "VALIDATION_ERROR");
+    }
+    await sql`UPDATE products SET active = false WHERE id = ${ROLLER}`;
+    const err = await rejects(
+      createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY),
+      "VALIDATION_ERROR",
+    );
+    expect(err.details).toMatchObject({ line: 0 });
+    expect(await nextNumber()).toBe(3056);
+  });
+
+  test("errores del motor: DISCOUNT_ABOVE_MAX con el máximo permitido y la línea", async () => {
+    const err = await rejects(
+      createQuote(
+        db,
+        userId,
+        { customer, lines: [rollerLine, { ...rollerLine, extraDiscountBp: 5000 }] },
+        TODAY,
+      ),
+      "DISCOUNT_ABOVE_MAX",
+    );
+    expect(err.status).toBe(422);
+    expect(err.details).toEqual({ line: 1, maxAllowedBp: 1666 });
+  });
+
+  test("AC-18: cambiar el catálogo no altera una cotización existente", async () => {
+    const q = await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
+    await sql`UPDATE discount_groups SET standard_bp = 0 WHERE id = ${catalogId("rollers")}`;
+    await sql`UPDATE price_grids SET cells = '[[1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1]]'::jsonb WHERE product_id = ${ROLLER}`;
+    const again = await getQuote(db, q.id, TODAY);
+    expect(again.totalCents).toBe(ROLLER_TOTAL);
+    expect(again.lines).toEqual(q.lines);
+    await sql`UPDATE price_grids SET cells = ${JSON.stringify([
+      [4000, 4500, 5000, 5500, 6000, 6500, 7000],
+      [4400, 4950, 5500, 6050, 6600, 7150, 7700],
+      [4800, 5400, 6000, 6600, 7200, 7800, 8400],
+      [5200, 5850, 6500, 7150, 7800, 8450, 9100],
+      [6000, 6750, 7500, 8250, 9000, 9750, null],
+    ])}::text::jsonb WHERE product_id = ${ROLLER}`;
+  });
+
+  test("AC-19: queda expired al pasar valid_until y re-cotizar crea una nueva con precios vigentes", async () => {
+    const q = await createQuote(
+      db,
+      userId,
+      { customer, lines: [{ ...rollerLine, motorized: true, accessoryIds: [MOTOR] }] },
+      TODAY,
+    );
+    expect((await getQuote(db, q.id, "2026-12-21")).status).toBe("draft");
+    await rejects(requote(db, q.id, userId, "2026-12-21"), "INVALID_STATE");
+    expect((await getQuote(db, q.id, "2026-12-22")).status).toBe("expired");
+
+    await sql`UPDATE discount_groups SET standard_bp = 0 WHERE id = ${catalogId("rollers")}`;
+    const fresh = await requote(db, q.id, userId, "2026-12-22");
+    expect(fresh).toMatchObject({
+      number: q.number + 1,
+      status: "draft",
+      issuedAt: "2026-12-22",
+      validUntil: "2027-01-06",
+      customerId: q.customerId,
+    });
+    expect(fresh.lines[0]?.priceSnapshot).toMatchObject({
+      input: { motorized: true, accessoryIds: [MOTOR] },
+    });
+    expect(fresh.totalCents).toBeGreaterThan(q.totalCents);
+    expect((await getQuote(db, q.id, "2026-12-22")).totalCents).toBe(q.totalCents);
+  });
+
+  test("AC-19: una cotización enviada también vence; las finales no", async () => {
+    const sent = await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
+    const accepted = await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
+    await changeStatus(db, sent.id, "sent", TODAY);
+    await changeStatus(db, accepted.id, "sent", TODAY);
+    await changeStatus(db, accepted.id, "accepted", TODAY);
+    const list = await listQuotes(db, undefined, "2027-01-01");
+    expect(Object.fromEntries(list.map((q) => [q.number, q.status]))).toEqual({
+      [sent.number]: "expired",
+      [accepted.number]: "accepted",
+    });
+    expect((await listQuotes(db, "expired", "2027-01-01")).map((q) => q.id)).toEqual([sent.id]);
+  });
+
+  test("AC-20: transiciones válidas e inválidas por la BD", async () => {
+    const q = await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
+    await rejects(changeStatus(db, q.id, "accepted", TODAY), "INVALID_STATE");
+    expect((await changeStatus(db, q.id, "sent", TODAY)).status).toBe("sent");
+    expect((await changeStatus(db, q.id, "rejected", TODAY)).status).toBe("rejected");
+    await rejects(changeStatus(db, q.id, "sent", TODAY), "INVALID_STATE");
+    await rejects(changeStatus(db, crypto.randomUUID(), "sent", TODAY), "NOT_FOUND");
+  });
+
+  test("AC-20: solo el borrador se edita; editar recalcula con el catálogo vigente", async () => {
+    const q = await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
+    const edited = await updateQuote(
+      db,
+      q.id,
+      {
+        lines: [{ ...rollerLine, quantity: 1 }],
+        customer: { name: "Otro DEMO" },
+        validUntil: "2026-12-31",
+      },
+      TODAY,
+    );
+    expect(edited).toMatchObject({
+      number: q.number,
+      totalCents: ROLLER_TOTAL / 2,
+      validUntil: "2026-12-31",
+      customer: { name: "Otro DEMO" },
+    });
+    expect(edited.lines).toHaveLength(1);
+    await rejects(updateQuote(db, q.id, { validUntil: "2026-12-01" }, TODAY), "VALIDATION_ERROR");
+    await changeStatus(db, q.id, "sent", TODAY);
+    await rejects(updateQuote(db, q.id, { lines: [rollerLine] }, TODAY), "INVALID_STATE");
+    expect((await getQuote(db, q.id, TODAY)).totalCents).toBe(ROLLER_TOTAL / 2);
+  });
+
+  test("API: crear, leer, listar, editar, cambiar estado y re-cotizar con códigos HTTP", async () => {
+    const app = api();
+    const res = await post(app, "/api/quotes", { customer, lines: [rollerLine] });
+    expect(res.status).toBe(201);
+    const q = await res.json();
+    expect(q).toMatchObject({ number: 3056, userId, totalCents: ROLLER_TOTAL });
+
+    expect((await app.request(`/api/quotes/${q.id}`)).status).toBe(200);
+    expect((await app.request(`/api/quotes/${crypto.randomUUID()}`)).status).toBe(404);
+    expect((await app.request("/api/quotes/no-uuid")).status).toBe(404);
+    const list = await (await app.request("/api/quotes?status=draft")).json();
+    expect(list.quotes).toHaveLength(1);
+    expect((await app.request("/api/quotes?status=otro")).status).toBe(400);
+
+    const bad = await post(app, "/api/quotes", {
+      customer,
+      lines: [{ ...rollerLine, unitPriceCents: 1 }],
+    });
+    expect(bad.status).toBe(400);
+    expect((await bad.json()).error.code).toBe("VALIDATION_ERROR");
+    expect((await post(app, "/api/quotes", "{")).status).toBe(400);
+
+    const patch = await app.request(`/api/quotes/${q.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ sourceText: "editado" }),
+    });
+    expect(patch.status).toBe(200);
+    expect((await post(app, `/api/quotes/${q.id}/status`, { status: "expired" })).status).toBe(400);
+    expect((await post(app, `/api/quotes/${q.id}/status`, { status: "accepted" })).status).toBe(
+      409,
+    );
+    expect((await post(app, `/api/quotes/${q.id}/status`, { status: "sent" })).status).toBe(200);
+    const above = await post(app, "/api/quotes", {
+      customer,
+      lines: [{ ...rollerLine, extraDiscountBp: 9000 }],
+    });
+    expect(above.status).toBe(422);
+    expect((await above.json()).error).toMatchObject({
+      code: "DISCOUNT_ABOVE_MAX",
+      details: { line: 0, maxAllowedBp: 1666 },
+    });
+
+    const later = api("2027-02-01");
+    const re = await post(later, `/api/quotes/${q.id}/requote`, {});
+    expect(re.status).toBe(201);
+    expect((await re.json()).number).toBe(3057);
+  });
+
+  test("sin next_quote_number la creación falla en vez de inventar un número", async () => {
+    await sql`DELETE FROM settings WHERE key = 'next_quote_number'`;
+    try {
+      await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
+      throw new Error("se esperaba un error");
+    } catch (e) {
+      expect(String(e)).toContain("next_quote_number");
+    } finally {
+      await sql`INSERT INTO settings (key, value) VALUES ('next_quote_number', '3056'::jsonb)`;
+    }
+  });
+});

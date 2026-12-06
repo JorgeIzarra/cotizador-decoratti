@@ -132,7 +132,7 @@ erDiagram
     int extra_discount_cents
     int line_total_cents
     bool manual_price
-    jsonb price_snapshot "componentes: lista, estándar, neto, accesorios, servicios"
+    jsonb price_snapshot "{ input: entrada al motor, priced: componentes lista/estándar/neto, totales }"
     jsonb ai_flags "missing / uncertain"
   }
 ```
@@ -144,7 +144,7 @@ erDiagram
 - Una migración ya aplicada no se edita: los cambios van en una migración nueva (Drizzle no reaplica una migración registrada).
 - `jsonb` usa un tipo propio en `schema.ts` (cast `::text::jsonb`) porque con `Bun.SQL` el `jsonb` de Drizzle guarda los valores doblemente codificados.
 - `quote_lines.quote_id` con `ON DELETE CASCADE`. Productos y accesorios se desactivan, no se borran.
-- Cotización + líneas + avance de `next_quote_number` en **una transacción**.
+- Cotización + líneas + avance de `next_quote_number` en **una transacción** (BR-13). Líneas `m2`: `quantity` = piezas, `area_cm2` = área cobrada; los m² × 100 quedan en `price_snapshot.priced.quantity`.
 - Las tablas (`price_grids`) se validan con Zod al importar: anchos y altos crecientes, matriz rectangular, celdas ≥ 0 o null.
 
 ## Catálogo en JSON (importador, #15, AC-14)
