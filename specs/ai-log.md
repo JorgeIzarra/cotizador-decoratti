@@ -140,3 +140,13 @@
 - **Intervención humana:** Jorge fusionó el #42 con observaciones y abrió el #43; pendiente de revisión.
 - **Tiempo aprox.:** 20 minutos
 - **Segunda revisión (claude-code/review) atendida:** el `reason` de los flags del LLM se sanea; el regex ya no marca "blackout total", "off white" ni "cubrir el total de la ventana" (`total`/`off` exigen un número) y detecta "a 45 c/u", "dcto 10", "USD45", "B/45", "gratis la instalación" y "cobrarle 45"; `productQuery`/`room`/`fabric`/`motorHint` con montos se marcan sin borrarse; comentario `shortcut:` de lista negra; las pruebas del flag de producto llevan "#43" en lugar de AC-24. 21 pruebas nuevas. ~15 minutos.
+
+### 2026-12-06 — #45 Merges ejecutados por el coordinador
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol planner
+- **Fase:** requerimientos
+- **Qué se pidió:** que el coordinador pueda ejecutar los merges, a pedido de Jorge, sin ocultar que lo hace.
+- **Qué produjo:** regla en AGENTS.md, skill git-agent-workflow y CONTEXTO_PROYECTO.md (§4, §5, §10, §12): Jorge decide cada merge y lo ejecuta él o el coordinador a su pedido (`gh pr merge --merge --body ...`); dos revisiones con veredicto explícito por PR. La revisión cruzada de OpenCode detectó incoherencias entre los tres documentos; se unificó la regla en la skill.
+- **Skills / MCP usados:** git-agent-workflow, spec-first
+- **Problemas de la IA:** ninguno. Jorge preguntó si los merges podían aparecer como manuales; Claude lo desaconsejó por transparencia y propuso esta alternativa.
+- **Intervención humana:** decisión de Jorge (opción 1); pendiente de revisión
+- **Tiempo aprox.:** 5 minutos
