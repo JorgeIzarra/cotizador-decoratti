@@ -40,7 +40,7 @@ describe.skipIf(!reachable)("AC-14: importador del catálogo (BD real)", () => {
     if (created) await admin.unsafe(`DROP DATABASE ${TEST_DB} WITH (FORCE)`);
   });
 
-  test("AC-14: db:seed carga el catálogo DEMO en una BD vacía", async () => {
+  test("#15: db:seed carga el catálogo DEMO en una BD vacía", async () => {
     await seedDemo(db);
     const demo = await readCatalogDir(DEMO_CATALOG_DIR);
     expect(await count("products")).toBe(demo.products.length);
@@ -87,7 +87,7 @@ describe.skipIf(!reachable)("AC-14: importador del catálogo (BD real)", () => {
     expect(valance).toMatchObject({ pricing: "tier_by_width", tierMaxWidthCm: 122 });
   });
 
-  test("AC-14: lo que ya no viene en el JSON se desactiva, no se borra", async () => {
+  test("#15: lo que ya no viene en el JSON se desactiva, no se borra", async () => {
     const demo = await readCatalogDir(DEMO_CATALOG_DIR);
     const smaller = {
       ...demo,
@@ -114,7 +114,7 @@ describe.skipIf(!reachable)("AC-14: importador del catálogo (BD real)", () => {
     expect(again.active).toBe(true);
   });
 
-  test("AC-14: db:seed no apaga un catálogo ya importado (producción)", async () => {
+  test("#15: db:seed no apaga un catálogo ya importado (producción)", async () => {
     const real = parseCatalog([
       {
         name: "real.json",

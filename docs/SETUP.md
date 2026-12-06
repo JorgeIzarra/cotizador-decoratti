@@ -3,7 +3,7 @@
 ## 0. Datos privados (el repo es PÚBLICO)
 Los datos reales están en `Semestral Topicos\privado\` (fuera del repo): lista de precios, cotizaciones, `VALORES_REALES_NEGOCIO.md`. En `.env` pon `PRIVATE_DATA_DIR` con esa ruta. Antes del primer commit revisa `git status`: no debe aparecer nada del negocio. El workflow `security.yml` falla si se cuela algo; los patrones de contacto real van en el secreto `PRIVATE_PATTERNS` (regex, `gh secret set PRIVATE_PATTERNS`), nunca en el repo.
 
-El catálogo real digitalizado va en `PRIVATE_DATA_DIR/catalog/*.json` (formato en `specs/data-model.md` § Catálogo en JSON) y se carga con `bun run catalog:import`.
+El catálogo real digitalizado va en `PRIVATE_DATA_DIR/catalog/*.json` (formato en `specs/data-model.md` § Catálogo en JSON) y se carga con `bun run catalog:import`. En producción corre `catalog:import` **antes** de `db:seed`: así el seed no carga el catálogo DEMO.
 
 ## 0b. Repo viejo
 Borra o archiva el repo antiguo `cotizador-decoratti` en GitHub (irreversible si lo borras; ver la conversación de planificación).
