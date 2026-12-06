@@ -6,8 +6,9 @@
 ## Resumen (actualizar al cierre)
 | Métrica | Valor |
 |---|---|
-| Issues cerrados por Claude Code / OpenCode / humano | – / – / – |
+| Issues cerrados por Claude Code / OpenCode / Copilot / humano | – / – / – / – |
 | PRs con revisión cruzada | – |
+| PRs con segunda revisión de Copilot | – |
 | % de PRs que pasaron CI al primer intento | – |
 | Errores de la IA atrapados por pruebas o revisión | – |
 | Costo aproximado (tokens / US$) | – |

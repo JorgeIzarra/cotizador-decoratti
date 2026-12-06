@@ -35,7 +35,7 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 3. Planea (Superpowers `writing-plans`) → TDD → implementa.
 4. Corre localmente: `bun run check` (lint + tipos + pruebas).
 5. Commits con trailers de agente (ver skill `git-agent-workflow`).
-6. Abre PR con la plantilla, `Closes #N`, y pide revisión al **otro** agente (Claude ↔ OpenCode) y la segunda revisión a **Copilot**.
+6. Abre PR con la plantilla, `Closes #N`, y pide revisión: PR de Claude → OpenCode; PR de OpenCode → Claude; PR de Copilot → Claude. Copilot hace además la segunda revisión de los PRs de Claude y OpenCode (nunca de los suyos).
 7. Registra la tarea en `specs/ai-log.md` (skill `ai-dev-log`).
 8. **No hagas merge.** Jorge (director) hace el merge.
 

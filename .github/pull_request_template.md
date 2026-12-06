@@ -20,7 +20,7 @@ Closes #
 - [ ] Entrada en `specs/ai-log.md`
 - [ ] CHANGELOG actualizado si cambia el comportamiento
 
-## Revisión cruzada (la completa el otro agente en un comentario)
+## Revisión cruzada (en comentarios: el otro agente según `git-agent-workflow` y, si el autor es Claude u OpenCode, la segunda revisión de Copilot)
 - [ ] Cumple el spec y los AC del issue
 - [ ] Las pruebas fallarían si el código estuviera mal
 - [ ] Dinero en centavos, redondeo al centavo (BR-10), descuentos con tope (BR-06)
