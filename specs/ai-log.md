@@ -110,8 +110,8 @@
 ### 2026-12-06 — #45 Merges ejecutados por el coordinador
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol planner
 - **Fase:** requerimientos
-- **Qué se pidió:** que el coordinador pueda ejecutar los merges sin ocultar que lo hace.
-- **Qué produjo:** regla en AGENTS.md, skill git-agent-workflow y CONTEXTO_PROYECTO.md (§4, §5, §10, §12): Jorge aprueba cada merge de forma explícita; el coordinador lo ejecuta con `gh pr merge --merge` y lo indica en el mensaje.
+- **Qué se pidió:** que el coordinador pueda ejecutar los merges, a pedido de Jorge, sin ocultar que lo hace.
+- **Qué produjo:** regla en AGENTS.md, skill git-agent-workflow y CONTEXTO_PROYECTO.md (§4, §5, §10, §12): Jorge decide cada merge y lo ejecuta él o el coordinador a su pedido (`gh pr merge --merge --body ...`); dos revisiones con veredicto explícito por PR. La revisión cruzada de OpenCode detectó incoherencias entre los tres documentos; se unificó la regla en la skill.
 - **Skills / MCP usados:** git-agent-workflow, spec-first
 - **Problemas de la IA:** ninguno. Jorge preguntó si los merges podían aparecer como manuales; Claude lo desaconsejó por transparencia y propuso esta alternativa.
 - **Intervención humana:** decisión de Jorge (opción 1); pendiente de revisión
