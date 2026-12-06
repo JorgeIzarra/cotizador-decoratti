@@ -50,7 +50,7 @@ Contextos obligatorios: check (ci.yml) y datos-privados (security.yml). Sin exig
 
 # ---------- Fase 2: Núcleo (días 2–3) ----------
 issue "Digitalizar la lista de precios real (PDF → JSON validado) con IA" "agent:claude,area:catalog,fase:2" \
-"Rol: backend. Fuente privada: Semestral Topicos/LISTA_DE_PRECIOS_DECORATTI_final (10).pdf (fuera del repo).
+"Rol: backend. Fuente privada: la lista de precios en PDF dentro de \$PRIVATE_DATA_DIR (fuera del repo).
 - Esquema Zod del catálogo (products, price_grids, accessories, install_services, discount_groups) según specs/data-model.md.
 - Extraer las ~21 tablas, papel, mallas, accesorios, servicios y descuentos a \$PRIVATE_DATA_DIR/catalog/*.json (**fuera del repo: el repo es público**).
 - Crear en el repo data/catalog-demo/*.json con la MISMA estructura y valores ficticios [DEMO] (semilla de desarrollo y CI).
@@ -65,7 +65,7 @@ issue "Motor de precios: descuento estándar, descuento adicional con tope, acce
 "Rol: backend. BR-05, BR-06, BR-07. El tope de descuento es la regla de negocio estrella: pruebas en el borde exacto."
 
 issue "Motor de precios: totales de la cotización — zona, visitas, ITBMS (AC-10, AC-11)" "agent:claude,area:pricing,fase:2" \
-"Rol: backend. BR-08, BR-09, BR-10. Verificar los ITBMS de las cotizaciones reales (440.61 → 30.84, 517.00 → 36.19, 90.48 → 6.33)."
+"Rol: backend. BR-08, BR-09, BR-10. Casos de ITBMS en AC-10 (100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]); los reales solo en local desde \$PRIVATE_DATA_DIR."
 
 issue "Pruebas de propiedades del motor de precios (AC-12)" "agent:opencode,area:qa,fase:2" \
 "Rol: qa. fast-check: total ≥ 0, monotonía en ancho/alto, descuento efectivo ≤ máximo, determinismo. Skill decoratti-pricing."

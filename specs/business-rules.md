@@ -28,7 +28,7 @@ Los productos no se borran: se desactivan.
 ## BR-03 Modelo `per_m2`
 - `area_cm2 = ancho_cm × alto_cm`; `area_cobrada = max(area_cm2, area_minima_cm2)`.
 - Área mínima: **1 m² para papel solar y esmerilado**; mallas [[P-23]]; rollers por volumen: sin mínimo (provisional).
-- En la cotización la **cantidad se expresa en m²** con 2 decimales (redondeo half-up a 0.01 m²) y el precio unitario es el precio por m² (como en su cotización de malla: 3.77 × $24).
+- En la cotización la **cantidad se expresa en m²** con 2 decimales (redondeo half-up a 0.01 m²) y el precio unitario es el precio por m² (como en sus cotizaciones de malla).
 - Varias piezas del mismo producto pueden sumarse en una sola línea de m².
 
 ## BR-04 Modelo `fixed` y accesorios
@@ -82,7 +82,7 @@ subtotal  = Σ total_línea + recargo_zona + visitas_extra × precio_visita
 itbms     = round(subtotal × 7 %)
 total     = subtotal + itbms
 ```
-Verificado contra cotizaciones reales: 440.61 → ITBMS 30.84; 517.00 → 36.19; 90.48 → 6.33.
+Casos de prueba: 100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]. Se verificó contra cotizaciones reales (valores en `PRIVATE_DATA_DIR`).
 
 ## BR-09 Zona y visitas
 - Recargo **fijo por cotización** según zona: Ciudad de Panamá $0; Panamá Oeste, Colón, Interior: [DEMO] hasta [[P-06]].
