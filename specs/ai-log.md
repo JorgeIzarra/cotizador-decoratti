@@ -106,3 +106,14 @@
 - **Problemas de la IA:** en la primera versión de las pruebas faltaba `await` en `expect(...).rejects` y `tsc` rechazó `res.json()` sin tipo; ambos se corrigieron antes del commit verde. El descarte de precios es por clave (Zod quita claves desconocidas): un monto escrito dentro de `notes` no se detecta, solo se prohíbe en el prompt.
 - **Intervención humana:** pendiente de revisión. Pendientes: modelo de OpenRouter tras las evals (#23), `buscar_producto` real (#28; hoy el resolvedor por defecto es un catálogo vacío → todo `uncertain`), sesión en `/api/extract` (#16).
 - **Tiempo aprox.:** 40 minutos
+
+### 2026-12-06 — #17 Layout base responsivo y dirección de diseño (relevo OpenCode → Claude)
+- **Agente / modelo:** opencode / deepseek-v4.1-flash-free y claude-code / claude-opus-5-5, rol frontend
+- **Fase:** desarrollo
+- **Qué se pidió:** layout JSX de Hono + htmx móvil primero (390×844), navegación Cotizaciones / Nueva / Catálogo, páginas vacías, pruebas por ruta, `/impeccable init` (PRODUCT.md) y `/impeccable document` (DESIGN.md).
+- **Qué produjo:** OpenCode: `PRODUCT.md`, `DESIGN.md`, `src/web/{layout,routes,components,icons}.tsx`, `src/web/pages/*`, `public/assets/{app.css,favicon.svg}`, AC-33 y `tests/web/layout.test.ts` (4 pruebas). Claude: merge de `main` (#6, #10, #21) resolviendo `src/app.ts` con ambas rutas, `theme-color` en hex, capturas 390×844 de las 3 rutas y crítica de Impeccable (27/40, detector sin hallazgos) en `.impeccable/critique/`.
+- **Relevo:** OpenCode se quedó sin tokens con el trabajo hecho pero sin commitear. Claude lo commiteó tal cual con la autoría de OpenCode (commit propio con sus trailers) y siguió desde ahí, para que el historial muestre qué hizo cada agente.
+- **Skills / MCP usados:** impeccable (init, document, critique), git-agent-workflow, spec-first, ai-dev-log, superpowers:verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** la captura de OpenCode salía recortada a la derecha; no era un bug del CSS sino el ancho mínimo de ventana de Chrome headless en Windows (la página se pintaba a ~500 px). Se rehízo dentro de un iframe de 390 px. Pendientes de la crítica: 404 fuera del shell, "Nueva" activa poco distinguible, htmx servido desde unpkg y sesión en las rutas web cuando llegue la auth (#16).
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 30 minutos (Claude)

@@ -56,7 +56,8 @@ export const Layout = ({ title, current, children }: LayoutProps) => (
       <meta charset="utf-8" />
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       <meta name="color-scheme" content="light" />
-      <meta name="theme-color" content="oklch(0.40 0.11 340)" />
+      {/* hex: varios navegadores no aceptan oklch en theme-color */}
+      <meta name="theme-color" content="#6d2c5a" />
       <meta
         name="description"
         content="Cotizador DECORATTI: cotiza persianas, cortinas, papel solar y toldos durante la visita."

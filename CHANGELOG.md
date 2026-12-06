@@ -3,6 +3,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 ### Añadido
+- Layout base responsivo móvil primero (390×844) con Hono JSX + htmx (`hx-boost`): barra inferior Cotizaciones / Nueva / Catálogo, navegación superior en escritorio, páginas vacías de `/`, `/quotes/new` y `/catalog`, `PRODUCT.md` y `DESIGN.md` de Impeccable y prueba AC-33 por ruta (#17).
 - Módulo IA: `POST /api/extract` convierte texto libre en líneas validadas con Zod vía OpenRouter (prompt versionado sin precios, 1 reintento, `AI_UNAVAILABLE` → carga manual, descarte de precios/descuentos, flags `missing`/`uncertain`) (#21).
 - Motor de precios puro: tablas ancho × alto (pulgadas o cm, menor columna/fila ≥ medida, Ripple Fold derivado de Hotelero), precio por m² con área mínima y precios fijos, con catálogo fixture [DEMO] (#10).
 - PostgreSQL 16 local (`docker-compose.yml`), Drizzle ORM con el driver nativo `Bun.SQL`, esquema del modelo de datos v2 con sus CHECK y FK, migración inicial, `db:migrate`/`db:seed` y prueba de integración; `GET /health` informa `db: up | down | unknown` (#6).
