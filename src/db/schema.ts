@@ -49,6 +49,7 @@ export const products = pgTable(
     name: text("name").notNull(),
     pricingModel: text("pricing_model", { enum: ["grid", "per_m2", "fixed"] }).notNull(),
     pricePerM2Cents: integer("price_per_m2_cents"),
+    listPriceCents: integer("list_price_cents"),
     minAreaCm2: integer("min_area_cm2"),
     includesInstallation: boolean("includes_installation").notNull().default(false),
     installServiceCode: text("install_service_code").references(() => installServices.code),
@@ -70,6 +71,11 @@ export const products = pgTable(
       sql`${t.pricingModel} <> 'per_m2' OR ${t.pricePerM2Cents} IS NOT NULL`,
     ),
     check("products_price_per_m2_nonneg", sql`${t.pricePerM2Cents} >= 0`),
+    check(
+      "products_fixed_price",
+      sql`${t.pricingModel} <> 'fixed' OR ${t.listPriceCents} IS NOT NULL`,
+    ),
+    check("products_list_price_nonneg", sql`${t.listPriceCents} >= 0`),
     check("products_min_area_nonneg", sql`${t.minAreaCm2} >= 0`),
   ],
 );
@@ -80,7 +86,7 @@ export const priceGrids = pgTable(
     productId: uuid("product_id")
       .primaryKey()
       .references(() => products.id),
-    unit: text("unit", { enum: ["inch", "meter"] }).notNull(),
+    unit: text("unit", { enum: ["inch", "cm"] }).notNull(), // toldos: metros de la lista → cm enteros (D-11)
     widths: jsonb("widths").$type<number[]>().notNull(),
     heights: jsonb("heights").$type<number[]>().notNull(),
     cells: jsonb("cells").$type<(number | null)[][]>().notNull(),
@@ -89,7 +95,7 @@ export const priceGrids = pgTable(
     updatedAt: updatedAt(),
   },
   (t) => [
-    check("price_grids_unit", sql`${t.unit} IN ('inch','meter')`),
+    check("price_grids_unit", sql`${t.unit} IN ('inch','cm')`),
     check("price_grids_markup_nonneg", sql`${t.derivedMarkupBp} >= 0`),
   ],
 );

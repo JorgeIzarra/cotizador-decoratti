@@ -82,6 +82,7 @@
 - **Revisión (copilot):** el motor aceptaba medidas en 0, negativas, decimales o NaN (tomaba la primera columna o el área mínima en silencio). Se corrigió con TDD: 15 pruebas rojas y luego `INVALID_MEASURE` (agregado a BR-02 y api.md).
 - **Respuestas de la dueña (Jorge):** mallas con mínimo 4 m², piezas de una línea de m² que suman áreas y toldos en cm contra tabla en metros. Spec primero (D-06, D-11, BR-02, BR-03, AC-07, P-25 nuevo), luego 10 pruebas rojas y el código. El cambio rompía el ejemplo de AC-07 (malla de 2.35 m² ahora se cobra 4.00 m²) y la comparación `metros × 100` en float (2.55 × 100 = 254.99…), atrapada con una prueba.
 - **Corrección (Jorge):** la solución con `round(m × 100)` seguía usando float en medidas, algo que AGENTS.md prohíbe. Ahora las tablas de toldos se guardan en cm enteros (`unit: "cm"`) y se compara solo con enteros. Además, los productos `fixed` no tenían campo de precio: se agregó `list_price_cents` a data-model y al motor (la columna Drizzle queda para un issue siguiente, PR #40).
+- **Merge con #6 (PR #40):** conflictos en CHANGELOG, ai-log y data-model resueltos conservando ambos lados. Migración `0002` generada por drizzle-kit (`list_price_cents` y `unit inch|cm`), con 2 pruebas de integración rojas contra la BD real antes del esquema. El permiso para editar `.env` fue denegado; Jorge copió el `.env` correcto.
 - **Intervención humana:** Jorge trajo las respuestas de la dueña; pendiente de revisión
 - **Tiempo aprox.:** 60 minutos
 
