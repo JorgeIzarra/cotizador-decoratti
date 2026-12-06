@@ -35,8 +35,8 @@
 - **Agente / modelo:** opencode / deepseek-v4.1-flash-free, rol devops
 - **Fase:** desarrollo
 - **Qué se pidió:** crear el proyecto Bun + Hono con TypeScript estricto, Biome, `bun test`, la estructura `src/{domain,db,web,api,ai,mcp,pdf}`, `tests/` y `GET /health`, con el CI en verde.
-- **Qué produjo:** `package.json` con scripts (`dev`, `lint`, `typecheck`, `test`, `check`, `db:migrate`, `db:seed`), `tsconfig.json` strict, `biome.json`, `bun.lock`, `src/app.ts`, `src/index.ts`, `src/api/health.ts`, carpetas de `src/` y `tests/health.test.ts` (1 prueba).
+- **Qué produjo:** scaffolding completo: `package.json` con scripts (`dev`, `lint`, `typecheck`, `test`, `check`, `db:migrate`, `db:seed`), `tsconfig.json` strict, `biome.json` (lint y formato para `.ts` y `.tsx`), `bun.lock`, `src/app.ts`, `src/index.ts`, `src/api/health.ts`, carpetas de `src/` y `tests/health.test.ts` (1 prueba, 2 expectativas).
 - **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log; sin MCP.
-- **Problemas de la IA:** Biome 2 intentó formatear también los `.md` (27 errores); se acotó `files.includes` a `src/`, `tests/` y los JSON de configuración.
+- **Problemas de la IA:** Biome 2 intentó formatear también los `.md` (27 errores); se acotó `files.includes` a `src/`, `tests/` y los JSON de configuración. La revisión cruzada detectó que las futuras vistas `.tsx` quedaban fuera del lint; corregido con `src/**/*.{ts,tsx}` y `tests/**/*.{ts,tsx}`.
 - **Intervención humana:** pendiente de revisión.
 - **Tiempo aprox.:** 25 minutos
