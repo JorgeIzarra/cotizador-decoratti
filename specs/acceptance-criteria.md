@@ -31,10 +31,10 @@
 ## Cotizaciones
 | ID | Criterio | Estado |
 |---|---|---|
-| AC-18 | **Dado** una cotización existente, **cuando** cambia el catálogo, **entonces** sus montos no cambian. | ⬜ |
-| AC-19 | Vigencia de 15 días por defecto; al pasar la fecha queda `expired`; re-cotizar crea una nueva con precios vigentes. | ⬜ |
-| AC-20 | Solo las transiciones de BR-12 son válidas; editar una no-borrador → `INVALID_STATE`. | ⬜ |
-| AC-21 | La numeración continúa desde el valor configurado (3056, 3057…) sin duplicados, incluso con dos creaciones simultáneas. | ⬜ |
+| AC-18 | **Dado** una cotización existente, **cuando** cambia el catálogo, **entonces** sus montos no cambian. | 🟨 |
+| AC-19 | Vigencia de 15 días por defecto; al pasar la fecha queda `expired`; re-cotizar crea una nueva con precios vigentes. | 🟨 |
+| AC-20 | Solo las transiciones de BR-12 son válidas; editar una no-borrador → `INVALID_STATE`. | 🟨 |
+| AC-21 | La numeración continúa desde el valor configurado (3056, 3057…) sin duplicados, incluso con dos creaciones simultáneas. | 🟨 |
 | AC-22 | El historial lista todas las cotizaciones y filtra por estado; requiere sesión. | 🟨 exige sesión; faltan lista y filtro |
 
 ## IA

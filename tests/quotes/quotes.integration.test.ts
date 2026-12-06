@@ -316,13 +316,15 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     const app = api();
     const res = await post(app, "/api/quotes", { customer, lines: [rollerLine] });
     expect(res.status).toBe(201);
-    const q = await res.json();
+    const q = (await res.json()) as { id: string };
     expect(q).toMatchObject({ number: 3056, userId, totalCents: ROLLER_TOTAL });
 
     expect((await app.request(`/api/quotes/${q.id}`)).status).toBe(200);
     expect((await app.request(`/api/quotes/${crypto.randomUUID()}`)).status).toBe(404);
     expect((await app.request("/api/quotes/no-uuid")).status).toBe(404);
-    const list = await (await app.request("/api/quotes?status=draft")).json();
+    const list = (await (await app.request("/api/quotes?status=draft")).json()) as {
+      quotes: unknown[];
+    };
     expect(list.quotes).toHaveLength(1);
     expect((await app.request("/api/quotes?status=otro")).status).toBe(400);
 
@@ -331,7 +333,7 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
       lines: [{ ...rollerLine, unitPriceCents: 1 }],
     });
     expect(bad.status).toBe(400);
-    expect((await bad.json()).error.code).toBe("VALIDATION_ERROR");
+    expect(((await bad.json()) as { error: { code: string } }).error.code).toBe("VALIDATION_ERROR");
     expect((await post(app, "/api/quotes", "{")).status).toBe(400);
 
     const patch = await app.request(`/api/quotes/${q.id}`, {
@@ -350,7 +352,7 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
       lines: [{ ...rollerLine, extraDiscountBp: 9000 }],
     });
     expect(above.status).toBe(422);
-    expect((await above.json()).error).toMatchObject({
+    expect(((await above.json()) as { error: unknown }).error).toMatchObject({
       code: "DISCOUNT_ABOVE_MAX",
       details: { line: 0, maxAllowedBp: 1666 },
     });
@@ -358,7 +360,7 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     const later = api("2027-02-01");
     const re = await post(later, `/api/quotes/${q.id}/requote`, {});
     expect(re.status).toBe(201);
-    expect((await re.json()).number).toBe(3057);
+    expect(((await re.json()) as { number: number }).number).toBe(3057);
   });
 
   test("sin next_quote_number la creación falla en vez de inventar un número", async () => {

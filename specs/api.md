@@ -46,7 +46,7 @@
 - **El servidor nunca confía en el cliente:** los esquemas Zod son estrictos (un campo desconocido como `unitPriceCents`, `description` o `manualPriceCents` → 400 `VALIDATION_ERROR`); cada `productId` y `accessoryIds` se vuelve a buscar en el catálogo **activo** (`loadCatalog`) y todo monto sale de `priceLine`. Un id inexistente o inactivo → 400 `VALIDATION_ERROR` con `details.line`. La descripción la arma el servidor. El usuario sale de la sesión.
 - `QuoteLineInput` = `LineInput` del motor (`src/domain/pricing`) + `room`: `{ productId, quantity?, widthCm?, heightCm?, pieces?, motorized?, valance?, twoWay?, accessoryIds?, extraDiscountBp?, room? }`; medidas enteras 1–2000 cm, 1–50 líneas. Producto `per_m2` sin `pieces`: se toman `quantity` piezas de `widthCm × heightCm`. Difiere del `LineInput` de abajo (`motorId`, `profileMeters`, `uninstall`, `manualPriceCents` no existen aún) [[PENDIENTE: precio manual (AC-03) y perfiles/desinstalación]].
 - `customer`: `{ name, phone?, address?, taxId? }`. Errores del motor → 422 con su código (`DISCOUNT_ABOVE_MAX` lleva `details.maxAllowedBp` y `details.line`).
-- Totales: por ahora `linesTotalCents = subtotalCents = totalCents` (suma de las líneas) y zona, visitas e ITBMS en 0 [[PENDIENTE (#12): conectar los totales de la cotización (zona, visitas, ITBMS) en `quoteTotals` de `src/db/quotes.ts`]].
+- Totales: por ahora `linesTotalCents = subtotalCents = totalCents` (suma de las líneas) y zona, visitas e ITBMS en 0 [[PENDIENTE (#12): conectar los totales de la cotización (zona, visitas, ITBMS) en `linesSubtotal` de `src/db/quotes.ts` con el `quoteTotals` del motor (PR #54)]].
 - Vencimiento y numeración: BR-11 y BR-13.
 
 ## Tipos clave
