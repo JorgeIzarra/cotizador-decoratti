@@ -3,6 +3,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 ### Añadido
+- Módulo IA: `POST /api/extract` convierte texto libre en líneas validadas con Zod vía OpenRouter (prompt versionado sin precios, 1 reintento, `AI_UNAVAILABLE` → carga manual, descarte de precios/descuentos, flags `missing`/`uncertain`) (#21).
 - PostgreSQL 16 local (`docker-compose.yml`), Drizzle ORM con el driver nativo `Bun.SQL`, esquema del modelo de datos v2 con sus CHECK y FK, migración inicial, `db:migrate`/`db:seed` y prueba de integración; `GET /health` informa `db: up | down | unknown` (#6).
 ### Corregido
 - `jsonb` ya no se guarda doblemente codificado con Drizzle + `Bun.SQL`; CHECK `>= 0` en todos los montos de `quotes` y en `quote_lines.extra_discount_cents` (migración `0001`); la prueba de integración usa una BD con nombre único y solo borra la que creó (#6).
