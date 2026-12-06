@@ -209,6 +209,17 @@
 - **Tiempo aprox.:** 25 minutos
 - **Integración con #51:** merge de `main` (fixture y tipos de #51 como fuente) y prueba de integración `loadCatalog(db)` → `priceLine` con el DEMO: roller motorizado con motor e instalación (2 piezas, total [DEMO] 312.00). Pasó al primer intento porque ambas piezas ya existían; se comprobó que falla si `loadCatalog` no devuelve los servicios de instalación. ~10 minutos.
 
+### 2026-12-06 — #12 Motor de precios: totales de la cotización
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** totales de la cotización con recargo de zona, visitas extra e ITBMS (AC-10, AC-11), como función pura que usará #19.
+- **Qué produjo:** `itbmsCents` y `quoteTotals` en `src/domain/pricing/index.ts` (orden de BR-08, recibe solo `totalCents` de cada línea para servir también con snapshots congelados), contrato en BR-08; 7 pruebas en `tests/pricing/totals.test.ts` (casos [DEMO] 100.00 → 7.00, 123.45 → 8.64, 50.50 → 3.54, zona una vez, 2 visitas extra, entradas inválidas). Cobertura 100 % en `src/domain/pricing/`.
+- **Skills / MCP usados:** decoratti-pricing, git-agent-workflow, ai-dev-log, Superpowers TDD; orchestration (Orca).
+- **Problemas de la IA:** Biome reformateó la prueba (formato), sin errores de lógica.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 15 minutos
+- **Revisiones (claude/review y segunda revisión, aprobadas con observaciones):** el tipo `QuoteTotals` del motor chocaba con el de `specs/api.md` → `QuoteAmounts`; BR-08 citaba P-18 sin corresponder; topes int4 de `quotes` e `itbmsBp` ≤ 10 000; las pruebas de datos inválidos ahora comprueban que no son `PricingError` (contrato 4xx/500) y cubren `itbmsBp` 0 y 7.5 y `totalCents` 1.5; AC-10/AC-11 en 🟨 hasta #19. TDD: 2 pruebas rojas y luego verdes. ~10 minutos.
+
 ### 2026-12-06 — #13 Pruebas de propiedades del motor de precios (AC-12)
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol QA (relevo de OpenCode, ya no disponible)
 - **Fase:** pruebas
