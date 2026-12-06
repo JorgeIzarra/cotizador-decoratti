@@ -5,6 +5,23 @@ import { type ExtractedLine, extractionSchema } from "./schema";
 
 const SYSTEM_PROMPT = await Bun.file(new URL("./prompts/extract.md", import.meta.url)).text();
 const REQUIRED = ["quantity", "widthCm", "heightCm"] as const;
+const PRODUCT_FIELDS = new Set(["productQuery", "productId"]);
+const FREE_TEXT = ["productQuery", "room", "fabric", "motorHint"] as const;
+const MONEY_REASON = "Motivo descartado: mencionaba precios o descuentos.";
+// Montos o palabras de precio/descuento (texto sin tildes). Un "%" solo se permite (apertura de
+// tela, "screen 5 %"); cuenta como descuento con "off"/"menos". "total" y "off" exigen un número
+// cerca para no marcar "blackout total" ni "off white".
+// shortcut: lista negra, siempre tendrá huecos; la defensa real es que estos campos de texto nunca
+// llegan al motor de precios. Ampliar con los casos que muestren las evals (#23).
+const MONEY =
+  /[$€]|usd|b\/\.?\s*\d|c\/u|\d\s*%\s*(off|menos)\b|\btotal\s*:?\s*\d|\b(dolar(es)?|balboas?|precios?|costos?|cuestan?|descuentos?|dcto|desc|rebajas?|rebajad\w*|ofertas?|gratis|cobr(a|an|ar|arle|arles|o|amos))\b/;
+const mentionsMoney = (text: string) =>
+  MONEY.test(
+    text
+      .normalize("NFD")
+      .replace(/\p{Diacritic}/gu, "")
+      .toLowerCase(),
+  );
 
 export type ExtractDeps = { llm: LlmClient; resolve: ProductResolver };
 
@@ -56,7 +73,17 @@ export async function extractLines(text: string, deps: ExtractDeps): Promise<Ext
   const lines = await askLlm(text, deps.llm);
   return Promise.all(
     lines.map(async (line) => {
-      const flags = [...line.flags];
+      // El flag del producto lo decide el catálogo, nunca el LLM: siempre en `productId`.
+      // AC-25: el motivo de un flag del LLM tampoco puede traer montos.
+      const flags = line.flags
+        .filter((f) => !PRODUCT_FIELDS.has(f.field))
+        .map((f) => (mentionsMoney(f.reason) ? { ...f, reason: MONEY_REASON } : f));
+      // Los demás textos libres se conservan (los necesita la dueña) pero se marcan.
+      for (const field of FREE_TEXT) {
+        const value = line[field];
+        if (value !== null && mentionsMoney(value))
+          flags.push({ field, kind: "uncertain", reason: "Menciona precios o descuentos." });
+      }
       for (const field of REQUIRED) {
         if (line[field] === null && !hasFlag(line, field, "missing"))
           flags.push({ field, kind: "missing", reason: "No se indicó en el texto." });
@@ -71,7 +98,17 @@ export async function extractLines(text: string, deps: ExtractDeps): Promise<Ext
             ? "Varios productos coinciden."
             : "Sin coincidencia en el catálogo.",
         });
-      return { ...line, productId, flags };
+      // BR-15/AC-25: una nota con montos o descuentos se descarta entera.
+      let notes = line.notes;
+      if (notes !== null && mentionsMoney(notes)) {
+        notes = null;
+        flags.push({
+          field: "notes",
+          kind: "uncertain",
+          reason: "Se descartó una nota con precios o descuentos.",
+        });
+      }
+      return { ...line, productId, notes, flags };
     }),
   );
 }

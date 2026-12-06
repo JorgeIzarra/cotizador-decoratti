@@ -1,4 +1,8 @@
-import { app } from "./app";
+import { requireSecret } from "./api/auth";
+import { app, isProduction } from "./app";
+
+// En producción falla al arrancar, no en el primer login.
+if (isProduction()) requireSecret(process.env.SESSION_SECRET);
 
 export default {
   port: Number(process.env.PORT ?? 3000),
