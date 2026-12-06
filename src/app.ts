@@ -11,6 +11,7 @@ import {
 import { extract, extractDeps } from "./api/extract";
 import { health } from "./api/health";
 import { db } from "./db/client";
+import { createCatalogAdmin } from "./web/catalog-admin";
 import { createExtractView } from "./web/extract-view";
 import { notFoundPage } from "./web/pages/not-found";
 import { web } from "./web/routes";
@@ -35,6 +36,7 @@ export function createApp(
   app.route("/", createAuthRoutes(deps));
   app.route("/", extract);
   app.route("/", createExtractView(extractDeps));
+  app.route("/", createCatalogAdmin(deps.db));
   app.route("/", web);
   app.notFound((c) =>
     isApiPath(c)

@@ -28,6 +28,10 @@ export class PricingError extends Error {
 export const roundHalfUp = (numerator: number, denominator: number): number =>
   Math.floor((2 * numerator + denominator) / (2 * denominator));
 
+/** Bulk ±X % adjustment of a list price (AC-16), half-up to the cent. Needs bp > −10000. */
+export const adjustCents = (cents: number, bp: number): number =>
+  roundHalfUp(cents * (10_000 + bp), 10_000);
+
 // Measures come from the user or the AI: whole cm ≥ 1 (data-model CHECK), else the integer math breaks.
 const assertMeasures = (widthCm: number, heightCm: number): void => {
   for (const cm of [widthCm, heightCm]) {

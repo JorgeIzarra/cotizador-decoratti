@@ -3,7 +3,6 @@ import { Hono } from "hono";
 import { serveStatic } from "hono/bun";
 import { jsxRenderer } from "hono/jsx-renderer";
 import { Layout, type Section } from "./layout";
-import { CatalogPage } from "./pages/catalog";
 import { NewQuotePage } from "./pages/new-quote";
 import { QuotesPage } from "./pages/quotes";
 
@@ -36,4 +35,3 @@ web.get("/", (c) => c.render(<QuotesPage />, { title: "Cotizaciones", current: "
 web.get("/quotes/new", (c) =>
   c.render(<NewQuotePage />, { title: "Nueva cotización", current: "new-quote" }),
 );
-web.get("/catalog", (c) => c.render(<CatalogPage />, { title: "Catálogo", current: "catalog" }));

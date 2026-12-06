@@ -1,0 +1,171 @@
+/* Administración del catálogo (#18). Usa los tokens de app.css. */
+.catalog-section {
+  margin-bottom: 32px;
+}
+
+.catalog-section h2 {
+  margin-bottom: 12px;
+}
+
+.catalog-section h3 {
+  margin: 0 0 12px;
+  font-size: 1.0625rem;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  margin-bottom: 8px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.product-list {
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  list-style: none;
+  overflow: hidden;
+}
+
+.product-list li + li {
+  border-top: 1px solid var(--line);
+}
+
+.product-list a {
+  display: grid;
+  gap: 2px;
+  min-height: var(--tap);
+  padding: 12px 16px;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.product-list a:hover,
+.product-list a:focus-visible {
+  background: var(--surface);
+}
+
+.product-list small,
+.change-list small,
+.help,
+.price-grid small {
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+}
+
+.group-form,
+.price-form,
+.adjust-form,
+.cell-form,
+.adjust-preview {
+  margin-bottom: 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.alert,
+.notice {
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--surface-strong);
+}
+
+.notice {
+  border-left-color: var(--primary);
+}
+
+.grid-scroll {
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.price-grid {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.price-grid th,
+.price-grid td {
+  padding: 0;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+}
+
+.price-grid th {
+  padding: 10px 12px;
+  background: var(--surface);
+  font-size: 0.875rem;
+}
+
+/* Columna de altos fija al desplazar la tabla en el teléfono. */
+.price-grid th[scope="row"] {
+  position: sticky;
+  left: 0;
+}
+
+.price-grid td {
+  padding: 4px;
+}
+
+.adjust-preview .price-grid td {
+  padding: 8px 12px;
+}
+
+.price-grid td small {
+  display: block;
+}
+
+.cell {
+  width: 100%;
+  min-width: 5.5rem;
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  text-align: right;
+  cursor: pointer;
+}
+
+.cell:hover,
+.cell:focus-visible {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.change-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.change-list li {
+  display: grid;
+  gap: 2px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
