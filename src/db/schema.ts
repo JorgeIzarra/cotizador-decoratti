@@ -275,3 +275,31 @@ export const quoteLines = pgTable(
     check("quote_lines_total_nonneg", sql`${t.lineTotalCents} >= 0`),
   ],
 );
+
+/** Cambios del catálogo hechos desde la interfaz (#18, AC-16): quién y cuándo. */
+export const catalogChanges = pgTable(
+  "catalog_changes",
+  {
+    id: id(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id),
+    productId: uuid("product_id").references(() => products.id),
+    discountGroupId: uuid("discount_group_id").references(() => discountGroups.id),
+    action: text("action", {
+      enum: ["price", "cell", "markup", "adjust", "discount"],
+    }).notNull(),
+    detail: jsonb("detail").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    check(
+      "catalog_changes_action",
+      sql`${t.action} IN ('price','cell','markup','adjust','discount')`,
+    ),
+    check(
+      "catalog_changes_target",
+      sql`${t.productId} IS NOT NULL OR ${t.discountGroupId} IS NOT NULL`,
+    ),
+  ],
+);

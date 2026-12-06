@@ -1,13 +1,14 @@
 // Catálogo en JSON (specs/data-model.md § Catálogo en JSON): validación Zod, importador y lectura.
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { eq, inArray, notInArray, sql as raw } from "drizzle-orm";
+import { count, eq, inArray, notInArray, sql as raw } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import type { Accessory, Catalog } from "../domain/pricing/types";
 import { db as defaultDb, sql } from "./client";
 import {
   accessories,
+  catalogChanges,
   discountGroups,
   installServices,
   priceGrids,
@@ -458,6 +459,15 @@ export async function loadCatalog(database: Db = defaultDb): Promise<Catalog> {
   };
 }
 
+/** Aviso para catalog:import: las ediciones hechas desde la interfaz se sobrescriben (#18). */
+export async function manualEditsWarning(database: Db): Promise<string | null> {
+  const [row] = await database.select({ n: count() }).from(catalogChanges);
+  const n = row?.n ?? 0;
+  return n
+    ? `Aviso: hay ${n} cambios hechos a mano desde la interfaz (catalog_changes); esta importación sobrescribe los precios, celdas y descuentos con los del JSON.`
+    : null;
+}
+
 // bun run catalog:import [carpeta]: por defecto $PRIVATE_DATA_DIR/catalog (producción).
 if (import.meta.main) {
   const dir =
@@ -465,6 +475,8 @@ if (import.meta.main) {
   if (!dir)
     throw new Error("Falta PRIVATE_DATA_DIR (o pasa la carpeta del catálogo como argumento)");
   const catalog = await readCatalogDir(dir);
+  const warning = await manualEditsWarning(defaultDb);
+  if (warning) console.warn(warning);
   await importCatalog(defaultDb, catalog);
   await sql.close();
   // Solo conteos: nunca precios en la salida.

@@ -14,6 +14,9 @@ erDiagram
   zones ||--o{ quotes : aplica
   quotes ||--|{ quote_lines : contiene
   products ||--o{ quote_lines : "referencia"
+  users ||--o{ catalog_changes : registra
+  products ||--o{ catalog_changes : "cambios de precio"
+  discount_groups ||--o{ catalog_changes : "cambios de descuento"
 
   discount_groups {
     uuid id PK
@@ -85,6 +88,15 @@ erDiagram
     text password_hash
     text role "admin | staff"
   }
+  catalog_changes {
+    uuid id PK
+    uuid user_id FK "quién"
+    uuid product_id FK "si el cambio es de un producto"
+    uuid discount_group_id FK "si el cambio es de un grupo"
+    text action "price | cell | markup | adjust | discount"
+    jsonb detail "antes/después; celda; ajuste: bp y precios de antes"
+    timestamptz created_at "cuándo"
+  }
   customers {
     uuid id PK
     text name
@@ -141,7 +153,8 @@ erDiagram
 - `CHECK (width_cm BETWEEN 1 AND 2000)`, `CHECK (products.list_price_cents >= 0)`, `CHECK (quantity > 0)`, `CHECK (total_cents >= 0)`, `CHECK (extra_discount_bp BETWEEN 0 AND 10000)`.
 - Además (migraciones `0000_initial` y `0001_money_nonneg_checks`): **todos** los montos y precios en centavos `>= 0` (incluidos `quotes.*_cents` y `quote_lines.extra_discount_cents`); `discount_groups.standard_bp <= max_bp` y ambos en 0–10000 (BR-06); `valid_until >= issued_at`; un producto `per_m2` exige `price_per_m2_cents`; los campos enumerados (`category`, `pricing_model`, `status`, `role`, `unit`, `kind`…) llevan `CHECK ... IN (...)`.
 - Migración `0002_fixed_price_grid_cm`: `products.list_price_cents` (obligatorio si `fixed`, `>= 0`) y `price_grids.unit IN ('inch','cm')` (toldos en cm enteros, D-11).
-- Migración `0003_quotes_due_index`: índice parcial `quotes (status, valid_until) WHERE status IN ('draft','sent')` para el vencimiento automático (BR-11).
+- Migración `0003_catalog_changes`: registro de cambios del catálogo hechos desde la interfaz (#18, AC-16): quién y cuándo; exige `product_id` o `discount_group_id`.
+- Migración `0004_quotes_due_index`: índice parcial `quotes (status, valid_until) WHERE status IN ('draft','sent')` para el vencimiento automático (BR-11).
 - Una migración ya aplicada no se edita: los cambios van en una migración nueva (Drizzle no reaplica una migración registrada).
 - `jsonb` usa un tipo propio en `schema.ts` (cast `::text::jsonb`) porque con `Bun.SQL` el `jsonb` de Drizzle guarda los valores doblemente codificados.
 - `quote_lines.quote_id` con `ON DELETE CASCADE`. Productos y accesorios se desactivan, no se borran.

@@ -1,0 +1,1238 @@
+{
+  "id": "a262abf4-7d96-484f-9708-7c7fc6b8f846",
+  "prevId": "10a073ff-570e-49da-a750-8a2eaf91b34a",
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.accessories": {
+      "name": "accessories",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "kind": {
+          "name": "kind",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pricing": {
+          "name": "pricing",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "list_price_cents": {
+          "name": "list_price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "tier_max_width_cm": {
+          "name": "tier_max_width_cm",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "applies_to": {
+          "name": "applies_to",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "discount_group_id": {
+          "name": "discount_group_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "accessories_discount_group_id_discount_groups_id_fk": {
+          "name": "accessories_discount_group_id_discount_groups_id_fk",
+          "tableFrom": "accessories",
+          "tableTo": "discount_groups",
+          "columnsFrom": [
+            "discount_group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "accessories_kind": {
+          "name": "accessories_kind",
+          "value": "\"accessories\".\"kind\" IN ('valance','motor','control','charger','awning_motor','awning_control','profile','two_way_rail','baton')"
+        },
+        "accessories_pricing": {
+          "name": "accessories_pricing",
+          "value": "\"accessories\".\"pricing\" IN ('fixed','per_linear_m','tier_by_width')"
+        },
+        "accessories_applies_to": {
+          "name": "accessories_applies_to",
+          "value": "\"accessories\".\"applies_to\" IN ('roller','curtain','awning')"
+        },
+        "accessories_price_nonneg": {
+          "name": "accessories_price_nonneg",
+          "value": "\"accessories\".\"list_price_cents\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.catalog_changes": {
+      "name": "catalog_changes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "discount_group_id": {
+          "name": "discount_group_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detail": {
+          "name": "detail",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "catalog_changes_user_id_users_id_fk": {
+          "name": "catalog_changes_user_id_users_id_fk",
+          "tableFrom": "catalog_changes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "catalog_changes_product_id_products_id_fk": {
+          "name": "catalog_changes_product_id_products_id_fk",
+          "tableFrom": "catalog_changes",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "catalog_changes_discount_group_id_discount_groups_id_fk": {
+          "name": "catalog_changes_discount_group_id_discount_groups_id_fk",
+          "tableFrom": "catalog_changes",
+          "tableTo": "discount_groups",
+          "columnsFrom": [
+            "discount_group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "catalog_changes_action": {
+          "name": "catalog_changes_action",
+          "value": "\"catalog_changes\".\"action\" IN ('price','cell','markup','adjust','discount')"
+        },
+        "catalog_changes_target": {
+          "name": "catalog_changes_target",
+          "value": "\"catalog_changes\".\"product_id\" IS NOT NULL OR \"catalog_changes\".\"discount_group_id\" IS NOT NULL"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.customers": {
+      "name": "customers",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "phone": {
+          "name": "phone",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "address": {
+          "name": "address",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "tax_id": {
+          "name": "tax_id",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.discount_groups": {
+      "name": "discount_groups",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "standard_bp": {
+          "name": "standard_bp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "max_bp": {
+          "name": "max_bp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "discount_groups_bp_range": {
+          "name": "discount_groups_bp_range",
+          "value": "\"discount_groups\".\"standard_bp\" >= 0 AND \"discount_groups\".\"max_bp\" <= 10000"
+        },
+        "discount_groups_standard_le_max": {
+          "name": "discount_groups_standard_le_max",
+          "value": "\"discount_groups\".\"standard_bp\" <= \"discount_groups\".\"max_bp\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.install_services": {
+      "name": "install_services",
+      "schema": "",
+      "columns": {
+        "code": {
+          "name": "code",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_cents": {
+          "name": "price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unit": {
+          "name": "unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "install_services_unit": {
+          "name": "install_services_unit",
+          "value": "\"install_services\".\"unit\" IN ('piece','set')"
+        },
+        "install_services_price_nonneg": {
+          "name": "install_services_price_nonneg",
+          "value": "\"install_services\".\"price_cents\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.price_grids": {
+      "name": "price_grids",
+      "schema": "",
+      "columns": {
+        "product_id": {
+          "name": "product_id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "unit": {
+          "name": "unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "widths": {
+          "name": "widths",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "heights": {
+          "name": "heights",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "cells": {
+          "name": "cells",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "derived_from": {
+          "name": "derived_from",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "derived_markup_bp": {
+          "name": "derived_markup_bp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "price_grids_product_id_products_id_fk": {
+          "name": "price_grids_product_id_products_id_fk",
+          "tableFrom": "price_grids",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "price_grids_derived_from_products_id_fk": {
+          "name": "price_grids_derived_from_products_id_fk",
+          "tableFrom": "price_grids",
+          "tableTo": "products",
+          "columnsFrom": [
+            "derived_from"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "price_grids_unit": {
+          "name": "price_grids_unit",
+          "value": "\"price_grids\".\"unit\" IN ('inch','cm')"
+        },
+        "price_grids_markup_nonneg": {
+          "name": "price_grids_markup_nonneg",
+          "value": "\"price_grids\".\"derived_markup_bp\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.product_variants": {
+      "name": "product_variants",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "product_variants_product_id_products_id_fk": {
+          "name": "product_variants_product_id_products_id_fk",
+          "tableFrom": "product_variants",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.products": {
+      "name": "products",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "category": {
+          "name": "category",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "pricing_model": {
+          "name": "pricing_model",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "price_per_m2_cents": {
+          "name": "price_per_m2_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "list_price_cents": {
+          "name": "list_price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "min_area_cm2": {
+          "name": "min_area_cm2",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "includes_installation": {
+          "name": "includes_installation",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "install_service_code": {
+          "name": "install_service_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "install_service_motor_code": {
+          "name": "install_service_motor_code",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "discount_group_id": {
+          "name": "discount_group_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "notes": {
+          "name": "notes",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "active": {
+          "name": "active",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "products_install_service_code_install_services_code_fk": {
+          "name": "products_install_service_code_install_services_code_fk",
+          "tableFrom": "products",
+          "tableTo": "install_services",
+          "columnsFrom": [
+            "install_service_code"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "products_install_service_motor_code_install_services_code_fk": {
+          "name": "products_install_service_motor_code_install_services_code_fk",
+          "tableFrom": "products",
+          "tableTo": "install_services",
+          "columnsFrom": [
+            "install_service_motor_code"
+          ],
+          "columnsTo": [
+            "code"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "products_discount_group_id_discount_groups_id_fk": {
+          "name": "products_discount_group_id_discount_groups_id_fk",
+          "tableFrom": "products",
+          "tableTo": "discount_groups",
+          "columnsFrom": [
+            "discount_group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "products_category": {
+          "name": "products_category",
+          "value": "\"products\".\"category\" IN ('roller','roller_volume','curtain','awning','film','mesh')"
+        },
+        "products_pricing_model": {
+          "name": "products_pricing_model",
+          "value": "\"products\".\"pricing_model\" IN ('grid','per_m2','fixed')"
+        },
+        "products_per_m2_price": {
+          "name": "products_per_m2_price",
+          "value": "\"products\".\"pricing_model\" <> 'per_m2' OR \"products\".\"price_per_m2_cents\" IS NOT NULL"
+        },
+        "products_price_per_m2_nonneg": {
+          "name": "products_price_per_m2_nonneg",
+          "value": "\"products\".\"price_per_m2_cents\" >= 0"
+        },
+        "products_fixed_price": {
+          "name": "products_fixed_price",
+          "value": "\"products\".\"pricing_model\" <> 'fixed' OR \"products\".\"list_price_cents\" IS NOT NULL"
+        },
+        "products_list_price_nonneg": {
+          "name": "products_list_price_nonneg",
+          "value": "\"products\".\"list_price_cents\" >= 0"
+        },
+        "products_min_area_nonneg": {
+          "name": "products_min_area_nonneg",
+          "value": "\"products\".\"min_area_cm2\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.quote_lines": {
+      "name": "quote_lines",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "quote_id": {
+          "name": "quote_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "position": {
+          "name": "position",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "room": {
+          "name": "room",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "description": {
+          "name": "description",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "unit": {
+          "name": "unit",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "quantity": {
+          "name": "quantity",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "area_cm2": {
+          "name": "area_cm2",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "width_cm": {
+          "name": "width_cm",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "height_cm": {
+          "name": "height_cm",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "motorized": {
+          "name": "motorized",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "valance": {
+          "name": "valance",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "two_way": {
+          "name": "two_way",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "unit_price_cents": {
+          "name": "unit_price_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "extra_discount_bp": {
+          "name": "extra_discount_bp",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "extra_discount_cents": {
+          "name": "extra_discount_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "line_total_cents": {
+          "name": "line_total_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "manual_price": {
+          "name": "manual_price",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": true,
+          "default": false
+        },
+        "price_snapshot": {
+          "name": "price_snapshot",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "ai_flags": {
+          "name": "ai_flags",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "quote_lines_quote_id_quotes_id_fk": {
+          "name": "quote_lines_quote_id_quotes_id_fk",
+          "tableFrom": "quote_lines",
+          "tableTo": "quotes",
+          "columnsFrom": [
+            "quote_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "quote_lines_product_id_products_id_fk": {
+          "name": "quote_lines_product_id_products_id_fk",
+          "tableFrom": "quote_lines",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "quote_lines_unit": {
+          "name": "quote_lines_unit",
+          "value": "\"quote_lines\".\"unit\" IN ('piece','m2')"
+        },
+        "quote_lines_width_range": {
+          "name": "quote_lines_width_range",
+          "value": "\"quote_lines\".\"width_cm\" BETWEEN 1 AND 2000"
+        },
+        "quote_lines_quantity_pos": {
+          "name": "quote_lines_quantity_pos",
+          "value": "\"quote_lines\".\"quantity\" > 0"
+        },
+        "quote_lines_extra_discount_bp": {
+          "name": "quote_lines_extra_discount_bp",
+          "value": "\"quote_lines\".\"extra_discount_bp\" BETWEEN 0 AND 10000"
+        },
+        "quote_lines_extra_discount_cents_nonneg": {
+          "name": "quote_lines_extra_discount_cents_nonneg",
+          "value": "\"quote_lines\".\"extra_discount_cents\" >= 0"
+        },
+        "quote_lines_unit_price_nonneg": {
+          "name": "quote_lines_unit_price_nonneg",
+          "value": "\"quote_lines\".\"unit_price_cents\" >= 0"
+        },
+        "quote_lines_total_nonneg": {
+          "name": "quote_lines_total_nonneg",
+          "value": "\"quote_lines\".\"line_total_cents\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.quotes": {
+      "name": "quotes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "number": {
+          "name": "number",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "customer_id": {
+          "name": "customer_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "zone_id": {
+          "name": "zone_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "status": {
+          "name": "status",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'draft'"
+        },
+        "extra_visits": {
+          "name": "extra_visits",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "lines_total_cents": {
+          "name": "lines_total_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "zone_surcharge_cents": {
+          "name": "zone_surcharge_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "visits_cents": {
+          "name": "visits_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "subtotal_cents": {
+          "name": "subtotal_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "itbms_cents": {
+          "name": "itbms_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "total_cents": {
+          "name": "total_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        },
+        "source_text": {
+          "name": "source_text",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "issued_at": {
+          "name": "issued_at",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "valid_until": {
+          "name": "valid_until",
+          "type": "date",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "quotes_due_idx": {
+          "name": "quotes_due_idx",
+          "columns": [
+            {
+              "expression": "status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "valid_until",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "where": "\"quotes\".\"status\" IN ('draft','sent')",
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "quotes_user_id_users_id_fk": {
+          "name": "quotes_user_id_users_id_fk",
+          "tableFrom": "quotes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "quotes_customer_id_customers_id_fk": {
+          "name": "quotes_customer_id_customers_id_fk",
+          "tableFrom": "quotes",
+          "tableTo": "customers",
+          "columnsFrom": [
+            "customer_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "quotes_zone_id_zones_id_fk": {
+          "name": "quotes_zone_id_zones_id_fk",
+          "tableFrom": "quotes",
+          "tableTo": "zones",
+          "columnsFrom": [
+            "zone_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "quotes_number_unique": {
+          "name": "quotes_number_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "number"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "quotes_status": {
+          "name": "quotes_status",
+          "value": "\"quotes\".\"status\" IN ('draft','sent','accepted','rejected','expired')"
+        },
+        "quotes_extra_visits_nonneg": {
+          "name": "quotes_extra_visits_nonneg",
+          "value": "\"quotes\".\"extra_visits\" >= 0"
+        },
+        "quotes_lines_total_nonneg": {
+          "name": "quotes_lines_total_nonneg",
+          "value": "\"quotes\".\"lines_total_cents\" >= 0"
+        },
+        "quotes_zone_surcharge_nonneg": {
+          "name": "quotes_zone_surcharge_nonneg",
+          "value": "\"quotes\".\"zone_surcharge_cents\" >= 0"
+        },
+        "quotes_visits_nonneg": {
+          "name": "quotes_visits_nonneg",
+          "value": "\"quotes\".\"visits_cents\" >= 0"
+        },
+        "quotes_subtotal_nonneg": {
+          "name": "quotes_subtotal_nonneg",
+          "value": "\"quotes\".\"subtotal_cents\" >= 0"
+        },
+        "quotes_itbms_nonneg": {
+          "name": "quotes_itbms_nonneg",
+          "value": "\"quotes\".\"itbms_cents\" >= 0"
+        },
+        "quotes_total_nonneg": {
+          "name": "quotes_total_nonneg",
+          "value": "\"quotes\".\"total_cents\" >= 0"
+        },
+        "quotes_valid_after_issued": {
+          "name": "quotes_valid_after_issued",
+          "value": "\"quotes\".\"valid_until\" >= \"quotes\".\"issued_at\""
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.settings": {
+      "name": "settings",
+      "schema": "",
+      "columns": {
+        "key": {
+          "name": "key",
+          "type": "text",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "email": {
+          "name": "email",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "password_hash": {
+          "name": "password_hash",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {
+        "users_email_unique": {
+          "name": "users_email_unique",
+          "nullsNotDistinct": false,
+          "columns": [
+            "email"
+          ]
+        }
+      },
+      "policies": {},
+      "checkConstraints": {
+        "users_role": {
+          "name": "users_role",
+          "value": "\"users\".\"role\" IN ('admin','staff')"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.zones": {
+      "name": "zones",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "name": {
+          "name": "name",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "surcharge_cents": {
+          "name": "surcharge_cents",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true,
+          "default": 0
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "zones_surcharge_nonneg": {
+          "name": "zones_surcharge_nonneg",
+          "value": "\"zones\".\"surcharge_cents\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {},
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "columns": {},
+    "schemas": {},
+    "tables": {}
+  }
+}

@@ -12,6 +12,7 @@ import { extract, extractDeps } from "./api/extract";
 import { health } from "./api/health";
 import { createQuotes } from "./api/quotes";
 import { db } from "./db/client";
+import { createCatalogAdmin } from "./web/catalog-admin";
 import { createExtractView } from "./web/extract-view";
 import { notFoundPage } from "./web/pages/not-found";
 import { web } from "./web/routes";
@@ -37,6 +38,7 @@ export function createApp(
   app.route("/", extract);
   app.route("/", createQuotes(deps.db));
   app.route("/", createExtractView(extractDeps));
+  app.route("/", createCatalogAdmin(deps.db));
   app.route("/", web);
   app.notFound((c) =>
     isApiPath(c)

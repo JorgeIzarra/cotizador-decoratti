@@ -30,8 +30,8 @@ const sha384 = (bytes: ArrayBuffer) =>
 const pages = [
   { path: "/", title: "Cotizaciones" },
   { path: "/quotes/new", title: "Nueva cotización" },
-  { path: "/catalog", title: "Catálogo" },
 ] as const;
+// /catalog lee la BD: su AC-33 está en catalog-admin.integration.test.ts.
 
 describe("layout base", () => {
   for (const page of pages) {

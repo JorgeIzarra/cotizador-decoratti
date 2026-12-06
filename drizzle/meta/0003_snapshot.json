@@ -1,5 +1,5 @@
 {
-  "id": "6951d4de-df4a-481d-955b-b0ceb4e019ef",
+  "id": "10a073ff-570e-49da-a750-8a2eaf91b34a",
   "prevId": "a88608e3-80a0-40c3-8cb7-d4df57e27207",
   "version": "7",
   "dialect": "postgresql",
@@ -100,6 +100,112 @@
         "accessories_price_nonneg": {
           "name": "accessories_price_nonneg",
           "value": "\"accessories\".\"list_price_cents\" >= 0"
+        }
+      },
+      "isRLSEnabled": false
+    },
+    "public.catalog_changes": {
+      "name": "catalog_changes",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "uuid",
+          "primaryKey": true,
+          "notNull": true,
+          "default": "gen_random_uuid()"
+        },
+        "user_id": {
+          "name": "user_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "product_id": {
+          "name": "product_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "discount_group_id": {
+          "name": "discount_group_id",
+          "type": "uuid",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "action": {
+          "name": "action",
+          "type": "text",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "detail": {
+          "name": "detail",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {},
+      "foreignKeys": {
+        "catalog_changes_user_id_users_id_fk": {
+          "name": "catalog_changes_user_id_users_id_fk",
+          "tableFrom": "catalog_changes",
+          "tableTo": "users",
+          "columnsFrom": [
+            "user_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "catalog_changes_product_id_products_id_fk": {
+          "name": "catalog_changes_product_id_products_id_fk",
+          "tableFrom": "catalog_changes",
+          "tableTo": "products",
+          "columnsFrom": [
+            "product_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        },
+        "catalog_changes_discount_group_id_discount_groups_id_fk": {
+          "name": "catalog_changes_discount_group_id_discount_groups_id_fk",
+          "tableFrom": "catalog_changes",
+          "tableTo": "discount_groups",
+          "columnsFrom": [
+            "discount_group_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "no action",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {
+        "catalog_changes_action": {
+          "name": "catalog_changes_action",
+          "value": "\"catalog_changes\".\"action\" IN ('price','cell','markup','adjust','discount')"
+        },
+        "catalog_changes_target": {
+          "name": "catalog_changes_target",
+          "value": "\"catalog_changes\".\"product_id\" IS NOT NULL OR \"catalog_changes\".\"discount_group_id\" IS NOT NULL"
         }
       },
       "isRLSEnabled": false
@@ -881,30 +987,7 @@
           "default": "now()"
         }
       },
-      "indexes": {
-        "quotes_due_idx": {
-          "name": "quotes_due_idx",
-          "columns": [
-            {
-              "expression": "status",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            },
-            {
-              "expression": "valid_until",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "where": "\"quotes\".\"status\" IN ('draft','sent')",
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
+      "indexes": {},
       "foreignKeys": {
         "quotes_user_id_users_id_fk": {
           "name": "quotes_user_id_users_id_fk",
