@@ -106,3 +106,13 @@
 - **Problemas de la IA:** en la primera versión de las pruebas faltaba `await` en `expect(...).rejects` y `tsc` rechazó `res.json()` sin tipo; ambos se corrigieron antes del commit verde. El descarte de precios es por clave (Zod quita claves desconocidas): un monto escrito dentro de `notes` no se detecta, solo se prohíbe en el prompt.
 - **Intervención humana:** pendiente de revisión. Pendientes: modelo de OpenRouter tras las evals (#23), `buscar_producto` real (#28; hoy el resolvedor por defecto es un catálogo vacío → todo `uncertain`), sesión en `/api/extract` (#16).
 - **Tiempo aprox.:** 40 minutos
+
+### 2026-12-05 — #43 Módulo IA: AC-25 y AC-24 tras la revisión del PR #42
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** code review → desarrollo
+- **Qué se pidió:** atender las observaciones de OpenCode al PR #42: montos dentro de `notes`, la excepción "usa 1" del prompt y el campo del flag de producto.
+- **Qué produjo:** `src/ai/extract.ts` descarta `notes` que mencionen montos o palabras de precio/descuento (con flag `uncertain` en `notes`) e ignora los flags del LLM sobre el producto (el código pone uno solo en `productId`); prompt v2 sin suponer cantidad; `specs/api.md` documenta ambos. 12 pruebas nuevas y el fixture `ac25-precio-en-notes.json`.
+- **Skills / MCP usados:** llm-extraction, git-agent-workflow, ai-dev-log, Superpowers TDD y verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** al editar con un script de Python, `\b` dentro de un string normal se convirtió en un carácter de retroceso y el regex dejó de detectar palabras; lo atraparon las pruebas rojas. Una prueba propia era demasiado amplia (buscaba "descuento" y lo encontraba en el motivo del flag) y se ajustó a los montos de la nota.
+- **Intervención humana:** Jorge fusionó el #42 con observaciones y abrió el #43; pendiente de revisión.
+- **Tiempo aprox.:** 20 minutos
