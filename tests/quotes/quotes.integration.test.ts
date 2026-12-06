@@ -255,13 +255,17 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
       status: "draft",
       issuedAt: "2026-12-22",
       validUntil: "2027-01-06",
-      customerId: q.customerId,
+      customer: { name: "Cliente DEMO", address: "PH Demo" },
     });
     expect(fresh.lines[0]?.priceSnapshot).toMatchObject({
       input: { motorized: true, accessoryIds: [MOTOR] },
     });
     expect(fresh.totalCents).toBeGreaterThan(q.totalCents);
     expect((await getQuote(db, q.id, "2026-12-22")).totalCents).toBe(q.totalCents);
+
+    // Editar el cliente del nuevo borrador no toca a la cotización vencida (BR-12).
+    await updateQuote(db, fresh.id, { customer: { name: "Otro DEMO" } }, "2026-12-22");
+    expect((await getQuote(db, q.id, "2026-12-22")).customer.name).toBe("Cliente DEMO");
   });
 
   test("AC-19: una cotización enviada también vence; las finales no", async () => {
