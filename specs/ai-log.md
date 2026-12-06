@@ -72,6 +72,20 @@
 - **Intervención humana:** Jorge trajo la recomendación; pendiente de revisión
 - **Tiempo aprox.:** 5 minutos
 
+### 2026-12-05 — #10 Motor de precios: tablas, m² y fijos
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** motor puro con los modelos `grid` (tabla ancho × alto), `per_m2` (área mínima, m² con 2 decimales) y `fixed`, con TDD y catálogo fixture [DEMO].
+- **Qué produjo:** `src/domain/pricing/` (`gridListPrice`, `perM2Price`, `fixedPrice`, `roundHalfUp`, `PricingError`, tipos del catálogo), `tests/fixtures/catalog.ts` [DEMO] y `tests/pricing/engine.test.ts` (46 casos al cierre: 31 `test` + 15 de `test.each`; AC-01, AC-02, AC-03, AC-07, AC-08, bordes y medidas inválidas), migración `0002` y 2 pruebas de integración en `tests/db.integration.test.ts`. Cobertura de `src/domain/pricing/index.ts`: 100 %. Commits separados rojo → verde.
+- **Skills / MCP usados:** decoratti-pricing, git-agent-workflow, spec-first, ai-dev-log, superpowers:test-driven-development, superpowers:verification-before-completion, orchestration (Orca)
+- **Problemas de la IA:** la primera versión de la prueba de dos vías (AC-08) sumaba los precios dentro de la propia prueba, así que no probaba código del motor; la revisión previa (advisor) lo detectó y quedó como prueba parcial del cargo fijo. El commit rojo no pasó por Biome (faltaba `bun install` en el worktree); se formateó en el commit verde.
+- **Revisión (copilot):** el motor aceptaba medidas en 0, negativas, decimales o NaN (tomaba la primera columna o el área mínima en silencio). Se corrigió con TDD: 15 pruebas rojas y luego `INVALID_MEASURE` (agregado a BR-02 y api.md).
+- **Respuestas de la dueña (Jorge):** mallas con mínimo 4 m², piezas de una línea de m² que suman áreas y toldos en cm contra tabla en metros. Spec primero (D-06, D-11, BR-02, BR-03, AC-07, P-25 nuevo), luego 10 pruebas rojas y el código. El cambio rompía el ejemplo de AC-07 (malla de 2.35 m² ahora se cobra 4.00 m²) y la comparación `metros × 100` en float (2.55 × 100 = 254.99…), atrapada con una prueba.
+- **Corrección (Jorge):** la solución con `round(m × 100)` seguía usando float en medidas, algo que AGENTS.md prohíbe. Ahora las tablas de toldos se guardan en cm enteros (`unit: "cm"`) y se compara solo con enteros. Además, los productos `fixed` no tenían campo de precio: se agregó `list_price_cents` a data-model y al motor (la columna Drizzle queda para un issue siguiente, PR #40).
+- **Merge con #6 (PR #40):** conflictos en CHANGELOG, ai-log y data-model resueltos conservando ambos lados. Migración `0002` generada por drizzle-kit (`list_price_cents` y `unit inch|cm`), con 2 pruebas de integración rojas contra la BD real antes del esquema. El permiso para editar `.env` fue denegado; Jorge copió el `.env` correcto.
+- **Intervención humana:** Jorge trajo las respuestas de la dueña; pendiente de revisión
+- **Tiempo aprox.:** 60 minutos
+
 ### 2026-12-05 — #6 PostgreSQL local + Drizzle + migración inicial
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
 - **Fase:** desarrollo
