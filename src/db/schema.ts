@@ -3,14 +3,22 @@ import { sql } from "drizzle-orm";
 import {
   boolean,
   check,
+  customType,
   date,
   integer,
-  jsonb,
   pgTable,
   text,
   timestamp,
   uuid,
 } from "drizzle-orm/pg-core";
+
+// Bun.SQL manda un string JS como string JSON (aun con ::jsonb) y el jsonb de Drizzle hace
+// JSON.stringify: el valor quedaba doblemente codificado. El cast ::text::jsonb lo evita.
+const jsonb = customType<{ data: unknown; driverData: unknown }>({
+  dataType: () => "jsonb",
+  toDriver: (value) => sql`${JSON.stringify(value)}::text::jsonb`,
+  fromDriver: (value) => value,
+});
 
 const id = () => uuid("id").primaryKey().defaultRandom();
 const active = () => boolean("active").notNull().default(true);
@@ -211,6 +219,11 @@ export const quotes = pgTable(
   (t) => [
     check("quotes_status", sql`${t.status} IN ('draft','sent','accepted','rejected','expired')`),
     check("quotes_extra_visits_nonneg", sql`${t.extraVisits} >= 0`),
+    check("quotes_lines_total_nonneg", sql`${t.linesTotalCents} >= 0`),
+    check("quotes_zone_surcharge_nonneg", sql`${t.zoneSurchargeCents} >= 0`),
+    check("quotes_visits_nonneg", sql`${t.visitsCents} >= 0`),
+    check("quotes_subtotal_nonneg", sql`${t.subtotalCents} >= 0`),
+    check("quotes_itbms_nonneg", sql`${t.itbmsCents} >= 0`),
     check("quotes_total_nonneg", sql`${t.totalCents} >= 0`),
     check("quotes_valid_after_issued", sql`${t.validUntil} >= ${t.issuedAt}`),
   ],
@@ -248,6 +261,7 @@ export const quoteLines = pgTable(
     check("quote_lines_width_range", sql`${t.widthCm} BETWEEN 1 AND 2000`),
     check("quote_lines_quantity_pos", sql`${t.quantity} > 0`),
     check("quote_lines_extra_discount_bp", sql`${t.extraDiscountBp} BETWEEN 0 AND 10000`),
+    check("quote_lines_extra_discount_cents_nonneg", sql`${t.extraDiscountCents} >= 0`),
     check("quote_lines_unit_price_nonneg", sql`${t.unitPriceCents} >= 0`),
     check("quote_lines_total_nonneg", sql`${t.lineTotalCents} >= 0`),
   ],

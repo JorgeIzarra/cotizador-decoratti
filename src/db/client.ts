@@ -10,10 +10,11 @@ export function createClient(url = process.env.DATABASE_URL) {
 
 export const { sql, db } = createClient();
 
-export async function dbReachable(client: SQL = sql): Promise<boolean> {
-  if (!process.env.DATABASE_URL) return false;
+/** Sin cliente explícito usa el de DATABASE_URL (y devuelve false si no está definida). */
+export async function dbReachable(client?: SQL): Promise<boolean> {
+  if (!client && !process.env.DATABASE_URL) return false;
   try {
-    await client`SELECT 1`;
+    await (client ?? sql)`SELECT 1`;
     return true;
   } catch {
     return false;
