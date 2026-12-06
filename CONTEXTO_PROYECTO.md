@@ -82,7 +82,7 @@
 | Arquitecto / Planner | Claude Code | Specs, modelo de datos, ADRs, issues |
 | Backend dev | Claude Code | Motor de precios, API, BD, IA, MCP, Telegram, digitalización de la lista |
 | Reviewer | Claude Code ↔ OpenCode | Revisión cruzada de PRs |
-| Reviewer 2 | Copilot | Segunda revisión de todos los PRs |
+| Reviewer 2 | Copilot (relevo: subagente revisor de Claude) | Segunda revisión según la tabla de `git-agent-workflow` |
 | QA | Claude Code (diseño) + OpenCode (casos) + Copilot (apoyo) | Unitarias, propiedades, E2E |
 | Frontend / UX | OpenCode | Vistas, responsive, Impeccable |
 | DevOps | OpenCode | CI, Dockerfile, despliegue |

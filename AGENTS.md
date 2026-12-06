@@ -45,7 +45,7 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 | Arquitecto / Planner | Claude Code | specs, modelo de datos, ADRs, desglose en issues |
 | Backend dev | Claude Code | motor de precios, API, BD, módulo IA, servidor MCP, bot Telegram |
 | Reviewer | Claude Code ↔ OpenCode | revisión cruzada de PRs |
-| Reviewer 2 | Copilot | segunda revisión de **todos** los PRs (bugs, pruebas, fugas de datos privados) |
+| Reviewer 2 | Copilot (relevo: subagente revisor de Claude) | segunda revisión según la tabla de `git-agent-workflow` (bugs, pruebas, fugas de datos privados) |
 | QA | Claude Code (diseño) + OpenCode (casos) + Copilot (apoyo) | pruebas unitarias, propiedades, E2E |
 | Frontend / UX | OpenCode | vistas, responsive, Impeccable |
 | DevOps | OpenCode | CI, Dockerfile, despliegue |
