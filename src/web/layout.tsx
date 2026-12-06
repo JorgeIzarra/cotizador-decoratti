@@ -66,6 +66,18 @@ export const Layout = ({ title, current, nav = true, children }: LayoutProps) =>
         content="Cotizador DECORATTI: cotiza persianas, cortinas, papel solar y toldos durante la visita."
       />
       <title>{title} · Cotizador DECORATTI</title>
+      {/* Con hx-boost htmx 2 no hace swap de 4xx: 403 y 404 deben verse dentro del shell. */}
+      <meta
+        name="htmx-config"
+        content={JSON.stringify({
+          responseHandling: [
+            { code: "204", swap: false },
+            { code: "[23]..", swap: true },
+            { code: "40[34]", swap: true },
+            { code: "...", swap: false, error: true },
+          ],
+        })}
+      />
       <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
       <link rel="stylesheet" href="/assets/app.css" />
       {/* htmx 2.0.11 local; integrity = SHA-384 del archivo (una prueba lo verifica) */}
@@ -101,7 +113,7 @@ export const Layout = ({ title, current, nav = true, children }: LayoutProps) =>
           </nav>
         ) : null}
         {/* app.js escribe aquí el título al navegar con hx-boost */}
-        <p id="anuncio" class="visually-hidden" aria-live="polite" />
+        <p id="anuncio" class="visually-hidden" aria-live="polite" hx-preserve="true" />
       </div>
     </body>
   </html>

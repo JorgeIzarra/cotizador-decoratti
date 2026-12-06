@@ -172,3 +172,4 @@
 - **Problemas de la IA:** ninguno relevante. El 404 va en `app.notFound` y no en `web.notFound` porque Hono no usa el `notFound` de una subapp montada con `route`. El hash SHA-384 de htmx descargado coincide con el SRI que ya usaba unpkg. El comportamiento de foco/anuncio en el navegador solo se verifica por presencia del script (no hay E2E aún).
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 30 minutos
+- **Correcciones de las revisiones (PR #49):** la segunda revisión notó que con `hx-boost` htmx 2 no hace swap de 4xx (el 403 de staff en Catálogo y el 404 no se veían). TDD: `<meta name="htmx-config">` con `responseHandling` (204 sin swap, 2xx/3xx y 403/404 con swap, el resto error), `hx-preserve` en `#anuncio`, `htmx:historyRestore` para el botón atrás, traversal contra `package.json` real y 404 de `/mcp` y del shell bajo `/assets`. ~15 minutos.
