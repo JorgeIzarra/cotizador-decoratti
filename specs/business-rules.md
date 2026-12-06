@@ -12,26 +12,29 @@ Cada **producto** es un ítem con precio propio y pertenece a una **categoría**
 | `roller` | Línea Económica, Paris, New York, Sheer Elegance Traslúcidas, Sheer Elegance Blackout, Shangri-La | `grid` (pulgadas) |
 | `roller_volume` | Unica 1 %, Unica 3 %, Fresno (Black Out), Quebec (Black Out)… | `per_m2` (sin instalación) |
 | `curtain` | Velo Liso / Blackout Elite / Velo Nube e Hilo × Riel Grabber / Hotelero / Ripple Fold | `grid` (pulgadas) |
-| `awning` | Toldo Extensible M1, Vertical Screen 5 %, Vertical Lona | `grid` (metros, salida × ancho) |
+| `awning` | Toldo Extensible M1, Vertical Screen 5 %, Vertical Lona | `grid` (la lista viene en metros, salida × ancho; se guarda en **cm enteros**, ver BR-02 y D-11) |
 | `film` | 3M Prestige PR40/PR70 (48"/60"/72"), Summer Glass AP0580…, Protemax HPC/HIR/Reflectivo, Vinil Esmerilado | `per_m2` (incluye instalación) |
 | `mesh` | Malla Nylon, Polietileno Beige/Gris, Mascotas Mini Rombo | `per_m2` (incluye instalación) |
 Los productos pueden tener **variantes** (tela/color/tonalidad) solo descriptivas, sin efecto en precio. Relación telas ↔ líneas de roller: [[P-20]].
 Los productos no se borran: se desactivan.
 
 ## BR-02 Modelo `grid` (tabla ancho × alto)
-- La tabla tiene una lista ordenada de **anchos** y de **altos** (en pulgadas o en metros) y una celda de **precio de lista** por combinación; una celda vacía = medida no fabricable.
-- Conversión desde cm: pulgadas = cm / 2.54; metros = cm / 100. Para evitar float se compara en enteros (`cm × 100` contra `pulgadas × 254`).
+- La tabla tiene una lista ordenada de **anchos** y de **altos** (en pulgadas o en **cm enteros**; las de toldos vienen en metros en la lista y se convierten a cm al importar) y una celda de **precio de lista** por combinación; una celda vacía = medida no fabricable.
+- Las medidas de entrada son centímetros **enteros ≥ 1** (vienen de la dueña o de la IA); cero, negativos, decimales o NaN → error `INVALID_MEASURE` (aplica también a `per_m2`).
+- Conversión desde cm: pulgadas = cm / 2.54; metros = cm / 100. Para evitar float se compara en enteros (`cm × 100` contra `pulgadas × 254`; en tablas en cm, `cm` contra `cm`). Los toldos también se ingresan en cm (D-11).
 - Selección **provisional** [[P-16]]: se toma la **menor columna ≥ ancho** y la **menor fila ≥ alto**.
 - Si la medida supera el máximo de la tabla → error `MEASURE_OUT_OF_RANGE`; si la celda está vacía → `MEASURE_NOT_AVAILABLE`. La dueña puede entonces cargar un precio manual en la línea (queda marcado `manual_price`).
 - **Ripple Fold** = precio de la tabla **Hotelero** de la misma colección **+ recargo %** configurable (tabla derivada: `derived_from` + `derived_markup_bp`).
 
 ## BR-03 Modelo `per_m2`
-- `area_cm2 = ancho_cm × alto_cm`; `area_cobrada = max(area_cm2, area_minima_cm2)`.
-- Área mínima: **1 m² para papel solar y esmerilado**; mallas [[P-23]]; rollers por volumen: sin mínimo (provisional).
+- Una línea tiene una o más piezas: `area_cm2 = Σ ancho_cm × alto_cm` (las piezas del mismo producto **suman sus áreas**); `area_cobrada = max(area_cm2, area_minima_cm2)`.
+- El mínimo se aplica sobre la **suma** de la línea (provisional [[P-25]]: falta confirmar si va por pieza). Una línea sin piezas → `INVALID_MEASURE`.
+- Área mínima: **1 m² para papel solar y esmerilado**; **4 m² para mallas de seguridad** (D-06); rollers por volumen: sin mínimo (provisional).
 - En la cotización la **cantidad se expresa en m²** con 2 decimales (redondeo half-up a 0.01 m²) y el precio unitario es el precio por m² (como en sus cotizaciones de malla).
-- Varias piezas del mismo producto pueden sumarse en una sola línea de m².
 
 ## BR-04 Modelo `fixed` y accesorios
+Un producto con modelo `fixed` cobra su `list_price_cents` (centavos enteros ≥ 0); los accesorios `fixed` también. Por tramo y por metro lineal no son fijos.
+
 | Accesorio | Precio | Aplica a |
 |---|---|---|
 | Cenefa | **Por tramo del ancho del roller** (36", 48", 60" … 192"): se toma el menor tramo ≥ ancho | Rollers |
