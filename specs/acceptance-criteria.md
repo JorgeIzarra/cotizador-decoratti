@@ -15,8 +15,8 @@
 | AC-07 | **Dado** papel solar de 50 × 60 cm, **entonces** se cobra 1.00 m²; **dado** malla de 5.35 m², la cantidad es 5.35 y el importe 5.35 × precio/m²; **dado** malla de 2.35 m², se cobran 4.00 m² (mínimo de mallas); **dado** varias piezas en una línea, se suman sus áreas y el mínimo se aplica a la suma *(provisional P-25)*. | ✅ |
 | AC-08 | **Dado** cortina Ripple Fold, **entonces** el precio = tabla Hotelero de la misma colección + el recargo configurado; **dado** dos vías, se suma su cargo fijo. | ✅ |
 | AC-09 | **Dado** un descuento adicional por línea dentro del tope, **entonces** se aplica sobre el neto y aparece en la línea; **si** supera el tope del grupo, `DISCOUNT_ABOVE_MAX` con el máximo permitido. | ✅ |
-| AC-10 | **Entonces** ITBMS = round(7 % × subtotal) al centavo (casos: 100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]). | ⬜ |
-| AC-11 | **Dado** zona con recargo, se suma una vez por cotización; **dado** 2 visitas extra, se suman 2 × precio de visita y la primera no se cobra. | ⬜ |
+| AC-10 | **Entonces** ITBMS = round(7 % × subtotal) al centavo (casos: 100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]). || 🟨 motor ✅; lectura de zona y settings desde la BD en #19 |
+| AC-11 | **Dado** zona con recargo, se suma una vez por cotización; **dado** 2 visitas extra, se suman 2 × precio de visita y la primera no se cobra. || 🟨 motor ✅; lectura de zona y settings desde la BD en #19 |
 | AC-12 | Propiedades: total ≥ 0; una medida mayor nunca da un precio menor; mismo input → mismo output; el descuento efectivo nunca supera el máximo. | ⬜ |
 | AC-13 | **Dado** los casos dorados, **entonces** el sistema reproduce sus totales: versión pública con el catálogo DEMO (CI) y versión real con `PRIVATE_DATA_DIR` (solo local, se salta si no existe). *(P-17)* | ⬜ |
 

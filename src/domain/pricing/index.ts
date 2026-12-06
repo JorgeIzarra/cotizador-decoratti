@@ -1,4 +1,4 @@
-// Pure pricing engine (BR-02..BR-07, BR-10). Integers only: cents, cm, cm², basis points.
+// Pure pricing engine (BR-02..BR-10). Integers only: cents, cm, cm², basis points.
 import type { Accessory, Catalog, PriceGrid, Product } from "./types";
 
 export type * from "./types";
@@ -290,5 +290,69 @@ export function priceLine(catalog: Catalog, input: LineInput): PricedLine {
     maxExtraDiscountBp: maxBp,
     extraDiscountCents,
     totalCents: subtotalCents - extraDiscountCents,
+  };
+}
+
+/** ITBMS: round(subtotal × itbmsBp) al centavo half-up (BR-08, BR-10). */
+export const itbmsCents = (subtotalCents: number, itbmsBp: number): number =>
+  roundHalfUp(subtotalCents * itbmsBp, 10_000);
+
+export interface QuoteSettings {
+  /** Fixed per quote, from the quote's zone (BR-09); 0 for Ciudad de Panamá or no zone. */
+  zoneSurchargeCents: number;
+  /** Visits beyond the first, which is free (BR-09). */
+  extraVisits: number;
+  visitPriceCents: number;
+  itbmsBp: number;
+}
+
+/** Quote-level amounts (columns of `quotes`). The API's QuoteTotals = priced lines + these. */
+export interface QuoteAmounts {
+  linesTotalCents: number;
+  zoneSurchargeCents: number;
+  visitsCents: number;
+  subtotalCents: number;
+  itbmsCents: number;
+  totalCents: number;
+}
+
+// quotes.* amounts are Postgres integer (int4).
+const MAX_CENTS = 2_147_483_647;
+
+const assertCents = (value: number, what: string, max = MAX_CENTS): void => {
+  if (!Number.isSafeInteger(value) || value < 0 || value > max)
+    throw new Error(`${what} inválido: ${value}`);
+};
+
+/** Quote totals in BR-08 order. Takes priceLine results (or frozen snapshots): only totalCents is read. */
+export function quoteTotals(
+  lines: readonly Pick<PricedLine, "totalCents">[],
+  settings: QuoteSettings,
+): QuoteAmounts {
+  const { zoneSurchargeCents, extraVisits, visitPriceCents, itbmsBp } = settings;
+  if (!Number.isSafeInteger(extraVisits) || extraVisits < 0)
+    throw new PricingError("INVALID_QUANTITY");
+  assertCents(zoneSurchargeCents, "recargo de zona");
+  assertCents(visitPriceCents, "precio de visita");
+  assertCents(itbmsBp, "ITBMS", 10_000);
+  let linesTotalCents = 0;
+  for (const { totalCents } of lines) {
+    assertCents(totalCents, "total de línea");
+    linesTotalCents += totalCents;
+  }
+  assertCents(linesTotalCents, "total de líneas");
+  const visitsCents = extraVisits * visitPriceCents;
+  assertCents(visitsCents, "visitas");
+  const subtotalCents = linesTotalCents + zoneSurchargeCents + visitsCents;
+  assertCents(subtotalCents, "subtotal");
+  const itbms = itbmsCents(subtotalCents, itbmsBp);
+  assertCents(subtotalCents + itbms, "total");
+  return {
+    linesTotalCents,
+    zoneSurchargeCents,
+    visitsCents,
+    subtotalCents,
+    itbmsCents: itbms,
+    totalCents: subtotalCents + itbms,
   };
 }
