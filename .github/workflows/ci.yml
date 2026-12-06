@@ -24,7 +24,7 @@ jobs:
       DATABASE_URL: postgres://decoratti:decoratti@localhost:5432/decoratti_test
       SESSION_SECRET: ci-only-not-secret
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
         if: hashFiles('package.json') != ''
       - run: bun install --frozen-lockfile

@@ -41,12 +41,12 @@
 | D-03 | Las tablas dan **precio de lista**; cada grupo tiene un **descuento estándar** ("cotizar con X %") que el sistema aplica solo, y un **descuento máximo** que el sistema **no deja superar**. |
 | D-04 | Además puede haber un **descuento adicional por línea**, visible en la cotización, con tope según el máximo del grupo. No hay descuento global por cotización. |
 | D-05 | Instalación por **servicio** (roller manual, roller motorizado, desinstalación, perfiles, cortina manual/motorizada, toldo manual/motorizado). Papel y mallas **ya la incluyen** en su precio por m². |
-| D-06 | Área mínima de **1 m²** en papel solar y esmerilado (configurable por producto). |
+| D-06 | Área mínima de **1 m²** en papel solar y esmerilado y de **4 m²** en mallas de seguridad (configurable por producto). Varias piezas del mismo producto en una línea de m² **suman sus áreas**; si el mínimo va sobre la suma o por pieza: [[P-25]] (provisional: sobre la suma). |
 | D-07 | Cortina de 2 paños (apertura desde el centro) = **riel dos vías** (cargo fijo adicional del catálogo). |
 | D-08 | Recargo por **zona** de instalación (Ciudad de Panamá base; Panamá Oeste, Colón, Interior con recargo, montos pendientes P-06). Primera visita de medición **gratis**; adicionales con costo (P-06). |
 | D-09 | Montos **al centavo** (redondeo half-up), como en sus cotizaciones reales. **No** se redondea al dólar. Dinero en centavos enteros en el código. |
 | D-10 | **ITBMS 7 %** al final, sobre el subtotal, redondeado al centavo. Los precios del catálogo no incluyen ITBMS. |
-| D-11 | Medidas de entrada en **centímetros**; el sistema convierte a pulgadas/metros para buscar en las tablas. |
+| D-11 | Medidas de entrada en **centímetros**, también en toldos; el sistema convierte a pulgadas solo para buscar en las tablas. Las tablas de toldos vienen en metros en la lista y se guardan en **cm enteros** (sin float en medidas). |
 | D-12 | Vigencia por defecto **15 días** (nuevo: sus cotizaciones actuales no la muestran). |
 | D-13 | Términos reales: abono **60 %** no reembolsable; saldo **40 %** el día de la instalación con conformidad; descargo por daños estructurales, desniveles, refuerzos, filtraciones y salidas eléctricas; garantía **1 año**; inspección por mal uso **$25** + reparación; entrega **7 días hábiles** rollers, **15** cortinas. |
 | D-14 | Cada línea del PDF: "Suministro e instalación de …" + medidas en la descripción + un **precio unitario único** (el desglose queda guardado internamente). Cantidad en piezas o en **m²** según el producto. Columna de descuento si aplica. |
@@ -132,10 +132,11 @@ Detalle en `.claude/skills/git-agent-workflow/SKILL.md`. Resumen:
 | P-18 | ¿El descuento máximo se mide sobre el precio de lista? ¿El descuento adicional de la cotización se acumula sobre el estándar hasta ese máximo? | Dueña | Día 2 |
 | P-20 | Telas Unica, Daytona, Fresno, Quebec, Rokku…: ¿a qué línea de roller de la tabla pertenece cada una? ¿O solo se usan con el precio por m²? | Dueña | Día 2 |
 | P-22 | Número inicial de cotización (¿#3056?) y nombre de la vendedora | Dueña | Día 4 |
-| P-23 | Toldos: ¿tienen descuento estándar o solo máximo? Mallas: ¿área mínima? | Dueña | Día 3 |
+| P-23 | Toldos: ¿tienen descuento estándar o solo máximo? *(mallas: resuelto, ver D-06)* | Dueña | Día 3 |
+| P-25 | Línea de m² con varias piezas: ¿el área mínima se aplica sobre la **suma** de las áreas o a **cada pieza**? (provisional: sobre la suma) | Dueña | Día 3 |
 
 ### Resueltos (histórico)
-P-01 stack (D-22) · P-02 ITBMS al centavo (D-10) · P-03 cortinas de 2 paños (D-07) · P-04 toldos por tabla en metros (D-02) · P-05 cenefa por tramo de ancho (§11) · P-07 términos (D-13) · P-10 telas (lista de precios, ver P-20) · P-11 roles y Git · P-12 Claude-Mem descartado · P-13 plugins revisados · P-14 → reemplazado por P-17 · P-15 pruebas aprobadas · P-19 lista en el repo → no: queda privada (D-26) · P-21 → duplicado de P-06 · P-24 invitar al profesor → no hace falta (repo público).
+P-01 stack (D-22) · P-02 ITBMS al centavo (D-10) · P-03 cortinas de 2 paños (D-07) · P-04 toldos por tabla en metros (D-02) · P-05 cenefa por tramo de ancho (§11) · P-07 términos (D-13) · P-10 telas (lista de precios, ver P-20) · P-11 roles y Git · P-12 Claude-Mem descartado · P-13 plugins revisados · P-14 → reemplazado por P-17 · P-15 pruebas aprobadas · P-19 lista en el repo → no: queda privada (D-26) · P-21 → duplicado de P-06 · P-24 invitar al profesor → no hace falta (repo público) · P-23 (parte mallas): área mínima 4 m² (D-06).
 
 ---
 
@@ -184,7 +185,7 @@ P-01 stack (D-22) · P-02 ITBMS al centavo (D-10) · P-03 cortinas de 2 paños (
 | Cortinas: Velo Liso, Blackout Elite, Velo Nube e Hilo × riel Grabber / Hotelero / Ripple Fold | Tabla en pulgadas; Ripple Fold derivado de Hotelero con recargo % | Estándar |
 | Toldos: Extensible M1, Vertical Screen 5 %, Vertical Lona | Tabla en metros (salida × ancho) | Máximo [[P-23]] |
 | Papel solar y esmerilado (3M, Summer Glass, Protemax, vinil) | $/m² con instalación; área mínima 1 m² | Máximo |
-| Mallas de seguridad (4 tipos) | $/m² con instalación | Máximo (mayor en proyectos grandes) |
+| Mallas de seguridad (4 tipos) | $/m² con instalación; área mínima 4 m² | Máximo (mayor en proyectos grandes) |
 | Cenefas | Por tramo de ancho del roller | Estándar + máximo |
 | Motores (por tipo y nº de lienzos), controles, cargador; motor y control de toldo | Fijo | Estándar + máximo |
 | Perfiles / canaletas | Por metro lineal | Estándar + máximo |
@@ -213,6 +214,7 @@ P-01 stack (D-22) · P-02 ITBMS al centavo (D-10) · P-03 cortinas de 2 paños (
 | 2026-12-05 | Claude-Mem propuesto | Descartado | Memoria fuera del repo; costo y telemetría |
 | 2026-12-05 | Squash merge | **Merge commit**, ramas conservadas | Squash perdía los commits por agente, sus trailers y la secuencia TDD que se evalúan |
 | 2026-12-05 | Dos agentes (Claude Code, OpenCode) | Tres: + **GitHub Copilot CLI** como revisor 2 y QA de apoyo (D-30) | Jorge tiene Copilot disponible en Orca; más revisión sin costo extra |
+| 2026-12-05 | Mallas sin área mínima definida (P-23); tablas de toldos en cm | Mallas: mínimo **4 m²**; piezas de una línea de m² suman áreas; toldos: entrada en cm y tabla guardada en cm enteros (D-06, D-11) | Respuestas de la dueña; sin float en medidas (AGENTS.md) |
 
 ## 13. Registro de la sesión de planificación (2026-12-05)
 Resumen de las 31 preguntas y respuestas entre Jorge y Claude (detalle completo en `privado/CONTEXTO_v1_OBSOLETO.md`, fuera del repo porque contiene datos del negocio):

@@ -20,8 +20,8 @@
 ## JSON
 | Método | Ruta | Cuerpo / respuesta |
 |---|---|---|
-| GET | `/health` | `{ ok: true, db: "up" \| "unknown" }` — `unknown` mientras no haya BD (issue #6) |
-| POST | `/api/extract` | `{ text }` → `{ lines: ExtractedLine[] }` |
+| GET | `/health` | `{ ok: true, db: "up" \| "down" \| "unknown" }` — `down` si la BD no responde; `unknown` sin `DATABASE_URL` |
+| POST | `/api/extract` | `{ text }` (1–2000 caracteres) → `{ lines: ExtractedLine[] }`; 400 `VALIDATION_ERROR` si el cuerpo no es válido; 503 `AI_UNAVAILABLE` si el LLM falla, se agota el timeout (20 s) o devuelve dos respuestas inválidas (se reintenta 1 vez con el error de Zod) → carga manual. `productId` lo resuelve el código, nunca el LLM; `quantity`, `widthCm`, `heightCm` en `null` llevan flag `missing`. [[PENDIENTE: exigir sesión al llegar la auth (#16)]] |
 | POST | `/api/quotes/preview` | `{ lines: LineInput[], zoneId, extraVisits }` → `QuoteTotals` (no guarda) |
 | POST | `/api/quotes` | crea borrador → `Quote` |
 | GET | `/api/quotes?status=` | lista |
@@ -39,9 +39,9 @@ type ExtractedLine = {
   productId: string | null;          // resuelto contra el catálogo (buscar_producto)
   fabric: string | null;             // tela / color / tonalidad mencionada
   rail: "grabber" | "hotelero" | "ripple_fold" | null;   // cortinas
-  quantity: number | null;
-  widthCm: number | null;
-  heightCm: number | null;
+  quantity: number | null;          // entero > 0
+  widthCm: number | null;           // cm, entero > 0
+  heightCm: number | null;          // cm, entero > 0
   motorized: boolean | null;
   motorHint: string | null;          // "batería", "wifi"... si lo menciona
   valance: boolean | null;           // cenefa
@@ -68,7 +68,7 @@ type QuoteTotals = {
 ```
 
 ## Errores
-`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "DISCOUNT_ABOVE_MAX" | "AI_UNAVAILABLE" | "UNAUTHORIZED", message, details? } }`
+`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "INVALID_MEASURE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "DISCOUNT_ABOVE_MAX" | "AI_UNAVAILABLE" | "UNAUTHORIZED", message, details? } }`
 
 ## Servidor MCP (`/mcp`, transporte HTTP streamable)
 | Herramienta | Entrada | Salida |

@@ -27,6 +27,7 @@ erDiagram
     text name "Línea Paris, Velo Liso – Riel Grabber, Summer Glass AP0580..."
     text pricing_model "grid | per_m2 | fixed"
     int price_per_m2_cents "si per_m2"
+    int list_price_cents "si fixed"
     int min_area_cm2 "si per_m2 (papel: 10000)"
     bool includes_installation "papel y mallas: true"
     text install_service_code "servicio por defecto (manual)"
@@ -37,8 +38,8 @@ erDiagram
   }
   price_grids {
     uuid product_id PK, FK
-    text unit "inch | meter"
-    jsonb widths "ej. [30,35,40,...] (pulgadas) o [200,225,...] (cm para toldos)"
+    text unit "inch | cm"
+    jsonb widths "ej. [30,35,40,...] (pulgadas) o [200, 250, 300,...] (cm enteros para toldos)"
     jsonb heights "idem"
     jsonb cells "matriz alto × ancho de centavos; null = no fabricable"
     text derived_from "product_id base (Ripple Fold = Hotelero)"
@@ -137,7 +138,11 @@ erDiagram
 ```
 
 ## Restricciones clave
-- `CHECK (width_cm BETWEEN 1 AND 2000)`, `CHECK (quantity > 0)`, `CHECK (total_cents >= 0)`, `CHECK (extra_discount_bp BETWEEN 0 AND 10000)`.
+- `CHECK (width_cm BETWEEN 1 AND 2000)`, `CHECK (products.list_price_cents >= 0)`, `CHECK (quantity > 0)`, `CHECK (total_cents >= 0)`, `CHECK (extra_discount_bp BETWEEN 0 AND 10000)`.
+- Además (migraciones `0000_initial` y `0001_money_nonneg_checks`): **todos** los montos y precios en centavos `>= 0` (incluidos `quotes.*_cents` y `quote_lines.extra_discount_cents`); `discount_groups.standard_bp <= max_bp` y ambos en 0–10000 (BR-06); `valid_until >= issued_at`; un producto `per_m2` exige `price_per_m2_cents`; los campos enumerados (`category`, `pricing_model`, `status`, `role`, `unit`, `kind`…) llevan `CHECK ... IN (...)`.
+- Migración `0002_fixed_price_grid_cm`: `products.list_price_cents` (obligatorio si `fixed`, `>= 0`) y `price_grids.unit IN ('inch','cm')` (toldos en cm enteros, D-11).
+- Una migración ya aplicada no se edita: los cambios van en una migración nueva (Drizzle no reaplica una migración registrada).
+- `jsonb` usa un tipo propio en `schema.ts` (cast `::text::jsonb`) porque con `Bun.SQL` el `jsonb` de Drizzle guarda los valores doblemente codificados.
 - `quote_lines.quote_id` con `ON DELETE CASCADE`. Productos y accesorios se desactivan, no se borran.
 - Cotización + líneas + avance de `next_quote_number` en **una transacción**.
 - Las tablas (`price_grids`) se validan con Zod al importar: anchos y altos crecientes, matriz rectangular, celdas ≥ 0 o null.
