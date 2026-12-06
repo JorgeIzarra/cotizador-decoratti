@@ -15,18 +15,18 @@
 | AC-07 | **Dado** papel solar de 50 × 60 cm, **entonces** se cobra 1.00 m²; **dado** malla de 5.35 m², la cantidad es 5.35 y el importe 5.35 × precio/m²; **dado** malla de 2.35 m², se cobran 4.00 m² (mínimo de mallas); **dado** varias piezas en una línea, se suman sus áreas y el mínimo se aplica a la suma *(provisional P-25)*. | ✅ |
 | AC-08 | **Dado** cortina Ripple Fold, **entonces** el precio = tabla Hotelero de la misma colección + el recargo configurado; **dado** dos vías, se suma su cargo fijo. | ✅ |
 | AC-09 | **Dado** un descuento adicional por línea dentro del tope, **entonces** se aplica sobre el neto y aparece en la línea; **si** supera el tope del grupo, `DISCOUNT_ABOVE_MAX` con el máximo permitido. | ✅ |
-| AC-10 | **Entonces** ITBMS = round(7 % × subtotal) al centavo (casos: 100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]). || 🟨 motor ✅; lectura de zona y settings desde la BD en #19 |
-| AC-11 | **Dado** zona con recargo, se suma una vez por cotización; **dado** 2 visitas extra, se suman 2 × precio de visita y la primera no se cobra. || 🟨 motor ✅; lectura de zona y settings desde la BD en #19 |
-| AC-12 | Propiedades: total ≥ 0; una medida mayor nunca da un precio menor; mismo input → mismo output; el descuento adicional nunca lleva la línea bajo lista × (1 − máximo), medido sobre el neto estándar redondeado (BR-10); los servicios van a lista; más descuento adicional nunca sube el total; el precio de lista coincide con una búsqueda independiente en la tabla; entradas inválidas → `PricingError`. fast-check con semilla fija (500 casos por propiedad, grupos y precios aleatorios). | 🟨 `tests/pricing/properties.test.ts` |
+| AC-10 | **Entonces** ITBMS = round(7 % × subtotal) al centavo (casos: 100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]). | 🟨 motor ✅; lectura de zona y settings desde la BD en #19 |
+| AC-11 | **Dado** zona con recargo, se suma una vez por cotización; **dado** 2 visitas extra, se suman 2 × precio de visita y la primera no se cobra. | 🟨 motor ✅; lectura de zona y settings desde la BD en #19 |
+| AC-12 | Propiedades: total ≥ 0; una medida mayor nunca da un precio menor; mismo input → mismo output; el descuento adicional nunca lleva la línea bajo lista × (1 − máximo), medido sobre el neto estándar redondeado (BR-10); los servicios van a lista; más descuento adicional nunca sube el total; el precio de lista coincide con una búsqueda independiente en la tabla; entradas inválidas → `PricingError`. fast-check con semilla fija (500 casos por propiedad, grupos y precios aleatorios). | ✅ `tests/pricing/properties.test.ts` (líneas con `priceLine`; `quoteTotals` de #12 no tiene propiedades propias) |
 | AC-13 | **Dado** los casos dorados, **entonces** el sistema reproduce sus totales: versión pública con el catálogo DEMO (CI) y versión real con `PRIVATE_DATA_DIR` (solo local, se salta si no existe). *(P-17)* | ⬜ |
 
 ## Catálogo
 | ID | Criterio | Estado |
 |---|---|---|
 | AC-14 | **Dado** un catálogo JSON (DEMO en el repo o real en privado), **cuando** se importa, **entonces** pasa la validación (tablas rectangulares y crecientes); para el real, una muestra de celdas coincide con el PDF (prueba local). | 🟨 importador y validación con el DEMO; la muestra de celdas del real queda [[PENDIENTE: digitalizar la lista en PRIVATE_DATA_DIR/catalog/]] |
-| AC-15 | **Cuando** la dueña edita un precio o una celda, **entonces** se refleja en cotizaciones **nuevas** de inmediato (< 1 min). | ⬜ |
-| AC-16 | **Cuando** aplica "+X %" a una línea completa, **entonces** todas sus celdas suben X % (al centavo) y queda registrado quién y cuándo. | ⬜ |
-| AC-17 | Solo `admin` edita catálogo, descuentos estándar/máximo y ajustes. | 🟨 guardia de rol en `/catalog/*`; faltan las rutas de edición |
+| AC-15 | **Cuando** la dueña edita un precio o una celda, **entonces** se refleja en cotizaciones **nuevas** de inmediato (< 1 min). | ✅ #18: celda, precio por m²/fijo y recargo; `loadCatalog` sin caché |
+| AC-16 | **Cuando** aplica "+X %" a una línea completa, **entonces** todas sus celdas suben X % (al centavo) y queda registrado quién y cuándo. | ✅ #18: vista previa + transacción, `catalog_changes` |
+| AC-17 | Solo `admin` edita catálogo, descuentos estándar/máximo y ajustes. | 🟨 #18: catálogo y descuentos solo admin (403 a staff, probado); faltan accesorios, servicios, zonas y ajustes generales |
 
 ## Cotizaciones
 | ID | Criterio | Estado |
