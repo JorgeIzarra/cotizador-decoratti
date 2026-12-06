@@ -162,3 +162,14 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 30 minutos (Claude)
 - **Merge con la auth (#16, PR #41):** `src/app.ts` quedó como `createApp` de `main` con las rutas web montadas después de `extract`. Con eso fallaban AC-33 (el CSS quedaba detrás de la sesión) y 2 pruebas de auth que esperaban 404 en `/` y `/catalog` porque las rutas aún no existían. TDD: prueba roja de `/assets/*` sin sesión, luego `/assets/*` en las rutas públicas de `requireSession`. Las pruebas de layout entran con una cookie firmada y una BD falsa (corren sin PostgreSQL) y comprueban que sin sesión redirigen a `/login`. La página de login con el Layout queda en #48. Localmente `localhost` resolvía a otro proceso en `[::1]:5433`, así que las pruebas con BD se corrieron con `127.0.0.1`. ~25 minutos.
+
+### 2026-12-06 — #22 UI de extracción: texto → líneas propuestas con datos faltantes marcados
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (relevo de OpenCode, ya no disponible)
+- **Fase:** desarrollo
+- **Qué se pidió:** mostrar los flags `missing`/`uncertain` del módulo IA, corregir y aprobar las líneas, y carga manual si la IA falla, sin tocar el Layout (se pule en paralelo en #48).
+- **Qué produjo:** AC-34 en `specs/acceptance-criteria.md`; `src/web/extract-view.tsx` (fragmentos htmx: extraer, agregar línea, aprobar con validación en el servidor), formulario en `src/web/pages/new-quote.tsx`, `public/assets/extract.css` enlazada desde la página (no toca `app.css`), `extractDeps` exportado para no crear un segundo cliente OpenRouter; 11 pruebas en `tests/web/extract-view.test.ts` con el LLM simulado (commit rojo y luego verde).
+- **Decisiones:** los fragmentos responden 200 también en error porque htmx no muestra 4xx/5xx por defecto; "Aprobar" valida y confirma las líneas pero no guarda (no existe aún `POST /api/quotes`, #19/#20); el selector de producto ambiguo espera `buscar_producto` (#28) y mientras tanto el flag se muestra en el campo Producto, editable.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD y verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** ninguno relevante; el worktree nuevo no tenía `node_modules` y las pruebas fallaban por `hono/utils/cookie` hasta correr `bun install`.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 30 minutos

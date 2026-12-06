@@ -1,18 +1,32 @@
-import { EmptyState, PageHeader, PendingPill } from "../components";
-import { PlusIcon } from "../icons";
+import { PageHeader } from "../components";
 
 export const NewQuotePage = () => (
   <>
+    {/* Hoja propia de esta vista: no toca app.css mientras se pule el layout (#48). */}
+    <link rel="stylesheet" href="/assets/extract.css" />
     <PageHeader
       title="Nueva cotización"
-      lead="Captura el pedido en la visita y revísalo antes de enviarlo."
+      lead="Escribe o dicta el pedido como lo dirías en la visita; luego revisa cada línea."
     />
-    <EmptyState icon={<PlusIcon />} title="La captura del pedido llega en la siguiente etapa">
-      <PendingPill />
-      <p>
-        Aquí podrás dictar o escribir el pedido, separarlo por ambiente y revisar las medidas en
-        centímetros.
-      </p>
-    </EmptyState>
+    <form
+      class="extract-form"
+      hx-post="/quotes/new/extract"
+      hx-target="#review"
+      hx-disabled-elt="find button"
+    >
+      <label for="order-text">Pedido</label>
+      <textarea
+        id="order-text"
+        name="text"
+        rows={5}
+        maxlength={2000}
+        required
+        placeholder="3 roller blackout de 1.80 x 2.10 para los cuartos"
+      />
+      <button type="submit" class="button button-primary">
+        Interpretar pedido
+      </button>
+    </form>
+    <div id="review" aria-live="polite" />
   </>
 );

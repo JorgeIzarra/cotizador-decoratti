@@ -154,9 +154,12 @@ describe("UI de extracción en la app", () => {
   const app = createApp({ db: fakeDb, secret: SECRET, secure: false });
 
   test("AC-34: /quotes/new muestra el formulario del pedido", async () => {
-    const cookie = (await serializeSigned("session", `${USER.id}.${Date.now() + 60_000}`, SECRET))
-      .split(";")[0];
-    const html = await (await app.request("/quotes/new", { headers: { Cookie: cookie ?? "" } })).text();
+    const cookie = (
+      await serializeSigned("session", `${USER.id}.${Date.now() + 60_000}`, SECRET)
+    ).split(";")[0];
+    const html = await (
+      await app.request("/quotes/new", { headers: { Cookie: cookie ?? "" } })
+    ).text();
 
     expect(html).toMatch(/<textarea[^>]*name="text"/);
     expect(html).toContain('hx-post="/quotes/new/extract"');
