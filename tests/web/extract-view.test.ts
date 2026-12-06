@@ -145,6 +145,119 @@ describe("UI de extracción", () => {
   });
 });
 
+const hidden = (html: string, name: string) =>
+  (inputTag(html, name).match(/value="([^"]*)"/)?.[1] ?? "").replaceAll("&quot;", '"');
+const review = (route: ReturnType<typeof view>, fields: [string, string][]) =>
+  route.request("/quotes/new/review", form(fields)).then((r) => r.text());
+
+describe("UI de extracción: revisión (PR #50)", () => {
+  test("AC-24: los flags de la IA se conservan tras un aprobar fallido", async () => {
+    const route = fixed(ac23);
+    const flags = hidden(await (await extract(route, "3 roller")).text(), "flags");
+    expect(flags).toContain("productId");
+
+    const html = await review(route, [...line({ widthCm: "" }), ["flags", flags]]);
+
+    expect(html).toContain("Sin coincidencia en el catálogo.");
+    expect(html).toContain("flag-uncertain");
+    expect(inputTag(html, "widthCm")).toContain('aria-invalid="true"');
+    // Los flags siguen viajando en el formulario re-renderizado.
+    expect(hidden(html, "flags")).toContain("Sin coincidencia en el catálogo.");
+  });
+
+  test("AC-24: un flag missing de la IA desaparece cuando se completa el campo", async () => {
+    const route = fixed(ac24);
+    const flags = hidden(await (await extract(route, "una cortina")).text(), "flags");
+
+    const html = await review(route, [...line({ heightCm: "" }), ["flags", flags]]);
+
+    expect(html).not.toContain("No mencionó el ancho");
+    expect(inputTag(html, "widthCm")).not.toContain("aria-invalid");
+  });
+
+  test("AC-34: flags o extra manipulados se descartan sin romper la aprobación", async () => {
+    const html = await review(fixed(ac23), [
+      ...line({ extra: '{"priceCents":1,"rail":"nope"' }),
+      ["flags", "no es JSON"],
+    ]);
+
+    expect(html).toContain("1 línea aprobada");
+    expect(html).not.toContain("priceCents");
+  });
+
+  test.each([["abc"], ["1.5"], ["0"], ["-2"], ["100001"]])(
+    "AC-34: medida inválida %p → campo marcado",
+    async (v) => {
+      const html = await review(fixed(ac23), line({ widthCm: v }));
+      expect(inputTag(html, "widthCm")).toContain('aria-invalid="true"');
+    },
+  );
+
+  test("AC-34: categoría fuera de la lista se ignora", async () => {
+    const html = await review(fixed(ac23), line({ category: "<b>x</b>" }));
+    expect(html).toContain("1 línea aprobada");
+    expect(html).not.toContain("<b>x");
+  });
+
+  test("AC-34: textos demasiado largos se marcan", async () => {
+    const html = await review(fixed(ac23), line({ notes: "n".repeat(501) }));
+    expect(inputTag(html, "notes")).toContain('aria-invalid="true"');
+  });
+
+  test("AC-34: más de 50 líneas → aviso y solo 50 líneas de vuelta", async () => {
+    const fields = Array.from({ length: 51 }, () => line()).flat();
+    const html = await review(fixed(ac23), fields);
+    expect(html).toContain("50");
+    expect(html).toContain('role="alert"');
+    expect(html).not.toContain("líneas aprobadas");
+    expect(html.match(/name="productQuery"/g)?.length).toBe(50);
+  });
+
+  test("AC-34: cambiar el producto limpia el productId oculto", async () => {
+    const html = await (await extract(fixed(ac23), "3 roller")).text();
+    expect(inputTag(html, "productQuery")).toMatch(/oninput="[^"]*productId[^"]*"/);
+  });
+
+  test("AC-26: un error inesperado también deja la carga manual (no 500)", async () => {
+    const route = createExtractView({
+      llm: async () => JSON.stringify(ac23),
+      resolve: async () => {
+        throw new Error("BD caída");
+      },
+    });
+
+    const res = await extract(route, "3 roller");
+
+    expect(res.status).toBe(200);
+    const html = await res.text();
+    expect(html).toContain('role="alert"');
+    expect(inputTag(html, "productQuery")).toContain('value=""');
+    expect(html).not.toContain("BD caída");
+  });
+
+  test("AC-34: el select de categoría anuncia su flag", async () => {
+    const json = structuredClone(ac23);
+    json.lines[0] = {
+      ...ac23.lines[0],
+      flags: [{ field: "category", kind: "uncertain", reason: "Dudosa" }],
+    } as never;
+    const html = await (await extract(fixed(json), "roller")).text();
+    const select = html.match(/<select[^>]*name="category"[^>]*>/)?.[0] ?? "";
+    expect(select).toContain("aria-describedby=");
+  });
+
+  test("AC-34: líneas numeradas y botones Quitar distinguibles", async () => {
+    const route = fixed(ac23);
+    const html = await review(route, [...line({ widthCm: "" }), ...line({ widthCm: "" })]);
+    expect(html).toContain("Línea 1");
+    expect(html).toContain("Línea 2");
+    expect(html).toContain('aria-label="Quitar línea 2"');
+
+    const added = await (await route.request("/quotes/new/line?n=3")).text();
+    expect(added).toContain("Línea 3");
+  });
+});
+
 describe("UI de extracción en la app", () => {
   const SECRET = "test-only-session-secret-0123456789";
   const USER: AuthUser = { id: crypto.randomUUID(), name: "Staff DEMO", role: "staff" };
@@ -164,6 +277,8 @@ describe("UI de extracción en la app", () => {
     expect(html).toMatch(/<textarea[^>]*name="text"/);
     expect(html).toContain('hx-post="/quotes/new/extract"');
     expect(html).toContain('maxlength="2000"');
+    expect(html).toContain("hx-indicator=");
+    expect(html).toContain("Interpretando");
   });
 
   test("AC-34: extraer sin sesión redirige a /login", async () => {
