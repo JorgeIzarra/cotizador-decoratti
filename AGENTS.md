@@ -65,9 +65,11 @@ Copilot (GitHub Copilot CLI) no lee `.claude/skills/` por sí solo: cuando traba
 | `bun run dev` | Servidor local |
 | `bun run check` | Biome + `tsc --noEmit` + pruebas |
 | `bun test` | Pruebas |
-| `bun run db:migrate` | Migraciones Drizzle (pendiente: issue #6) |
-| `docker compose up -d db` | PostgreSQL local (pendiente: issue #6) |
-*(Comandos confirmados con el scaffolding; los de BD llegan en el issue #6.)*
+| `docker compose up -d db` | PostgreSQL 16 local (`DB_PORT=5433` si ya hay un PostgreSQL nativo en 5432) |
+| `bun run db:generate` | Genera una migración desde `src/db/schema.ts` |
+| `bun run db:migrate` | Aplica las migraciones de `drizzle/` |
+| `bun run db:seed` | Seed mínimo [DEMO] (ajustes generales) |
+*(Comandos de BD confirmados en el issue #6.)*
 
 ## Skills del proyecto (`.claude/skills/`)
 `decoratti-pricing` · `git-agent-workflow` · `ai-dev-log` · `spec-first` · `llm-extraction` · `mcp-tool`

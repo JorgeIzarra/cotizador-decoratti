@@ -61,4 +61,4 @@
 ## Infraestructura
 | ID | Criterio | Estado |
 |---|---|---|
-| AC-32 | **Dado** el servidor en marcha, **cuando** se solicita `GET /health` sin sesión, **entonces** responde 200 con `{ ok: true }` (`db` = `unknown` hasta conectar la BD, issue #6). | ✅ |
+| AC-32 | **Dado** el servidor en marcha, **cuando** se solicita `GET /health` sin sesión, **entonces** responde 200 con `{ ok: true, db }`: `db` = `up` si PostgreSQL responde, `down` si no responde y `unknown` si no hay `DATABASE_URL` (#6). | ✅ |

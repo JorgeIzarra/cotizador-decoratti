@@ -139,6 +139,9 @@ erDiagram
 
 ## Restricciones clave
 - `CHECK (width_cm BETWEEN 1 AND 2000)`, `CHECK (products.list_price_cents >= 0)`, `CHECK (quantity > 0)`, `CHECK (total_cents >= 0)`, `CHECK (extra_discount_bp BETWEEN 0 AND 10000)`.
+- Además (migraciones `0000_initial` y `0001_money_nonneg_checks`): **todos** los montos y precios en centavos `>= 0` (incluidos `quotes.*_cents` y `quote_lines.extra_discount_cents`); `discount_groups.standard_bp <= max_bp` y ambos en 0–10000 (BR-06); `valid_until >= issued_at`; un producto `per_m2` exige `price_per_m2_cents`; los campos enumerados (`category`, `pricing_model`, `status`, `role`, `unit`, `kind`…) llevan `CHECK ... IN (...)`.
+- Una migración ya aplicada no se edita: los cambios van en una migración nueva (Drizzle no reaplica una migración registrada).
+- `jsonb` usa un tipo propio en `schema.ts` (cast `::text::jsonb`) porque con `Bun.SQL` el `jsonb` de Drizzle guarda los valores doblemente codificados.
 - `quote_lines.quote_id` con `ON DELETE CASCADE`. Productos y accesorios se desactivan, no se borran.
 - Cotización + líneas + avance de `next_quote_number` en **una transacción**.
 - Las tablas (`price_grids`) se validan con Zod al importar: anchos y altos crecientes, matriz rectangular, celdas ≥ 0 o null.
