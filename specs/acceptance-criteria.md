@@ -57,3 +57,8 @@
 |---|---|---|
 | AC-30 | Cada herramienta MCP responde según el contrato de `api.md` y rechaza precios o descuentos como entrada. | ⬜ |
 | AC-31 | Desde Telegram, un mensaje con el pedido devuelve un borrador con total y enlace al PDF. | ⬜ |
+
+## Infraestructura
+| ID | Criterio | Estado |
+|---|---|---|
+| AC-32 | **Dado** el servidor en marcha, **cuando** se solicita `GET /health` sin sesión, **entonces** responde 200 con `{ ok: true }` (`db` = `unknown` hasta conectar la BD, issue #6). | ✅ |

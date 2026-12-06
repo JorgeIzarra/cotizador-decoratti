@@ -20,7 +20,7 @@
 ## JSON
 | Método | Ruta | Cuerpo / respuesta |
 |---|---|---|
-| GET | `/health` | `{ ok: true, db: "up" }` |
+| GET | `/health` | `{ ok: true, db: "up" \| "unknown" }` — `unknown` mientras no haya BD (issue #6) |
 | POST | `/api/extract` | `{ text }` → `{ lines: ExtractedLine[] }` |
 | POST | `/api/quotes/preview` | `{ lines: LineInput[], zoneId, extraVisits }` → `QuoteTotals` (no guarda) |
 | POST | `/api/quotes` | crea borrador → `Quote` |

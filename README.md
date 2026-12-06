@@ -6,7 +6,7 @@ Aplicación web para que DECORATTI (persianas, cortinas, papel de protección so
 
 > **Nota:** los precios, descuentos y datos del negocio en este repo son **[DEMO]**. Los valores reales de DECORATTI no se publican (ADR-0003).
 
-Proyecto final de **Tópicos Especiales II** (UTP · FISC · 1GS-241 · II-2026) — Jorge Izarra. Desarrollado con multiagentes (Claude Code + OpenCode orquestados con Orca).
+Proyecto final de **Tópicos Especiales II** (UTP · FISC · 1GS-241 · II-2026) — Jorge Izarra. Desarrollado con multiagentes (Claude Code + OpenCode + GitHub Copilot CLI orquestados con Orca).
 
 ## Qué hace
 - Texto libre (o dictado del teclado) → **líneas de cotización estructuradas** con IA, marcando datos faltantes.
@@ -21,13 +21,11 @@ Bun · TypeScript · Hono · htmx · PostgreSQL · Drizzle · Zod · MCP SDK · 
 ## Empezar
 ```bash
 cp .env.example .env          # completa los valores (nunca subas .env)
-docker compose up -d db
 bun install
-bun run db:migrate && bun run db:seed
 bun run dev                   # http://localhost:3000
 bun run check                 # lint + tipos + pruebas
 ```
-[[PENDIENTE: confirmar comandos tras el issue de scaffolding]]
+La base de datos (`docker compose up -d db`, `bun run db:migrate`, `bun run db:seed`) llega con el issue #6; por ahora los scripts de BD responden "pendiente issue #6".
 
 ## Documentación
 | Documento | Contenido |

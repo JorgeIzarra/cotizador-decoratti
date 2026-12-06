@@ -1,5 +1,5 @@
 # CONTEXTO DEL PROYECTO — Cotizador inteligente DECORATTI
-> **Fuente única de verdad.** Todo agente (Claude Code, OpenCode) y todo humano lee este archivo antes de trabajar.
+> **Fuente única de verdad.** Todo agente (Claude Code, OpenCode, Copilot) y todo humano lee este archivo antes de trabajar.
 > Si algo aquí contradice otro documento, gana este archivo. Si una decisión cambia, se actualiza aquí primero y se anota en §12.
 > **Versión 2.1** — 2026-12-05. Incorpora la lista de precios real (dic. 2026) y las cotizaciones reales. **El repo es público: aquí no hay precios, descuentos ni datos de contacto reales** (ver D-26).
 
@@ -70,7 +70,7 @@
 ### Proceso
 | ID | Decisión |
 |---|---|
-| D-30 | **Claude Code** para lo complejo; **OpenCode + DeepSeek** (gratis) para lo básico; orquestados con **Orca** (Orca maneja ramas y worktrees). Revisión cruzada entre agentes en cada PR. |
+| D-30 | **Claude Code** para lo complejo; **OpenCode + DeepSeek** (gratis) para lo básico; **GitHub Copilot CLI** como revisor 2 y QA de apoyo; orquestados con **Orca** (Orca maneja ramas y worktrees). Revisión cruzada entre agentes en cada PR + segunda revisión de Copilot. |
 | D-31 | Skills externas: **Superpowers**, **Impeccable**, **Ponytail** (`lite`/`full`). Claude-Mem descartado. Skills propias: `decoratti-pricing`, `git-agent-workflow`, `ai-dev-log`, `spec-first`, `llm-extraction`, `mcp-tool`. |
 | D-32 | Estrategia de pruebas y CI de §10, aprobada. |
 | D-33 | La dueña probará la app antes del 16 (fase de feedback). |
@@ -82,17 +82,19 @@
 | Arquitecto / Planner | Claude Code | Specs, modelo de datos, ADRs, issues |
 | Backend dev | Claude Code | Motor de precios, API, BD, IA, MCP, Telegram, digitalización de la lista |
 | Reviewer | Claude Code ↔ OpenCode | Revisión cruzada de PRs |
-| QA | Claude Code (diseño) + OpenCode (casos) | Unitarias, propiedades, E2E |
+| Reviewer 2 | Copilot | Segunda revisión de todos los PRs |
+| QA | Claude Code (diseño) + OpenCode (casos) + Copilot (apoyo) | Unitarias, propiedades, E2E |
 | Frontend / UX | OpenCode | Vistas, responsive, Impeccable |
 | DevOps | OpenCode | CI, Dockerfile, despliegue |
 | Doc writer | OpenCode | README, CHANGELOG, AI log |
+| Tareas pequeñas | Copilot | Fixes acotados, casos de prueba, chores delegados |
 
 ## 5. Convenciones de Git
 Detalle en `.claude/skills/git-agent-workflow/SKILL.md`. Resumen:
 - `main` solo recibe PRs con CI en verde; Jorge hace squash merge.
-- Ramas: `human/<issue>-<slug>`, `agent/claude/<rol>/<issue>-<slug>`, `agent/opencode/<rol>/<issue>-<slug>`.
+- Ramas: `human/<issue>-<slug>`, `agent/claude/<rol>/<issue>-<slug>`, `agent/opencode/<rol>/<issue>-<slug>`, `agent/copilot/<rol>/<issue>-<slug>`.
 - Commits Conventional Commits en español + trailers `Agent:`, `Model:`, `Co-Authored-By:`.
-- Etiquetas: `agent:claude`, `agent:opencode`, `human`, `area:*`, `fase:*`, `blocked`.
+- Etiquetas: `agent:claude`, `agent:opencode`, `agent:copilot`, `human`, `area:*`, `fase:*`, `blocked`.
 
 ## 6. Plan de trabajo
 | Día | Fecha | Fase | Meta |
@@ -209,6 +211,7 @@ P-01 stack (D-22) · P-02 ITBMS al centavo (D-10) · P-03 cortinas de 2 paños (
 | 2026-12-05 | MongoDB como opción | PostgreSQL | Datos relacionales y dinero |
 | 2026-12-05 | Railway (pago) | Render gratis (D-25) | Costo cero; limitaciones aceptables para la demo |
 | 2026-12-05 | Claude-Mem propuesto | Descartado | Memoria fuera del repo; costo y telemetría |
+| 2026-12-05 | Dos agentes (Claude Code, OpenCode) | Tres: + **GitHub Copilot CLI** como revisor 2 y QA de apoyo (D-30) | Jorge tiene Copilot disponible en Orca; más revisión sin costo extra |
 
 ## 13. Registro de la sesión de planificación (2026-12-05)
 Resumen de las 31 preguntas y respuestas entre Jorge y Claude (detalle completo en `privado/CONTEXTO_v1_OBSOLETO.md`, fuera del repo porque contiene datos del negocio):

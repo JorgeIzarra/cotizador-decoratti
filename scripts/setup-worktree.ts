@@ -5,7 +5,10 @@ import { join } from "node:path";
 
 const porcelain = Bun.spawnSync(["git", "worktree", "list", "--porcelain"]).stdout.toString();
 // La primera entrada de `git worktree list` es siempre el checkout principal.
-const mainCheckout = porcelain.split("\n")[0]?.replace(/^worktree /, "").trim();
+const mainCheckout = porcelain
+  .split("\n")[0]
+  ?.replace(/^worktree /, "")
+  .trim();
 if (!mainCheckout) throw new Error("No se pudo ubicar el checkout principal con git worktree list");
 
 const source = join(mainCheckout, ".env");
