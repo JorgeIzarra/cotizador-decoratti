@@ -69,8 +69,15 @@ const editable = {
   validUntil: z.iso.date().optional(),
 };
 const createSchema = z.strictObject({ customer: customerSchema, ...editable });
+// PATCH del cliente: un campo omitido se conserva; null lo borra (salvo el nombre).
+const customerPatchSchema = z.strictObject({
+  name: text(200).optional(),
+  phone: text(50).nullable().optional(),
+  address: text(300).nullable().optional(),
+  taxId: text(50).nullable().optional(),
+});
 const updateSchema = z.strictObject({
-  customer: customerSchema.optional(),
+  customer: customerPatchSchema.optional(),
   ...editable,
   lines: editable.lines.optional(),
 });
@@ -274,7 +281,15 @@ export async function getQuote(database: Db, id: string, today: string) {
   return { ...row.quotes, customer: row.customers, lines };
 }
 
-export async function listQuotes(database: Db, status: QuoteStatus | undefined, today: string) {
+export const MAX_LIST = 200;
+
+/** Historial, más reciente primero; `limit` entre 1 y MAX_LIST. */
+export async function listQuotes(
+  database: Db,
+  status: QuoteStatus | undefined,
+  today: string,
+  limit = 50,
+) {
   await expireDue(database, today);
   return database
     .select({
@@ -289,7 +304,8 @@ export async function listQuotes(database: Db, status: QuoteStatus | undefined, 
     .from(quotes)
     .innerJoin(customers, eq(quotes.customerId, customers.id))
     .where(status ? eq(quotes.status, status) : undefined)
-    .orderBy(desc(quotes.number));
+    .orderBy(desc(quotes.number))
+    .limit(Math.min(limit, MAX_LIST));
 }
 
 /** Solo el borrador se edita (BR-12); las líneas nuevas se recalculan con el catálogo vigente. */
@@ -310,14 +326,11 @@ export async function updateQuote(database: Db, id: string, input: unknown, toda
       .where(eq(quotes.id, id))
       .for("update");
     if (locked?.status !== "draft") throw invalidState(locked?.status ?? "inexistente");
-    checkValidUntil(data.validUntil, locked.issuedAt);
-    if (data.customer) {
-      const { phone = null, address = null, taxId = null, name } = data.customer;
-      await tx
-        .update(customers)
-        .set({ name, phone, address, taxId })
-        .where(eq(customers.id, current.customerId));
-    }
+    // Ni antes de la emisión ni antes de hoy: no se puede editar una vigencia ya vencida.
+    checkValidUntil(data.validUntil, locked.issuedAt > today ? locked.issuedAt : today);
+    // Drizzle omite las claves undefined: solo cambia lo enviado.
+    if (data.customer && Object.keys(data.customer).length)
+      await tx.update(customers).set(data.customer).where(eq(customers.id, current.customerId));
     if (lines) {
       await tx.delete(quoteLines).where(eq(quoteLines.quoteId, id));
       await tx.insert(quoteLines).values(lines.map((l) => ({ ...l, quoteId: id })));
@@ -359,7 +372,12 @@ export async function requote(database: Db, id: string, userId: string, today: s
     database,
     userId,
     {
-      customer: { ...old.customer, id: undefined },
+      customer: {
+        name: old.customer.name,
+        phone: old.customer.phone,
+        address: old.customer.address,
+        taxId: old.customer.taxId,
+      },
       lines: parse(z.array(lineSchema), lines),
       sourceText: old.sourceText,
       zoneId: old.zoneId,

@@ -35,7 +35,7 @@
 | POST | `/api/extract` | `{ text }` (1–2000 caracteres) → `{ lines: ExtractedLine[] }`; 400 `VALIDATION_ERROR` si el cuerpo no es válido; 503 `AI_UNAVAILABLE` si el LLM falla, se agota el timeout (20 s) o devuelve dos respuestas inválidas (se reintenta 1 vez con el error de Zod) → carga manual. `productId` lo resuelve el código, nunca el LLM; `quantity`, `widthCm`, `heightCm` en `null` llevan flag `missing`. Requiere sesión. |
 | POST | `/api/quotes/preview` | `{ lines: LineInput[], zoneId, extraVisits }` → `QuoteTotals` (no guarda) |
 | POST | `/api/quotes` | `{ customer, lines: QuoteLineInput[], zoneId?, extraVisits?, sourceText?, validUntil? }` → 201 `Quote` (borrador con número, ver "Cotizaciones (#19)") |
-| GET | `/api/quotes?status=` | `{ quotes: QuoteSummary[] }` (más reciente primero) |
+| GET | `/api/quotes?status=&limit=` | `{ quotes: QuoteSummary[] }` (más reciente primero; `limit` 1–200, por defecto 50) |
 | GET | `/api/quotes/:id` | `Quote` |
 | PATCH | `/api/quotes/:id` | `{ customer?, lines?, zoneId?, extraVisits?, sourceText?, validUntil? }` → `Quote`; solo `draft`, si no 409 `INVALID_STATE` |
 | POST | `/api/quotes/:id/status` | `{ status: "sent" \| "accepted" \| "rejected" }` → `Quote`; transición inválida → 409 `INVALID_STATE` |
@@ -45,9 +45,11 @@
 ## Cotizaciones (#19)
 - **El servidor nunca confía en el cliente:** los esquemas Zod son estrictos (un campo desconocido como `unitPriceCents`, `description` o `manualPriceCents` → 400 `VALIDATION_ERROR`); cada `productId` y `accessoryIds` se vuelve a buscar en el catálogo **activo** (`loadCatalog`) y todo monto sale de `priceLine`. Un id inexistente o inactivo → 400 `VALIDATION_ERROR` con `details.line`. La descripción la arma el servidor. El usuario sale de la sesión.
 - `QuoteLineInput` = `LineInput` del motor (`src/domain/pricing`) + `room`: `{ productId, quantity?, widthCm?, heightCm?, pieces?, motorized?, valance?, twoWay?, accessoryIds?, extraDiscountBp?, room? }`; medidas enteras 1–2000 cm, 1–50 líneas. Producto `per_m2` sin `pieces`: se toman `quantity` piezas de `widthCm × heightCm`. Difiere del `LineInput` de abajo (`motorId`, `profileMeters`, `uninstall`, `manualPriceCents` no existen aún) [[PENDIENTE: precio manual (AC-03) y perfiles/desinstalación]].
-- `customer`: `{ name, phone?, address?, taxId? }`. Errores del motor → 422 con su código (`DISCOUNT_ABOVE_MAX` lleva `details.maxAllowedBp` y `details.line`).
+- `customer`: `{ name, phone?, address?, taxId? }`. En `PATCH` todos son opcionales: un campo **omitido se conserva** y `null` lo **borra** (`phone`, `address`, `taxId`; el nombre no se puede borrar). `validUntil` en `PATCH` no puede quedar antes de la emisión ni de hoy (Panamá). Errores del motor → 422 con su código (`DISCOUNT_ABOVE_MAX` lleva `details.maxAllowedBp` y `details.line`).
 - Totales (BR-08, BR-09): `quoteTotals` del motor con `zones.surcharge_cents` de `zoneId` (`null` = sin zona; inexistente → 400 `VALIDATION_ERROR`), `extraVisits` (entero 0–100) y `settings.itbms_bp` / `settings.visit_price_cents` leídos de la BD. Editar zona o visitas de un borrador recalcula los totales sin tocar las líneas congeladas. Re-cotizar conserva zona y visitas.
-- Vencimiento y numeración: BR-11 y BR-13.
+- Vencimiento y numeración: BR-11 y BR-13. Índice parcial `quotes_due_idx (status, valid_until) WHERE status IN ('draft','sent')` para el vencimiento en cada lectura.
+- [[PENDIENTE: permisos por rol o propietario sobre las cotizaciones; hoy cualquier usuario con sesión ve y edita todas.]]
+- [[PENDIENTE: re-cotizar dos veces la misma cotización vencida crea dos cotizaciones nuevas; no hay enlace `requoted_from` ni bloqueo.]]
 
 ## Tipos clave
 ```ts

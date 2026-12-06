@@ -230,3 +230,4 @@
 - **Entorno:** con el `.env` del worktree (`localhost`) Bun resuelve `::1` y las pruebas de BD se **saltan en silencio**; se corrió con `DATABASE_URL=…@127.0.0.1:5433/…`.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 60 minutos
+- **Segunda revisión del PR #57 atendida** (y el P2 de Codex, mismo hallazgo): `PATCH` de cliente ya no borra en silencio los campos omitidos (omitido = se conserva, `null` = se borra); historial con `limit` (1–200) y migración `0003_quotes_due_index` con índice parcial para `expireDue`; `validUntil` en `PATCH` no antes de hoy (Panamá); re-cotizar copia solo nombre, teléfono, dirección y RUC; `beforeAll` con 30 s; dos `[[PENDIENTE]]` en api.md (permisos por rol/propietario y re-cotizar dos veces). TDD: rojo y luego verde. ~20 minutos.

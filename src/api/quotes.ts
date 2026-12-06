@@ -6,6 +6,7 @@ import {
   createQuote,
   getQuote,
   listQuotes,
+  MAX_LIST,
   QuoteError,
   requote,
   statusSchema,
@@ -35,10 +36,15 @@ export function createQuotes(db: typeof defaultDb, today: () => string = () => t
     c.json(await createQuote(db, c.get("user").id, await body(c), today()), 201),
   );
   route.get("/api/quotes", async (c) => {
-    const status = c.req.query("status");
-    const parsed = statusSchema.optional().safeParse(status || undefined);
+    const parsed = z
+      .object({
+        status: statusSchema.optional(),
+        limit: z.coerce.number().int().min(1).max(MAX_LIST).optional(),
+      })
+      .safeParse({ status: c.req.query("status") || undefined, limit: c.req.query("limit") });
     if (!parsed.success) throw invalid();
-    return c.json({ quotes: await listQuotes(db, parsed.data, today()) });
+    const { status, limit } = parsed.data;
+    return c.json({ quotes: await listQuotes(db, status, today(), limit) });
   });
   route.get("/api/quotes/:id", async (c) => c.json(await getQuote(db, c.req.param("id"), today())));
   route.patch("/api/quotes/:id", async (c) =>
