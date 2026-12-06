@@ -19,6 +19,7 @@ const accessory = (id: string) => {
   if (!a) throw new Error(`fixture sin accesorio ${id}`);
   return a;
 };
+const piece = (widthCm: number, heightCm: number) => ({ widthCm, heightCm });
 const errorCode = (fn: () => unknown) => {
   try {
     fn();
@@ -85,9 +86,14 @@ describe("modelo grid (BR-02)", () => {
     );
   });
 
-  test("tabla en metros (toldos) compara en cm", () => {
+  test("toldos: entrada en cm contra tabla en metros (D-11)", () => {
     expect(gridListPrice(grids, "awning-demo", 200, 150)).toBe(30000);
     expect(gridListPrice(grids, "awning-demo", 201, 151)).toBe(46000);
+    // 2.55 m × 100 en float da 254.99…: 255 cm debe caer en la fila 2.55 m, no fuera de rango
+    expect(gridListPrice(grids, "awning-demo", 200, 255)).toBe(35000);
+    expect(errorCode(() => gridListPrice(grids, "awning-demo", 200, 256))).toBe(
+      "MEASURE_OUT_OF_RANGE",
+    );
     expect(errorCode(() => gridListPrice(grids, "awning-demo", 401, 150))).toBe(
       "MEASURE_OUT_OF_RANGE",
     );
@@ -126,7 +132,7 @@ describe("Ripple Fold (BR-02, tabla derivada)", () => {
 
 describe("modelo per_m2 (BR-03)", () => {
   test("AC-07: papel solar de 50 × 60 cm se cobra 1.00 m²", () => {
-    expect(perM2Price(product("film-demo"), 50, 60)).toEqual({
+    expect(perM2Price(product("film-demo"), [piece(50, 60)])).toEqual({
       areaCm2: 3000,
       chargedAreaCm2: 10000,
       quantityHundredthsM2: 100,
@@ -135,24 +141,52 @@ describe("modelo per_m2 (BR-03)", () => {
   });
 
   test("AC-07: área igual al mínimo se cobra tal cual", () => {
-    expect(perM2Price(product("film-demo"), 100, 100).quantityHundredthsM2).toBe(100);
+    expect(perM2Price(product("film-demo"), [piece(100, 100)]).quantityHundredthsM2).toBe(100);
   });
 
-  test("AC-07: malla de 2.35 m² → cantidad 2.35 e importe 2.35 × precio/m² al centavo", () => {
-    // 2.35 × 12.33 = 28.9755 → 28.98
-    const r = perM2Price(product("mesh-demo"), 235, 100);
-    expect(r.quantityHundredthsM2).toBe(235);
-    expect(r.amountCents).toBe(2898);
+  test("AC-07: malla de 5.35 m² → cantidad 5.35 e importe 5.35 × precio/m² al centavo", () => {
+    // 5.35 × 12.33 = 65.9655 → 65.97
+    const r = perM2Price(product("mesh-demo"), [piece(535, 100)]);
+    expect(r.quantityHundredthsM2).toBe(535);
+    expect(r.amountCents).toBe(6597);
+  });
+
+  test("AC-07: malla de 2.35 m² se cobra el mínimo de 4.00 m² (D-06)", () => {
+    const r = perM2Price(product("mesh-demo"), [piece(235, 100)]);
+    expect(r.quantityHundredthsM2).toBe(400);
+    expect(r.amountCents).toBe(4932);
+  });
+
+  test("AC-07: malla de exactamente 4 m² se cobra 4.00 m²", () => {
+    expect(perM2Price(product("mesh-demo"), [piece(200, 200)]).quantityHundredthsM2).toBe(400);
+  });
+
+  test("AC-07: varias piezas en una línea suman sus áreas", () => {
+    // 3.00 m² + 1.50 m² = 4.50 m²
+    const r = perM2Price(product("mesh-demo"), [piece(300, 100), piece(150, 100)]);
+    expect(r.areaCm2).toBe(45000);
+    expect(r.quantityHundredthsM2).toBe(450);
+  });
+
+  test("AC-07: el mínimo se aplica a la suma de las piezas (provisional P-25)", () => {
+    // dos papeles de 0.30 m² = 0.60 m² → 1.00 m² (no 2 × 1.00)
+    const r = perM2Price(product("film-demo"), [piece(50, 60), piece(50, 60)]);
+    expect(r.areaCm2).toBe(6000);
+    expect(r.quantityHundredthsM2).toBe(100);
   });
 
   test("AC-07: la cantidad en m² redondea half-up a 0.01", () => {
     // 201 × 50 = 10050 cm² = 1.005 m² → 1.01 ; 773 × 13 = 10049 cm² → 1.00
-    expect(perM2Price(product("mesh-demo"), 201, 50).quantityHundredthsM2).toBe(101);
-    expect(perM2Price(product("mesh-demo"), 773, 13).quantityHundredthsM2).toBe(100);
+    expect(perM2Price(product("film-demo"), [piece(201, 50)]).quantityHundredthsM2).toBe(101);
+    expect(perM2Price(product("film-demo"), [piece(773, 13)]).quantityHundredthsM2).toBe(100);
+  });
+
+  test("línea per_m2 sin piezas → INVALID_MEASURE", () => {
+    expect(errorCode(() => perM2Price(product("mesh-demo"), []))).toBe("INVALID_MEASURE");
   });
 
   test("producto per_m2 sin precio por m² es un error de catálogo", () => {
-    expect(() => perM2Price(product("roller-demo"), 100, 100)).toThrow("roller-demo");
+    expect(() => perM2Price(product("roller-demo"), [piece(100, 100)])).toThrow("roller-demo");
   });
 });
 
@@ -181,12 +215,16 @@ describe("medidas inválidas (frontera de confianza)", () => {
   });
 
   test.each(invalid)("per_m2 rechaza ancho o alto %p con INVALID_MEASURE", (bad) => {
-    expect(errorCode(() => perM2Price(product("film-demo"), bad, 100))).toBe("INVALID_MEASURE");
-    expect(errorCode(() => perM2Price(product("film-demo"), 100, bad))).toBe("INVALID_MEASURE");
+    expect(errorCode(() => perM2Price(product("film-demo"), [piece(bad, 100)]))).toBe(
+      "INVALID_MEASURE",
+    );
+    expect(
+      errorCode(() => perM2Price(product("film-demo"), [piece(100, 100), piece(100, bad)])),
+    ).toBe("INVALID_MEASURE");
   });
 
   test("1 cm es la medida válida mínima", () => {
     expect(gridListPrice(grids, "roller-demo", 1, 1)).toBe(4000);
-    expect(perM2Price(product("film-demo"), 1, 1).quantityHundredthsM2).toBe(100);
+    expect(perM2Price(product("film-demo"), [piece(1, 1)]).quantityHundredthsM2).toBe(100);
   });
 });

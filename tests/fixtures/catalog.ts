@@ -64,7 +64,7 @@ export const demoCatalog: Catalog = {
       name: "Malla Demo",
       pricingModel: "per_m2",
       pricePerM2Cents: 1233,
-      // [[PENDIENTE: P-23 área mínima de mallas]] — sin mínimo mientras tanto
+      minAreaCm2: 40000,
       includesInstallation: true,
       discountGroupId: "dg-mesh",
       active: true,
@@ -107,8 +107,8 @@ export const demoCatalog: Catalog = {
     "awning-demo": {
       productId: "awning-demo",
       unit: "meter",
-      widths: [200, 300, 400],
-      heights: [150, 250],
+      widths: [2, 3, 4],
+      heights: [1.5, 2.55],
       cells: [
         [30000, 40000, 50000],
         [35000, 46000, 57000],
