@@ -59,6 +59,7 @@ describe("layout base", () => {
       expect(html).toMatch(/<script src="\/assets\/htmx\.min\.js" integrity="sha384-[^"]+"/);
       expect(html).toContain('<script src="/assets/app.js" defer');
       expect(html).toMatch(/<p[^>]*id="anuncio"[^>]*aria-live="polite"/);
+      expect(html).toMatch(/<p[^>]*id="anuncio"[^>]*hx-preserve="true"/);
       expect(html).toContain('href="/assets/app.css"');
       expect(html).toMatch(new RegExp(`<a[^>]*href="${page.path}"[^>]*aria-current="page"`));
       expect(html.split("<h1").length - 1).toBe(1);
@@ -93,6 +94,19 @@ describe("layout base", () => {
     }
   });
 
+  test("AC-33: /assets no sirve archivos fuera de public/ (traversal codificado)", async () => {
+    for (const path of [
+      "/assets/..%2F..%2Fpackage.json",
+      "/assets/..%2f..%2fsrc%2fapp.ts",
+      "/assets/%2e%2e%2F%2e%2e%2Fpackage.json",
+    ]) {
+      const res = await app.request(path);
+
+      expect(res.status).toBe(404);
+      expect(await res.text()).not.toContain("cotizador-decoratti");
+    }
+  });
+
   test("AC-33: htmx se sirve local y su integrity coincide con el archivo", async () => {
     const page = await (await app.request("/", await withSession())).text();
     const integrity = page.match(/src="\/assets\/htmx\.min\.js" integrity="([^"]+)"/)?.[1];
@@ -108,6 +122,7 @@ describe("layout base", () => {
 
     expect(js.status).toBe(200);
     expect(code).toContain("htmx:afterSettle");
+    expect(code).toContain("htmx:historyRestore");
     expect(code).toContain("contenido");
     expect(code).toContain(".focus(");
     expect(code).toContain("anuncio");
@@ -141,20 +156,44 @@ describe("layout base", () => {
     expect(html).not.toContain("aria-current");
   });
 
-  test("AC-33: un 404 bajo /api responde JSON", async () => {
-    const res = await app.request("/api/no-existe", await withSession());
+  for (const path of ["/api/no-existe", "/mcp", "/mcp/no-existe"]) {
+    test(`AC-33: un 404 en ${path} responde JSON`, async () => {
+      const res = await app.request(path, await withSession());
+
+      expect(res.status).toBe(404);
+      expect(await res.json()).toEqual({
+        error: { code: "NOT_FOUND", message: "No encontrado" },
+      });
+    });
+  }
+
+  test("AC-33: un 404 bajo /assets sin sesión usa el shell sin navegación", async () => {
+    const res = await app.request("/assets/no-existe.css");
+    const html = await res.text();
 
     expect(res.status).toBe(404);
-    expect(await res.json()).toEqual({
-      error: { code: "NOT_FOUND", message: "No encontrado" },
-    });
+    expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+    expect(html).toContain("<h1>Página no encontrada</h1>");
+    expect(html).toContain('href="/assets/app.css"');
+    expect(html).not.toContain('class="tabbar"');
   });
 
-  test("AC-33: un 404 bajo /assets sin sesión no muestra la navegación", async () => {
-    const res = await app.request("/assets/no-existe.css");
+  test("AC-33: con hx-boost htmx hace swap de 403 y 404 (htmx-config)", async () => {
+    const html = await (await app.request("/", await withSession())).text();
+    const content = html.match(/<meta name="htmx-config" content="([^"]+)"/)?.[1] ?? "{}";
+    const { responseHandling } = JSON.parse(content.replaceAll("&quot;", '"')) as {
+      responseHandling: { code: string; swap: boolean; error?: boolean }[];
+    };
+    // Igual que htmx: gana la primera regla cuyo código coincide con el estado.
+    const rule = (status: number) =>
+      responseHandling.find(({ code }) => new RegExp(code).test(String(status)));
 
-    expect(res.status).toBe(404);
-    expect(await res.text()).not.toContain('class="tabbar"');
+    expect(rule(204)?.swap).toBe(false);
+    for (const status of [200, 302, 403, 404]) expect(rule(status)?.swap).toBe(true);
+    for (const status of [401, 422, 500]) {
+      expect(rule(status)?.swap).toBe(false);
+      expect(rule(status)?.error).toBe(true);
+    }
   });
 
   test("AC-33: login y sin permiso usan el shell con estilos y sin navegación", async () => {
