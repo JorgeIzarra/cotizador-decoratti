@@ -46,7 +46,7 @@
 | D-08 | Recargo por **zona** de instalación (Ciudad de Panamá base; Panamá Oeste, Colón, Interior con recargo, montos pendientes P-06). Primera visita de medición **gratis**; adicionales con costo (P-06). |
 | D-09 | Montos **al centavo** (redondeo half-up), como en sus cotizaciones reales. **No** se redondea al dólar. Dinero en centavos enteros en el código. |
 | D-10 | **ITBMS 7 %** al final, sobre el subtotal, redondeado al centavo. Los precios del catálogo no incluyen ITBMS. |
-| D-11 | Medidas de entrada en **centímetros**, también en toldos; el sistema convierte a pulgadas/metros solo para buscar en las tablas (las de toldos se guardan en metros, como en la lista). |
+| D-11 | Medidas de entrada en **centímetros**, también en toldos; el sistema convierte a pulgadas solo para buscar en las tablas. Las tablas de toldos vienen en metros en la lista y se guardan en **cm enteros** (sin float en medidas). |
 | D-12 | Vigencia por defecto **15 días** (nuevo: sus cotizaciones actuales no la muestran). |
 | D-13 | Términos reales: abono **60 %** no reembolsable; saldo **40 %** el día de la instalación con conformidad; descargo por daños estructurales, desniveles, refuerzos, filtraciones y salidas eléctricas; garantía **1 año**; inspección por mal uso **$25** + reparación; entrega **7 días hábiles** rollers, **15** cortinas. |
 | D-14 | Cada línea del PDF: "Suministro e instalación de …" + medidas en la descripción + un **precio unitario único** (el desglose queda guardado internamente). Cantidad en piezas o en **m²** según el producto. Columna de descuento si aplica. |
@@ -214,7 +214,7 @@ P-01 stack (D-22) · P-02 ITBMS al centavo (D-10) · P-03 cortinas de 2 paños (
 | 2026-12-05 | Claude-Mem propuesto | Descartado | Memoria fuera del repo; costo y telemetría |
 | 2026-12-05 | Squash merge | **Merge commit**, ramas conservadas | Squash perdía los commits por agente, sus trailers y la secuencia TDD que se evalúan |
 | 2026-12-05 | Dos agentes (Claude Code, OpenCode) | Tres: + **GitHub Copilot CLI** como revisor 2 y QA de apoyo (D-30) | Jorge tiene Copilot disponible en Orca; más revisión sin costo extra |
-| 2026-12-05 | Mallas sin área mínima definida (P-23); tablas de toldos en cm | Mallas: mínimo **4 m²**; piezas de una línea de m² suman áreas; toldos: entrada en cm y tabla en metros (D-06, D-11) | Respuestas de la dueña |
+| 2026-12-05 | Mallas sin área mínima definida (P-23); tablas de toldos en cm | Mallas: mínimo **4 m²**; piezas de una línea de m² suman áreas; toldos: entrada en cm y tabla guardada en cm enteros (D-06, D-11) | Respuestas de la dueña; sin float en medidas (AGENTS.md) |
 
 ## 13. Registro de la sesión de planificación (2026-12-05)
 Resumen de las 31 preguntas y respuestas entre Jorge y Claude (detalle completo en `privado/CONTEXTO_v1_OBSOLETO.md`, fuera del repo porque contiene datos del negocio):

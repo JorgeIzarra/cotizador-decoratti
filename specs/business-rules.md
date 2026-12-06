@@ -19,9 +19,9 @@ Los productos pueden tener **variantes** (tela/color/tonalidad) solo descriptiva
 Los productos no se borran: se desactivan.
 
 ## BR-02 Modelo `grid` (tabla ancho × alto)
-- La tabla tiene una lista ordenada de **anchos** y de **altos** (en pulgadas o en metros) y una celda de **precio de lista** por combinación; una celda vacía = medida no fabricable.
+- La tabla tiene una lista ordenada de **anchos** y de **altos** (en pulgadas o en **cm enteros**; las de toldos vienen en metros en la lista y se convierten a cm al importar) y una celda de **precio de lista** por combinación; una celda vacía = medida no fabricable.
 - Las medidas de entrada son centímetros **enteros ≥ 1** (vienen de la dueña o de la IA); cero, negativos, decimales o NaN → error `INVALID_MEASURE` (aplica también a `per_m2`).
-- Conversión desde cm: pulgadas = cm / 2.54; metros = cm / 100. Para evitar float se compara en enteros (`cm × 100` contra `pulgadas × 254`; `cm` contra `round(metros × 100)`). Los toldos también se ingresan en cm; su tabla se guarda en metros (D-11).
+- Conversión desde cm: pulgadas = cm / 2.54; metros = cm / 100. Para evitar float se compara en enteros (`cm × 100` contra `pulgadas × 254`; en tablas en cm, `cm` contra `cm`). Los toldos también se ingresan en cm (D-11).
 - Selección **provisional** [[P-16]]: se toma la **menor columna ≥ ancho** y la **menor fila ≥ alto**.
 - Si la medida supera el máximo de la tabla → error `MEASURE_OUT_OF_RANGE`; si la celda está vacía → `MEASURE_NOT_AVAILABLE`. La dueña puede entonces cargar un precio manual en la línea (queda marcado `manual_price`).
 - **Ripple Fold** = precio de la tabla **Hotelero** de la misma colección **+ recargo %** configurable (tabla derivada: `derived_from` + `derived_markup_bp`).
@@ -33,6 +33,8 @@ Los productos no se borran: se desactivan.
 - En la cotización la **cantidad se expresa en m²** con 2 decimales (redondeo half-up a 0.01 m²) y el precio unitario es el precio por m² (como en sus cotizaciones de malla).
 
 ## BR-04 Modelo `fixed` y accesorios
+Un producto con modelo `fixed` cobra su `list_price_cents` (centavos enteros ≥ 0); los accesorios `fixed` también. Por tramo y por metro lineal no son fijos.
+
 | Accesorio | Precio | Aplica a |
 |---|---|---|
 | Cenefa | **Por tramo del ancho del roller** (36", 48", 60" … 192"): se toma el menor tramo ≥ ancho | Rollers |

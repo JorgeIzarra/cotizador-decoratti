@@ -27,6 +27,7 @@ erDiagram
     text name "Línea Paris, Velo Liso – Riel Grabber, Summer Glass AP0580..."
     text pricing_model "grid | per_m2 | fixed"
     int price_per_m2_cents "si per_m2"
+    int list_price_cents "si fixed"
     int min_area_cm2 "si per_m2 (papel: 10000)"
     bool includes_installation "papel y mallas: true"
     text install_service_code "servicio por defecto (manual)"
@@ -37,8 +38,8 @@ erDiagram
   }
   price_grids {
     uuid product_id PK, FK
-    text unit "inch | meter"
-    jsonb widths "ej. [30,35,40,...] (pulgadas) o [2, 2.5, 3,...] (metros para toldos)"
+    text unit "inch | cm"
+    jsonb widths "ej. [30,35,40,...] (pulgadas) o [200, 250, 300,...] (cm enteros para toldos)"
     jsonb heights "idem"
     jsonb cells "matriz alto × ancho de centavos; null = no fabricable"
     text derived_from "product_id base (Ripple Fold = Hotelero)"
@@ -137,7 +138,7 @@ erDiagram
 ```
 
 ## Restricciones clave
-- `CHECK (width_cm BETWEEN 1 AND 2000)`, `CHECK (quantity > 0)`, `CHECK (total_cents >= 0)`, `CHECK (extra_discount_bp BETWEEN 0 AND 10000)`.
+- `CHECK (width_cm BETWEEN 1 AND 2000)`, `CHECK (products.list_price_cents >= 0)`, `CHECK (quantity > 0)`, `CHECK (total_cents >= 0)`, `CHECK (extra_discount_bp BETWEEN 0 AND 10000)`.
 - `quote_lines.quote_id` con `ON DELETE CASCADE`. Productos y accesorios se desactivan, no se borran.
 - Cotización + líneas + avance de `next_quote_number` en **una transacción**.
 - Las tablas (`price_grids`) se validan con Zod al importar: anchos y altos crecientes, matriz rectangular, celdas ≥ 0 o null.
