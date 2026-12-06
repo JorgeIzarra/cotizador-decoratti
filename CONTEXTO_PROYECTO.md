@@ -129,7 +129,7 @@ Detalle en `.claude/skills/git-agent-workflow/SKILL.md`. Resumen:
 | P-09 | Cuenta de Render (gratis, con GitHub) — Jorge la está creando | Jorge | Día 6 |
 | P-16 | Si la medida cae entre dos columnas/filas, ¿se toma la **siguiente mayor**? ¿Qué hacer si pasa del máximo de la tabla? | Dueña | Día 2 |
 | P-17 | Explicar 2–3 cotizaciones (ejemplos concretos en `privado/`: ¿qué línea, descuento, cenefa, instalación?) → base de los **casos dorados** con la lista de diciembre | Dueña | Día 3 |
-| P-18 | ¿El descuento máximo se mide sobre el precio de lista? ¿El descuento adicional de la cotización se acumula sobre el estándar hasta ese máximo? | Dueña | Día 2 |
+| P-18 | ¿El descuento máximo se mide sobre el precio de lista? ¿El descuento adicional de la cotización se acumula sobre el estándar hasta ese máximo? *(Resuelto 2026-12-06 por Jorge: la instalación no lleva descuento adicional. Sigue abierto: confirmar la fórmula del tope y los porcentajes reales.)* | Dueña | Día 2 |
 | P-20 | Telas Unica, Daytona, Fresno, Quebec, Rokku…: ¿a qué línea de roller de la tabla pertenece cada una? ¿O solo se usan con el precio por m²? | Dueña | Día 2 |
 | P-22 | Número inicial de cotización (¿#3056?) y nombre de la vendedora | Dueña | Día 4 |
 | P-23 | Toldos: ¿tienen descuento estándar o solo máximo? *(mallas: resuelto, ver D-06)* | Dueña | Día 3 |
@@ -212,6 +212,7 @@ P-01 stack (D-22) · P-02 ITBMS al centavo (D-10) · P-03 cortinas de 2 paños (
 | 2026-12-05 | MongoDB como opción | PostgreSQL | Datos relacionales y dinero |
 | 2026-12-05 | Railway (pago) | Render gratis (D-25) | Costo cero; limitaciones aceptables para la demo |
 | 2026-12-05 | Claude-Mem propuesto | Descartado | Memoria fuera del repo; costo y telemetría |
+| 2026-12-06 | Descuento adicional sobre el subtotal con instalación (BR-07) | La instalación se cobra a lista, sin descuento adicional (BR-05 gana; P-18 parcial) | Decisión de Jorge en la revisión del PR #51 |
 | 2026-12-06 | Solo Jorge hace los merges | Jorge decide; ejecuta él o el coordinador a su pedido, indicándolo en el mensaje del merge; dos revisiones con veredicto explícito | Ahorra clics sin ocultar quién decide ni quién ejecuta |
 | 2026-12-05 | Squash merge | **Merge commit**, ramas conservadas | Squash perdía los commits por agente, sus trailers y la secuencia TDD que se evalúan |
 | 2026-12-05 | Dos agentes (Claude Code, OpenCode) | Tres: + **GitHub Copilot CLI** como revisor 2 y QA de apoyo (D-30) | Jorge tiene Copilot disponible en Orca; más revisión sin costo extra |
