@@ -61,9 +61,9 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 | `bun run dev` | Servidor local |
 | `bun run check` | Biome + `tsc --noEmit` + pruebas |
 | `bun test` | Pruebas |
-| `bun run db:migrate` | Migraciones Drizzle |
-| `docker compose up -d db` | PostgreSQL local |
-*(Se crean en el issue de scaffolding; si un comando no existe aún, no lo inventes.)*
+| `bun run db:migrate` | Migraciones Drizzle (pendiente: issue #6) |
+| `docker compose up -d db` | PostgreSQL local (pendiente: issue #6) |
+*(Comandos confirmados con el scaffolding; los de BD llegan en el issue #6.)*
 
 ## Skills del proyecto (`.claude/skills/`)
 `decoratti-pricing` · `git-agent-workflow` · `ai-dev-log` · `spec-first` · `llm-extraction` · `mcp-tool`
