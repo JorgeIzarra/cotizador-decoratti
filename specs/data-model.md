@@ -146,3 +146,30 @@ erDiagram
 - `quote_lines.quote_id` con `ON DELETE CASCADE`. Productos y accesorios se desactivan, no se borran.
 - Cotización + líneas + avance de `next_quote_number` en **una transacción**.
 - Las tablas (`price_grids`) se validan con Zod al importar: anchos y altos crecientes, matriz rectangular, celdas ≥ 0 o null.
+
+## Catálogo en JSON (importador, #15, AC-14)
+- **Dónde:** `data/catalog-demo/*.json` (catálogo **[DEMO]** del repo, lo carga `bun run db:seed`) y `$PRIVATE_DATA_DIR/catalog/*.json` (catálogo real, lo carga `bun run catalog:import [carpeta]`). Se leen todos los `.json` de la carpeta en orden alfabético y se **unen** en un solo catálogo; las referencias se validan sobre el catálogo unido.
+- **Formato** (camelCase, objetos estrictos: un campo desconocido es un error):
+  ```jsonc
+  {
+    "discountGroups": [{ "key": "rollers", "name": "...", "standardBp": 4000, "maxBp": 5000 }],
+    "installServices": [{ "code": "roller_manual", "name": "...", "priceCents": 1500, "unit": "piece" }],
+    "products": [{
+      "key": "roller-paris", "category": "roller", "name": "...", "pricingModel": "grid",
+      "discountGroup": "rollers",                       // key del grupo
+      "pricePerM2Cents": 2500, "minAreaCm2": 10000,     // si per_m2
+      "listPriceCents": 2000,                           // si fixed
+      "includesInstallation": false, "installServiceCode": "roller_manual", "installServiceMotorCode": "roller_motor",
+      "notes": "...", "active": true, "variants": ["Blanco", "Gris"],
+      "grid": { "unit": "inch", "widths": [30, 35], "heights": [36, 48], "cells": [[4000, 4500], [4400, null]] }
+      // o derivada: "grid": { "derivedFrom": "curtain-hotelero", "derivedMarkupBp": 1500 }
+    }],
+    "accessories": [{ "key": "valance-48", "kind": "valance", "name": "...", "pricing": "tier_by_width",
+      "listPriceCents": 3000, "tierMaxWidthCm": 122, "appliesTo": "roller", "discountGroup": "accesorios" }]
+  }
+  ```
+- **Validación (Zod, antes de tocar la BD):** las mismas reglas que los CHECK: `per_m2` exige `pricePerM2Cents`, `fixed` exige `listPriceCents`, `grid` exige `grid` (y los demás modelos no la llevan), `standardBp ≤ maxBp` en 0–10000 (BR-06), `tier_by_width` exige `tierMaxWidthCm`, montos enteros ≥ 0. Tablas: `unit` `inch` o `cm` (los toldos se digitalizan ya en **cm enteros**, D-11; no se aceptan metros ni decimales), anchos y altos enteros **estrictamente crecientes**, `cells` con una fila por alto y una celda por ancho, celdas enteras ≥ 0 o `null`. Una tabla derivada no lleva medidas ni celdas, su `derivedFrom` apunta a un producto con tabla propia (no derivada) y su recargo es ≥ 0. Keys y códigos únicos; las referencias (`discountGroup`, códigos de instalación, `derivedFrom`) deben existir.
+- **Identidad:** el `id` de cada fila es un UUIDv5 de su `key` con el namespace fijo `6746298b-0a4f-486c-8f55-834bb9b3ea2b` (variantes: `<key del producto>/<nombre>`). Reimportar el mismo JSON no crea filas nuevas (**idempotente**).
+- **Escritura:** una sola transacción, en este orden: grupos de descuento → servicios de instalación → productos → tablas → variantes → accesorios (upsert por `id`/`code`; las tablas actualizan `updated_at`).
+- **Desactivar, no borrar:** `catalog:import` deja `active = false` en los productos, variantes y accesorios que ya no vienen en el JSON. Los grupos de descuento y los servicios de instalación no tienen `active`: los que sobran se quedan. `db:seed` carga el catálogo DEMO **solo si `products` está vacío** y nunca desactiva, para no apagar el catálogo real en producción.
+- **Lectura:** `loadCatalog(db)` (`src/db/catalog.ts`) devuelve el `Catalog` del motor de precios (ids = UUID de la BD, solo filas activas).
