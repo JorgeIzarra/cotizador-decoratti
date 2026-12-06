@@ -150,3 +150,15 @@
 - **Problemas de la IA:** ninguno. Jorge preguntó si los merges podían aparecer como manuales; Claude lo desaconsejó por transparencia y propuso esta alternativa.
 - **Intervención humana:** decisión de Jorge (opción 1); pendiente de revisión
 - **Tiempo aprox.:** 5 minutos
+
+### 2026-12-06 — #17 Layout base responsivo y dirección de diseño (relevo OpenCode → Claude)
+- **Agente / modelo:** opencode / deepseek-v4.1-flash-free y claude-code / claude-opus-5-5, rol frontend
+- **Fase:** desarrollo
+- **Qué se pidió:** layout JSX de Hono + htmx móvil primero (390×844), navegación Cotizaciones / Nueva / Catálogo, páginas vacías, pruebas por ruta, `/impeccable init` (PRODUCT.md) y `/impeccable document` (DESIGN.md).
+- **Qué produjo:** OpenCode: `PRODUCT.md`, `DESIGN.md`, `src/web/{layout,routes,components,icons}.tsx`, `src/web/pages/*`, `public/assets/{app.css,favicon.svg}`, AC-33 y `tests/web/layout.test.ts` (4 pruebas). Claude: merge de `main` (#6, #10, #21) resolviendo `src/app.ts` con ambas rutas, `theme-color` en hex, capturas 390×844 de las 3 rutas y crítica de Impeccable (27/40, detector sin hallazgos) en `.impeccable/critique/`.
+- **Relevo:** OpenCode se quedó sin tokens con el trabajo hecho pero sin commitear. Claude lo commiteó tal cual con la autoría de OpenCode (commit propio con sus trailers) y siguió desde ahí, para que el historial muestre qué hizo cada agente.
+- **Skills / MCP usados:** impeccable (init, document, critique), git-agent-workflow, spec-first, ai-dev-log, superpowers:verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** la captura de OpenCode salía recortada a la derecha; no era un bug del CSS sino el ancho mínimo de ventana de Chrome headless en Windows (la página se pintaba a ~500 px). Se rehízo dentro de un iframe de 390 px. Pendientes de la crítica: 404 fuera del shell, "Nueva" activa poco distinguible, htmx servido desde unpkg y sesión en las rutas web cuando llegue la auth (#16).
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 30 minutos (Claude)
+- **Merge con la auth (#16, PR #41):** `src/app.ts` quedó como `createApp` de `main` con las rutas web montadas después de `extract`. Con eso fallaban AC-33 (el CSS quedaba detrás de la sesión) y 2 pruebas de auth que esperaban 404 en `/` y `/catalog` porque las rutas aún no existían. TDD: prueba roja de `/assets/*` sin sesión, luego `/assets/*` en las rutas públicas de `requireSession`. Las pruebas de layout entran con una cookie firmada y una BD falsa (corren sin PostgreSQL) y comprueban que sin sesión redirigen a `/login`. La página de login con el Layout queda en #48. Localmente `localhost` resolvía a otro proceso en `[::1]:5433`, así que las pruebas con BD se corrieron con `127.0.0.1`. ~25 minutos.

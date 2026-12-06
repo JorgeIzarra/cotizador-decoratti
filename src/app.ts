@@ -10,6 +10,7 @@ import {
 import { extract } from "./api/extract";
 import { health } from "./api/health";
 import { db } from "./db/client";
+import { web } from "./web/routes";
 
 export const isProduction = () => process.env.NODE_ENV === "production" || !!process.env.RENDER;
 
@@ -30,6 +31,7 @@ export function createApp(
   app.route("/", health);
   app.route("/", createAuthRoutes(deps));
   app.route("/", extract);
+  app.route("/", web);
   return app;
 }
 
