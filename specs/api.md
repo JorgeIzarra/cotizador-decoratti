@@ -6,7 +6,8 @@
 ## Web (HTML)
 | Método | Ruta | Descripción |
 |---|---|---|
-| GET/POST | `/login`, `/logout` | Sesión |
+| GET/POST | `/login` | Formulario e inicio de sesión (`email`, `password`) |
+| POST | `/logout` | Cierra la sesión y redirige a `/login` |
 | GET | `/` | Historial de cotizaciones (filtro por estado) |
 | GET | `/quotes/new` | Formulario: cliente + texto libre |
 | POST | `/quotes/extract` | Texto → líneas propuestas por la IA (fragmento htmx) |
@@ -16,6 +17,15 @@
 | GET/POST | `/catalog`, `/catalog/:id` | Productos, tablas (editar celda), accesorios, servicios, descuentos, zonas, ajustes (admin) |
 | POST | `/catalog/:id/adjust` | Ajuste masivo ±X % de una línea (admin) |
 | POST | `/catalog/import` | Importar lista digitalizada (JSON validado) (admin) |
+
+## Sesión y roles (#16)
+- Contraseñas con `Bun.password` (argon2id). Correo sin distinguir mayúsculas. Credenciales malas → 401 con un mensaje genérico (no revela si el correo existe).
+- Sesión: cookie `session` **firmada** (HMAC-SHA256 con `SESSION_SECRET`, mínimo 16 caracteres) con id de usuario y vencimiento (7 días, verificado en el servidor); `HttpOnly`, `SameSite=Lax`, `Secure` en producción. El usuario y su rol se leen de la BD en cada petición.
+- Límite conocido: no hay revocación en el servidor. `/logout` borra la cookie del navegador; una copia robada sirve hasta vencer. Rotar `SESSION_SECRET` cierra todas las sesiones.
+- Sin sesión: `/api/*` y `/mcp` → 401 `UNAUTHORIZED`; el resto → 302 a `/login` (peticiones htmx: 401 con `HX-Redirect: /login`).
+- Roles: `/catalog` y `/catalog/*` solo `admin`; `staff` → 403 `FORBIDDEN`.
+- Los formularios `POST` de otro origen se rechazan con 403 (CSRF).
+- Usuario admin inicial: `bun run db:seed` lo crea desde `ADMIN_EMAIL`, `ADMIN_PASSWORD` (mínimo 12 caracteres) y `ADMIN_NAME` (opcional). Si el correo ya existe no lo modifica.
 
 ## JSON
 | Método | Ruta | Cuerpo / respuesta |
@@ -68,7 +78,7 @@ type QuoteTotals = {
 ```
 
 ## Errores
-`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "DISCOUNT_ABOVE_MAX" | "AI_UNAVAILABLE" | "UNAUTHORIZED", message, details? } }`
+`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "DISCOUNT_ABOVE_MAX" | "AI_UNAVAILABLE" | "UNAUTHORIZED" | "FORBIDDEN", message, details? } }`
 
 ## Servidor MCP (`/mcp`, transporte HTTP streamable)
 | Herramienta | Entrada | Salida |
