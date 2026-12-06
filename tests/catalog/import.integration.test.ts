@@ -18,6 +18,17 @@ let created = false;
 let sql: ReturnType<typeof createClient>["sql"];
 let db: ReturnType<typeof createClient>["db"];
 
+// expect(...).rejects se cuelga con errores de Bun.SQL (Bun 1.3.11); try/catch sí funciona.
+async function rejects(promise: Promise<unknown>, fragment: string) {
+  try {
+    await promise;
+  } catch (e) {
+    expect(String(e)).toContain(fragment);
+    return;
+  }
+  throw new Error(`se esperaba un error con ${fragment}`);
+}
+
 async function count(table: string): Promise<number> {
   const [row] = await sql.unsafe(`SELECT count(*)::int AS n FROM ${table}`);
   return row.n;
@@ -40,8 +51,11 @@ describe.skipIf(!reachable)("AC-14: importador del catálogo (BD real)", () => {
     if (created) await admin.unsafe(`DROP DATABASE ${TEST_DB} WITH (FORCE)`);
   });
 
-  test("#15: db:seed carga el catálogo DEMO en una BD vacía", async () => {
-    await seedDemo(db);
+  test("#15: db:seed carga el catálogo DEMO en una BD vacía, salvo en producción", async () => {
+    await seedDemo(db, { NODE_ENV: "production" });
+    await seedDemo(db, { PRIVATE_DATA_DIR: "/privado" });
+    expect(await count("products")).toBe(0);
+    await seedDemo(db, {});
     const demo = await readCatalogDir(DEMO_CATALOG_DIR);
     expect(await count("products")).toBe(demo.products.length);
     expect(await count("accessories")).toBe(demo.accessories.length);
@@ -135,9 +149,85 @@ describe.skipIf(!reachable)("AC-14: importador del catálogo (BD real)", () => {
     ]);
     await importCatalog(db, real);
     const before = await count("products");
-    await seedDemo(db);
+    await seedDemo(db, {});
     expect(await count("products")).toBe(before);
     const [row] = await sql`SELECT active FROM products WHERE id = ${catalogId("otro-fijo")}`;
     expect(row.active).toBe(true);
+  });
+
+  test("#15: un catálogo sin productos se rechaza y no desactiva nada", async () => {
+    const demo = await readCatalogDir(DEMO_CATALOG_DIR);
+    await importCatalog(db, demo);
+    const active = await count("products WHERE active");
+    const empty = parseCatalog([{ name: "base.json", data: { discountGroups: [] } }]);
+    await rejects(importCatalog(db, empty), "sin productos");
+    expect(await count("products WHERE active")).toBe(active);
+    expect(await count("accessories WHERE active")).toBe(demo.accessories.length);
+  });
+
+  test("#15: las variantes heredan active del producto", async () => {
+    const demo = await readCatalogDir(DEMO_CATALOG_DIR);
+    const off = demo.products.map((p) => (p.key === "roller-demo" ? { ...p, active: false } : p));
+    await importCatalog(db, { ...demo, products: off });
+    const [white] = await sql`
+      SELECT active FROM product_variants WHERE id = ${catalogId("roller-demo/Blanco Demo")}`;
+    expect(white.active).toBe(false);
+    await importCatalog(db, demo);
+  });
+
+  test("#15: un producto que deja de ser grid pierde su fila de price_grids", async () => {
+    const demo = await readCatalogDir(DEMO_CATALOG_DIR);
+    const fixed = demo.products.map((p) =>
+      p.key === "awning-demo"
+        ? { ...p, pricingModel: "fixed" as const, listPriceCents: 100, grid: undefined }
+        : p,
+    );
+    await importCatalog(db, { ...demo, products: fixed });
+    expect(await count(`price_grids WHERE product_id = '${catalogId("awning-demo")}'`)).toBe(0);
+    await importCatalog(db, demo);
+    expect(await count(`price_grids WHERE product_id = '${catalogId("awning-demo")}'`)).toBe(1);
+  });
+
+  test("#15: updated_at de una tabla solo cambia si la tabla cambia", async () => {
+    const demo = await readCatalogDir(DEMO_CATALOG_DIR);
+    const at = async () => {
+      const [row] = await sql`
+        SELECT updated_at FROM price_grids WHERE product_id = ${catalogId("roller-demo")}`;
+      return new Date(row.updated_at).getTime();
+    };
+    await importCatalog(db, demo);
+    const first = await at();
+    await Bun.sleep(5);
+    await importCatalog(db, demo);
+    expect(await at()).toBe(first);
+    const changed = demo.products.map((p) =>
+      p.key === "roller-demo" && p.grid?.cells
+        ? {
+            ...p,
+            grid: {
+              ...p.grid,
+              cells: p.grid.cells.map((r) => r.map((c) => (c === null ? c : c + 1))),
+            },
+          }
+        : p,
+    );
+    await importCatalog(db, { ...demo, products: changed });
+    expect(await at()).toBeGreaterThan(first);
+    await importCatalog(db, demo);
+  });
+
+  test("#15: si un insert falla a mitad, la importación no deja nada escrito", async () => {
+    const demo = await readCatalogDir(DEMO_CATALOG_DIR);
+    await importCatalog(db, demo);
+    const products = await count("products");
+    // Sin pasar por parseCatalog: el accesorio apunta a un grupo inexistente y la FK falla al final.
+    const broken = {
+      ...demo,
+      products: [...demo.products, { ...demo.products[0], key: "nuevo-demo", variants: [] }],
+      accessories: [{ ...demo.accessories[0], discountGroup: "no-existe" }],
+    } as typeof demo;
+    await rejects(importCatalog(db, broken), `insert into "accessories"`);
+    expect(await count("products")).toBe(products);
+    expect(await count("accessories WHERE active")).toBe(demo.accessories.length);
   });
 });

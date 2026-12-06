@@ -112,6 +112,34 @@ describe("AC-14: validación del catálogo JSON", () => {
     );
   });
 
+  test("AC-14: papel y mallas exigen área mínima > 0 (BR-03, D-06)", () => {
+    const { grid: _grid, ...base } = gridProduct;
+    for (const category of ["film", "mesh"]) {
+      const perM2 = { ...base, category, pricingModel: "per_m2", pricePerM2Cents: 100 };
+      expectInvalid(() => parseWith(perM2), "minAreaCm2");
+      expectInvalid(() => parseWith({ ...perM2, minAreaCm2: 0 }), "minAreaCm2");
+      expect(parseWith({ ...perM2, minAreaCm2: 10000 }).products).toHaveLength(1);
+    }
+    // rollers por volumen: sin mínimo (provisional, BR-03)
+    const volume = {
+      ...base,
+      category: "roller_volume",
+      pricingModel: "per_m2",
+      pricePerM2Cents: 100,
+    };
+    expect(parseWith(volume).products).toHaveLength(1);
+  });
+
+  test("AC-14: montos fuera de integer de PostgreSQL se rechazan", () => {
+    const { grid: _grid, ...base } = gridProduct;
+    const fixed = { ...base, pricingModel: "fixed" };
+    expect(() => parseWith({ ...fixed, listPriceCents: 2_147_483_648 })).toThrow();
+    expect(parseWith({ ...fixed, listPriceCents: 2_147_483_647 }).products).toHaveLength(1);
+    expect(() =>
+      parseWith({ ...gridProduct, grid: { derivedFrom: "p", derivedMarkupBp: 2_147_483_648 } }),
+    ).toThrow();
+  });
+
   test("AC-14: descuento estándar mayor que el máximo se rechaza (BR-06)", () => {
     expect(() =>
       parseCatalog([
