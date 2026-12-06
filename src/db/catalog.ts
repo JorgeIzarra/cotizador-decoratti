@@ -1,7 +1,7 @@
 // Catálogo en JSON (specs/data-model.md § Catálogo en JSON): validación Zod, importador y lectura.
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { eq, notInArray, sql as raw } from "drizzle-orm";
+import { eq, inArray, notInArray, sql as raw } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import type { Accessory, Catalog } from "../domain/pricing/types";
@@ -22,10 +22,11 @@ const NAMESPACE = "6746298b-0a4f-486c-8f55-834bb9b3ea2b";
 export const catalogId = (key: string) => Bun.randomUUIDv5(key, NAMESPACE);
 
 const key = z.string().trim().min(1);
-const cents = z.number().int().min(0);
-const bp = z.number().int().min(0).max(10000);
+const int = z.number().int().min(0).max(2_147_483_647); // integer de PostgreSQL
+const cents = int;
+const bp = int.max(10000);
 const sizes = z
-  .array(z.number().int().positive())
+  .array(int.positive())
   .min(1)
   .refine((a) => a.every((v, i) => i === 0 || v > (a[i - 1] ?? 0)), "deben ser crecientes");
 
@@ -37,7 +38,7 @@ const grid = z
     heights: sizes.optional(),
     cells: z.array(z.array(cents.nullable())).optional(),
     derivedFrom: key.optional(),
-    derivedMarkupBp: z.number().int().min(0).optional(),
+    derivedMarkupBp: int.optional(),
   })
   .superRefine((g, ctx) => {
     const own = [g.unit, g.widths, g.heights, g.cells];
@@ -74,7 +75,7 @@ const product = z
     pricingModel: z.enum(["grid", "per_m2", "fixed"]),
     pricePerM2Cents: cents.optional(),
     listPriceCents: cents.optional(),
-    minAreaCm2: z.number().int().min(0).optional(),
+    minAreaCm2: int.optional(),
     includesInstallation: z.boolean().default(false),
     installServiceCode: key.optional(),
     installServiceMotorCode: key.optional(),
@@ -97,6 +98,11 @@ const product = z
       p.pricingModel !== "fixed" || p.listPriceCents !== undefined,
       "listPriceCents",
       "fixed lo exige",
+    );
+    need(
+      !["film", "mesh"].includes(p.category) || (p.minAreaCm2 ?? 0) > 0,
+      "minAreaCm2",
+      "papel y mallas exigen área mínima > 0 (BR-03, D-06)",
     );
     need(
       (p.pricingModel === "grid") === (p.grid !== undefined),
@@ -122,7 +128,7 @@ const accessory = z
     name: key,
     pricing: z.enum(["fixed", "per_linear_m", "tier_by_width"]),
     listPriceCents: cents,
-    tierMaxWidthCm: z.number().int().positive().optional(),
+    tierMaxWidthCm: int.positive().optional(),
     appliesTo: z.enum(["roller", "curtain", "awning"]),
     discountGroup: key,
     active: z.boolean().default(true),
@@ -241,6 +247,8 @@ function excluded<T extends PgTable>(table: T, cols: (keyof T["_"]["columns"] & 
  * ya no vienen en el JSON quedan con active = false: nunca se borran.
  */
 export async function importCatalog(database: Db, catalog: CatalogInput) {
+  // Sin productos, desactivar lo ausente apagaría todo el catálogo (p. ej. falta products.json).
+  if (!catalog.products.length) throw new Error("Catálogo sin productos: no se importa");
   const groupRows = catalog.discountGroups.map(({ key: k, ...g }) => ({ id: catalogId(k), ...g }));
   const productRows = catalog.products.map(
     ({ key: k, discountGroup, variants: _v, grid: _g, ...p }) => ({
@@ -260,7 +268,6 @@ export async function importCatalog(database: Db, catalog: CatalogInput) {
             cells: g.cells ?? [],
             derivedFrom: g.derivedFrom ? catalogId(g.derivedFrom) : null,
             derivedMarkupBp: g.derivedMarkupBp ?? null,
-            updatedAt: new Date(),
           },
         ]
       : [],
@@ -270,7 +277,7 @@ export async function importCatalog(database: Db, catalog: CatalogInput) {
       id: catalogId(`${p.key}/${name}`),
       productId: catalogId(p.key),
       name,
-      active: true,
+      active: p.active,
     })),
   );
   const accessoryRows = catalog.accessories.map(({ key: k, discountGroup, ...a }) => ({
@@ -323,15 +330,17 @@ export async function importCatalog(database: Db, catalog: CatalogInput) {
         .values(gridRows)
         .onConflictDoUpdate({
           target: priceGrids.productId,
-          set: excluded(priceGrids, [
-            "unit",
-            "widths",
-            "heights",
-            "cells",
-            "derivedFrom",
-            "derivedMarkupBp",
-            "updatedAt",
-          ]),
+          set: {
+            ...excluded(priceGrids, [
+              "unit",
+              "widths",
+              "heights",
+              "cells",
+              "derivedFrom",
+              "derivedMarkupBp",
+            ]),
+            updatedAt: raw`CASE WHEN (${priceGrids.unit}, ${priceGrids.widths}, ${priceGrids.heights}, ${priceGrids.cells}, ${priceGrids.derivedFrom}, ${priceGrids.derivedMarkupBp}) IS DISTINCT FROM (excluded.unit, excluded.widths, excluded.heights, excluded.cells, excluded.derived_from, excluded.derived_markup_bp) THEN now() ELSE ${priceGrids.updatedAt} END`,
+          },
         });
     if (variantRows.length)
       await tx
@@ -358,6 +367,9 @@ export async function importCatalog(database: Db, catalog: CatalogInput) {
             "active",
           ]),
         });
+
+    const notGrid = catalog.products.filter((p) => !p.grid).map((p) => catalogId(p.key));
+    if (notGrid.length) await tx.delete(priceGrids).where(inArray(priceGrids.productId, notGrid));
 
     const off = { active: false };
     await tx

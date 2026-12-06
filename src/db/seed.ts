@@ -13,11 +13,17 @@ const DEMO_SETTINGS = [
 ];
 
 /**
- * Idempotente: no pisa ajustes ya existentes. El catálogo DEMO solo entra si no hay productos,
- * para no desactivar el catálogo real que `catalog:import` cargó en producción.
+ * Idempotente: no pisa ajustes ya existentes. El catálogo DEMO solo entra si no hay productos
+ * y no es producción (NODE_ENV=production o PRIVATE_DATA_DIR definido): ahí va `catalog:import`.
  */
-export async function seedDemo(database = db) {
+export async function seedDemo(database = db, env: Record<string, string | undefined> = Bun.env) {
   await database.insert(settings).values(DEMO_SETTINGS).onConflictDoNothing();
+  if (env.NODE_ENV === "production" || env.PRIVATE_DATA_DIR) {
+    console.warn(
+      "Producción o PRIVATE_DATA_DIR definido: no se carga el catálogo DEMO (usa catalog:import)",
+    );
+    return;
+  }
   const [anyProduct] = await database.select({ id: products.id }).from(products).limit(1);
   if (!anyProduct) await importCatalog(database, await readCatalogDir(DEMO_CATALOG_DIR));
 }
