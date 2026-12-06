@@ -56,27 +56,31 @@ Un producto con modelo `fixed` cobra su `list_price_cents` (centavos enteros ≥
 | Instalación de toldo manual / motorizado (`awning_manual`, `awning_motor`) | por toldo |
 - Precios: en el catálogo (DEMO en el repo, reales en privado).
 - Papel y mallas **no** llevan servicio de instalación: ya está incluido en su $/m².
-- Rollers por volumen: la instalación se cobra aparte por pieza.
-- Los servicios **no llevan descuento** (provisional [[P-18]]).
+- Rollers por volumen: la instalación se cobra aparte **por pieza** (nº de piezas de la línea), no por m².
+- Los servicios **no llevan descuento**, ni el estándar ni el adicional por línea: se cobran a lista (decisión de Jorge, 2026-12-06).
 
 ## BR-06 Descuentos
 Cada **grupo de descuento** tiene `standard_bp` ("cotizar con", descuento estándar sobre el precio de lista) y `max_bp` ("descuento máximo"). Grupos: rollers (dos grupos según línea), cortinas, toldos, cenefas/motores/controles, perfiles, papel, mallas, rollers por volumen. **Los porcentajes reales están en el catálogo privado.**
 1. **Precio neto de un componente** = precio de lista × (1 − estándar), redondeado al centavo.
 2. **Descuento adicional por línea** (opcional, ingresado por la dueña, visible en el PDF) se aplica sobre el neto.
-3. **Tope** (provisional [[P-18]]): el descuento efectivo total sobre la lista no puede superar el máximo del grupo:
+3. **Tope** (fórmula provisional [[P-18]]: falta que la dueña confirme que el máximo se mide sobre la lista y los porcentajes reales): el descuento efectivo total sobre la lista no puede superar el máximo del grupo:
    `(1 − estándar) × (1 − adicional) ≥ (1 − máximo)` → ejemplo [DEMO] con estándar 40 % y máximo 50 %: adicional máximo ≈ 16.67 %.
    Si la línea mezcla grupos (roller + cenefa + motor), el tope se calcula por componente y se usa el **menor**.
 4. Intentar superar el tope → error `DISCOUNT_ABOVE_MAX` con el máximo permitido. **La IA nunca propone descuentos.**
    En enteros: adicional máximo (bp) = ⌊(máximo − estándar) × 10000 / (10000 − estándar)⌋ (con estándar 100 % el tope es 100 %). Los servicios no tienen grupo y no entran en el cálculo del tope.
-5. Un descuento adicional que no sea un entero entre 0 y 10000 bp → `INVALID_DISCOUNT`; una cantidad de piezas que no sea un entero ≥ 1 → `INVALID_QUANTITY`.
+5. Un descuento adicional que no sea un entero entre 0 y 10000 bp → `INVALID_DISCOUNT`; una cantidad de piezas que no sea un entero ≥ 1 → `INVALID_QUANTITY` (en `per_m2` la cantidad son las piezas: solo se admite 1).
+6. Accesorios: solo los activos de la categoría del producto y con precio fijo (la cenefa va por su tramo); si no, `ACCESSORY_NOT_APPLICABLE` (también cenefa o dos vías en un producto sin ese accesorio; las líneas `per_m2` no llevan accesorios). Una línea motorizada sin motor elegido → `MOTOR_REQUIRED`.
 
 ## BR-07 Cálculo de una línea
 ```
-componentes   = producto (grid | per_m2 | fixed) + accesorios + servicios de instalación
-neto_i        = round(lista_i × (1 − estándar_i))         # servicios: neto = lista
-unitario      = Σ neto_i                                   # precio único que ve el cliente
-subtotal_lín  = unitario × cantidad                        # per_m2: cantidad = m² (2 decimales)
-desc_adic     = round(subtotal_lín × adicional)            # ≤ tope (BR-06); incluye servicios [[PENDIENTE: P-18]]
+componentes   = producto (grid | per_m2 | fixed) + accesorios + servicio de instalación
+neto_i        = round(lista_i × (1 − estándar_i))         # componentes con grupo (producto y accesorios)
+base_desc     = Σ neto_i × piezas                          # per_m2: round(neto/m² × m²), m² con 2 decimales
+servicios     = precio_servicio × piezas                   # a lista, sin descuento (BR-05)
+unitario      = Σ neto_i + precio_servicio                 # precio único por pieza; per_m2: neto/m²
+subtotal_lín  = base_desc + servicios
+desc_adic     = min(round(base_desc × adicional),          # ≤ tope (BR-06); nunca sobre servicios
+                    base_desc − Σ ⌈lista_i × piezas × (1 − máximo_i)⌉)
 total_línea   = subtotal_lín − desc_adic
 ```
 El desglose de componentes se guarda en `price_snapshot` (no se muestra al cliente).
@@ -96,6 +100,7 @@ Casos de prueba: 100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]. Se ver
 ## BR-10 Redondeo
 - **Al centavo, half-up**, en cada componente neto, en el descuento adicional y en el ITBMS. Nunca al dólar.
 - Internamente todo en enteros (centavos, cm², puntos básicos). Prohibido float para dinero.
+- El doble redondeo (neto y luego adicional) podría pasar el máximo por menos de un centavo: el descuento adicional en centavos se limita para que cada componente nunca quede por debajo de ⌈lista × (1 − máximo)⌉ (AC-12).
 
 ## BR-11 Vigencia y congelado de precios
 - Vigencia por defecto **15 días** desde la emisión (editable). Se muestra en el PDF.

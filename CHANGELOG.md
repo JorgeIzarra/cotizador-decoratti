@@ -12,6 +12,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - Scaffolding Bun + Hono + TypeScript estricto con Biome, `bun test`, estructura `src/{domain,db,web,api,ai,mcp,pdf}`, `tests/` y ruta `GET /health` con su prueba (#5).
 - Planificación inicial: `CONTEXTO_PROYECTO.md`, specs, reglas para agentes, skills del proyecto, workflows de CI y backlog.
 ### Corregido
+- Motor de precios (revisión del PR #51): la instalación no lleva descuento adicional (P-18); los accesorios se validan por categoría, activo y precio fijo (`ACCESSORY_NOT_APPLICABLE`), así una línea per_m2 ya no multiplica un accesorio por los m²; la instalación de rollers por volumen es por pieza; motorizado sin motor → `MOTOR_REQUIRED`; `quantity` ≠ 1 en per_m2 → `INVALID_QUANTITY`; el descuento efectivo nunca supera el máximo por redondeo (#11).
 - Módulo IA: `notes` con precios o descuentos se descarta y se marca; el prompt (v2) ya no supone cantidad 1; el flag de producto incierto va siempre en `productId` (#43).
 - `jsonb` ya no se guarda doblemente codificado con Drizzle + `Bun.SQL`; CHECK `>= 0` en todos los montos de `quotes` y en `quote_lines.extra_discount_cents` (migración `0001`); la prueba de integración usa una BD con nombre único y solo borra la que creó (#6).
 ### Cambiado

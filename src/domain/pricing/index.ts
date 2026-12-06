@@ -9,7 +9,9 @@ export type PricingErrorCode =
   | "MEASURE_NOT_AVAILABLE"
   | "INVALID_QUANTITY"
   | "INVALID_DISCOUNT"
-  | "DISCOUNT_ABOVE_MAX";
+  | "DISCOUNT_ABOVE_MAX"
+  | "ACCESSORY_NOT_APPLICABLE"
+  | "MOTOR_REQUIRED";
 
 export class PricingError extends Error {
   constructor(
@@ -120,7 +122,7 @@ const maxExtraBp = ({ standardBp, maxBp }: { standardBp: number; maxBp: number }
 
 export interface LineInput {
   productId: string;
-  /** Pieces for grid/fixed lines (default 1); per_m2 lines use `pieces`. */
+  /** Pieces for grid/fixed lines (default 1); per_m2 lines use `pieces` and only accept 1. */
   quantity?: number;
   widthCm?: number;
   heightCm?: number;
@@ -147,6 +149,7 @@ export interface PricedLine {
   unit: "piece" | "m2";
   /** Pieces, or m² × 100 when unit is m2. */
   quantity: number;
+  /** piece: Σ net incl. installation. m2: net per m²; installation goes per piece on top. */
   unitPriceCents: number;
   subtotalCents: number;
   extraDiscountBp: number;
@@ -161,21 +164,29 @@ const find = <T extends { id: string }>(items: readonly T[], id: string, what: s
   return item;
 };
 
+// ceil(a / b) for non-negative integers, without float rounding.
+const ceilDiv = (a: number, b: number): number => (a + b - 1 - ((a + b - 1) % b)) / b;
+
 /** One quote line in BR-07 order: Σ net components × quantity − capped extra discount. */
 export function priceLine(catalog: Catalog, input: LineInput): PricedLine {
   const product = find(catalog.products, input.productId, "producto");
+  const perM2 = product.pricingModel === "per_m2";
   const quantity = input.quantity ?? 1;
-  if (!Number.isSafeInteger(quantity) || quantity < 1) throw new PricingError("INVALID_QUANTITY");
+  // per_m2: the quantity is the area of `pieces`, so any other quantity would be ignored silently.
+  if (!Number.isSafeInteger(quantity) || quantity < 1 || (perM2 && quantity !== 1))
+    throw new PricingError("INVALID_QUANTITY");
   const extraBp = input.extraDiscountBp ?? 0;
   if (!Number.isInteger(extraBp) || extraBp < 0 || extraBp > 10_000)
     throw new PricingError("INVALID_DISCOUNT");
   const widthCm = input.widthCm ?? 0;
 
   const components: LineComponent[] = [];
+  const groupMaxBp: number[] = []; // per discounted component, same order as components
   let maxBp = 10_000;
   const discounted = (kind: "product" | "accessory", id: string, groupId: string, list: number) => {
     const group = find(catalog.discountGroups, groupId, "grupo de descuento");
     maxBp = Math.min(maxBp, maxExtraBp(group));
+    groupMaxBp.push(group.maxBp);
     components.push({
       kind,
       id,
@@ -184,17 +195,22 @@ export function priceLine(catalog: Catalog, input: LineInput): PricedLine {
       netCents: netCents(list, group.standardBp),
     });
   };
-  const accessory = (a: Accessory, list = fixedPrice(a)) =>
-    discounted("accessory", a.id, a.discountGroupId, list);
-  const ofKind = (kind: Accessory["kind"]) =>
-    catalog.accessories.filter(
+  // Accessories are per piece and must belong to the product's category (none apply to per_m2 lines).
+  const accessory = (a: Accessory) => {
+    if (!a.active || a.appliesTo !== product.category)
+      throw new PricingError("ACCESSORY_NOT_APPLICABLE");
+    discounted("accessory", a.id, a.discountGroupId, a.listPriceCents);
+  };
+  const ofKind = (kind: Accessory["kind"]) => {
+    const found = catalog.accessories.filter(
       (a) => a.active && a.kind === kind && a.appliesTo === product.category,
     );
+    if (found.length === 0) throw new PricingError("ACCESSORY_NOT_APPLICABLE");
+    return found;
+  };
 
-  let unit: PricedLine["unit"] = "piece";
   let lineQuantity = quantity;
-  if (product.pricingModel === "per_m2") {
-    unit = "m2";
+  if (perM2) {
     lineQuantity = perM2Price(product, input.pieces ?? []).quantityHundredthsM2;
     discounted("product", product.id, product.discountGroupId, product.pricePerM2Cents ?? 0);
   } else {
@@ -212,24 +228,42 @@ export function priceLine(catalog: Catalog, input: LineInput): PricedLine {
       .filter((a) => a.pricing === "tier_by_width" && (a.tierMaxWidthCm ?? 0) >= widthCm)
       .sort((a, b) => (a.tierMaxWidthCm ?? 0) - (b.tierMaxWidthCm ?? 0))[0];
     if (!tier) throw new PricingError("MEASURE_OUT_OF_RANGE");
-    accessory(tier, tier.listPriceCents);
+    accessory(tier);
   }
-  if (input.twoWay) {
-    const rail = ofKind("two_way_rail")[0];
-    if (!rail) throw new Error(`Sin riel dos vías para ${product.category}`);
-    accessory(rail);
+  if (input.twoWay) accessory(ofKind("two_way_rail")[0] as Accessory);
+  const picked = (input.accessoryIds ?? []).map((id) => find(catalog.accessories, id, "accesorio"));
+  for (const a of picked) {
+    if (a.pricing !== "fixed") throw new PricingError("ACCESSORY_NOT_APPLICABLE");
+    accessory(a);
   }
-  for (const id of input.accessoryIds ?? []) accessory(find(catalog.accessories, id, "accesorio"));
+  if (input.motorized && !picked.some((a) => a.kind === "motor" || a.kind === "awning_motor"))
+    throw new PricingError("MOTOR_REQUIRED");
+  if (extraBp > maxBp) throw new PricingError("DISCOUNT_ABOVE_MAX", maxBp);
+
+  // Discounted part: per_m2 → net/m² × m² ; otherwise Σ net × pieces.
+  const discountedNet = components.reduce((sum, c) => sum + c.netCents, 0);
+  const base = perM2 ? roundHalfUp(discountedNet * lineQuantity, 100) : discountedNet * quantity;
+  // Floor so rounding never lets the effective discount pass each group's max (AC-12, BR-10).
+  const scale = perM2 ? lineQuantity : quantity * 100; // list × scale / 100 = list amount of the line
+  const floor = components.reduce(
+    (sum, c, i) => sum + ceilDiv(c.listCents * scale * (10_000 - (groupMaxBp[i] ?? 0)), 1_000_000),
+    0,
+  );
+  const extraDiscountCents = Math.min(
+    roundHalfUp(base * extraBp, 10_000),
+    Math.max(0, base - floor),
+  );
 
   const serviceCode = product.includesInstallation
     ? undefined
     : input.motorized
       ? product.installServiceMotorCode
       : product.installServiceCode;
+  let serviceCents = 0;
   if (serviceCode) {
     const service = catalog.installServices.find((s) => s.code === serviceCode);
     if (!service) throw new Error(`Sin servicio de instalación ${serviceCode}`);
-    // Services carry no discount (BR-05, provisional P-18).
+    // Services are per piece and carry no discount, standard or extra (BR-05).
     components.push({
       kind: "service",
       id: service.code,
@@ -237,19 +271,16 @@ export function priceLine(catalog: Catalog, input: LineInput): PricedLine {
       standardBp: 0,
       netCents: service.priceCents,
     });
+    serviceCents = service.priceCents;
   }
 
-  if (extraBp > maxBp) throw new PricingError("DISCOUNT_ABOVE_MAX", maxBp);
-  const unitPriceCents = components.reduce((sum, c) => sum + c.netCents, 0);
-  const subtotalCents =
-    unit === "m2" ? roundHalfUp(unitPriceCents * lineQuantity, 100) : unitPriceCents * lineQuantity;
-  // BR-07 applies it to the whole subtotal, services included: [[PENDIENTE: P-18]].
-  const extraDiscountCents = roundHalfUp(subtotalCents * extraBp, 10_000);
+  const pieces = perM2 ? (input.pieces ?? []).length : quantity;
+  const subtotalCents = base + serviceCents * pieces;
   return {
     components,
-    unit,
+    unit: perM2 ? "m2" : "piece",
     quantity: lineQuantity,
-    unitPriceCents,
+    unitPriceCents: perM2 ? discountedNet : discountedNet + serviceCents,
     subtotalCents,
     extraDiscountBp: extraBp,
     maxExtraDiscountBp: maxBp,
