@@ -1,0 +1,111 @@
+/* Vista de extracción (#22). Usa los tokens de app.css. */
+.extract-form,
+.review-form {
+  display: grid;
+  gap: 12px;
+}
+
+.extract-form label,
+.field label {
+  font-weight: 600;
+}
+
+.extract-form textarea,
+.field input,
+.field select {
+  width: 100%;
+  min-height: var(--tap);
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  color: var(--ink);
+  font: inherit;
+}
+
+.extract-form textarea {
+  resize: vertical;
+}
+
+#review:not(:empty) {
+  margin-top: 24px;
+}
+
+.review-lead,
+.line-extra {
+  color: var(--ink-muted);
+}
+
+.line-card {
+  display: grid;
+  gap: 12px;
+  margin: 0 0 16px;
+  padding: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: var(--surface);
+}
+
+.line-card legend {
+  padding: 0 6px;
+  font-weight: 600;
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.line-measures {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.flag,
+.flag-list {
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.flag-list {
+  padding-left: 1.2rem;
+}
+
+.flag-missing input,
+.flag-missing select {
+  border: 2px solid var(--danger);
+}
+
+.flag-missing .flag,
+li.flag-missing {
+  color: var(--danger);
+}
+
+.flag-uncertain input,
+.flag-uncertain select {
+  border: 2px solid oklch(0.55 0.12 70); /* --sun no llega a 3:1 sobre la tarjeta */
+}
+
+.alert {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 4px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--surface-strong);
+}
+
+.review-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.review-actions .button {
+  flex: 1 1 10rem;
+}
+
+#extract-busy {
+  margin: 0;
+  color: var(--ink-muted);
+}

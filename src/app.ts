@@ -7,9 +7,10 @@ import {
   requireRole,
   requireSession,
 } from "./api/auth";
-import { extract } from "./api/extract";
+import { extract, extractDeps } from "./api/extract";
 import { health } from "./api/health";
 import { db } from "./db/client";
+import { createExtractView } from "./web/extract-view";
 import { web } from "./web/routes";
 
 export const isProduction = () => process.env.NODE_ENV === "production" || !!process.env.RENDER;
@@ -31,6 +32,7 @@ export function createApp(
   app.route("/", health);
   app.route("/", createAuthRoutes(deps));
   app.route("/", extract);
+  app.route("/", createExtractView(extractDeps));
   app.route("/", web);
   return app;
 }
