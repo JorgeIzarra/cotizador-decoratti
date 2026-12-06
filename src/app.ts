@@ -13,11 +13,17 @@ import { db } from "./db/client";
 export const isProduction = () => process.env.NODE_ENV === "production" || !!process.env.RENDER;
 
 export function createApp(
-  deps: AuthDeps = { db, secret: process.env.SESSION_SECRET, secure: isProduction() },
+  deps: AuthDeps = {
+    db,
+    secret: process.env.SESSION_SECRET,
+    secure: isProduction(),
+    origin: process.env.APP_ORIGIN || process.env.RENDER_EXTERNAL_URL,
+  },
 ) {
   const app = new Hono<AuthEnv>();
   // Los middlewares van antes que las rutas: todo lo que se monte después queda cubierto.
-  app.use(csrf());
+  // Sin origen configurado (local) compara contra la URL de la petición.
+  app.use(csrf(deps.origin ? { origin: new URL(deps.origin).origin } : undefined));
   app.use(requireSession(deps));
   app.use("/catalog/*", requireRole("admin")); // incluye /catalog (AC-17)
   app.route("/", health);

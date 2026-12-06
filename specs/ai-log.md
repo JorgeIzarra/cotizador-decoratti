@@ -106,3 +106,14 @@
 - **Problemas de la IA:** la regla `deny` sobre `.env.*` bloquea la lectura de `.env.example`; no se rodeó y el coordinador agregó las líneas. Docker se detuvo a mitad de la tarea (un fallo `Connection closed` en esa corrida y pruebas de BD saltadas); al volver, 31 pruebas pasan en local y en CI.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 40 minutos
+
+### 2026-12-05 — #16 Correcciones de la revisión del PR #41
+- **Agente / modelo:** claude-code / claude-sonnet-5-5, rol backend
+- **Fase:** code review
+- **Qué se pidió:** CSRF tras el proxy de Render, límite de intentos de login, 403 en HTML para rutas web, cuerpo ilegible → 401, `SESSION_SECRET` ≥ 32 y corregir IDs de AC; merge de `main` (#39).
+- **Qué produjo:** `csrf({ origin })` desde `APP_ORIGIN`/`RENDER_EXTERNAL_URL`, contador en memoria por correo (429), página 403 y 5 pruebas nuevas; `bun run check` 84 pass con PostgreSQL local.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD; orchestration (Orca).
+- **Problemas de la IA:** la primera versión del PR no tenía límite de intentos y su CSRF dependía de `Sec-Fetch-Site` tras un proxy TLS; lo marcó la revisión.
+- **Revisión (claude-code/review):** con correcciones; puntos 1–6 atendidos, el 7 (revocación al cambiar contraseña, índice `lower(email)`) queda para después.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 25 minutos

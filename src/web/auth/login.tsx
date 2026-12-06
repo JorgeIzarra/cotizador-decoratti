@@ -36,3 +36,21 @@ export const loginPage = (error?: string) =>
       </body>
     </html>
   )}`;
+
+export const forbiddenPage = () =>
+  html`<!doctype html>${(
+    <html lang="es">
+      <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>Sin permiso — DECORATTI</title>
+      </head>
+      <body>
+        <main>
+          <h1>No tienes permiso</h1>
+          <p>Esta sección es solo para la administradora.</p>
+          <a href="/">Volver al inicio</a>
+        </main>
+      </body>
+    </html>
+  )}`;

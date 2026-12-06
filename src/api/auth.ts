@@ -6,17 +6,21 @@ import { createMiddleware } from "hono/factory";
 import { z } from "zod";
 import type { createClient } from "../db/client";
 import { users } from "../db/schema";
-import { loginPage } from "../web/auth/login";
+import { forbiddenPage, loginPage } from "../web/auth/login";
 
 const COOKIE = "session";
 // shortcut: cookie firmada sin revocación en el servidor; pasar a tabla de sesiones si hay que
 // cerrar sesiones una por una (varios usuarios o un teléfono perdido).
 const TTL_SECONDS = 7 * 24 * 60 * 60;
+const MAX_ATTEMPTS = 5;
+const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 
 export type AuthDeps = {
   db: ReturnType<typeof createClient>["db"];
   secret: string | undefined;
   secure: boolean;
+  /** URL pública; necesaria tras un proxy TLS para que CSRF reconozca el `Origin`. */
+  origin?: string;
 };
 export type AuthUser = { id: string; name: string; role: "admin" | "staff" };
 export type AuthEnv = { Variables: { user: AuthUser } };
@@ -25,18 +29,20 @@ export const normalizeEmail = z.string().trim().toLowerCase().pipe(z.email().max
 const credentials = z.object({ email: normalizeEmail, password: z.string().min(1).max(200) });
 
 export function requireSecret(secret: string | undefined): string {
-  if (!secret || secret.length < 16) {
-    throw new Error("SESSION_SECRET falta o tiene menos de 16 caracteres");
+  if (!secret || secret.length < 32) {
+    throw new Error("SESSION_SECRET falta o tiene menos de 32 caracteres");
   }
   return secret;
 }
+
+const isApiPath = (c: Context) => /^\/(api|mcp)(\/|$)/.test(c.req.path);
 
 function unauthorized(c: Context) {
   if (c.req.header("HX-Request")) {
     c.header("HX-Redirect", "/login");
     return c.body(null, 401);
   }
-  if (/^\/(api|mcp)(\/|$)/.test(c.req.path)) {
+  if (isApiPath(c)) {
     return c.json({ error: { code: "UNAUTHORIZED", message: "Inicia sesión" } }, 401);
   }
   return c.redirect("/login");
@@ -61,10 +67,9 @@ export const requireSession = ({ db, secret }: AuthDeps) =>
 
 export const requireRole = (role: AuthUser["role"]) =>
   createMiddleware<AuthEnv>(async (c, next) => {
-    if (c.get("user")?.role !== role) {
-      return c.json({ error: { code: "FORBIDDEN", message: "No tienes permiso" } }, 403);
-    }
-    return next();
+    if (c.get("user")?.role === role) return next();
+    if (!isApiPath(c)) return c.html(forbiddenPage(), 403);
+    return c.json({ error: { code: "FORBIDDEN", message: "No tienes permiso" } }, 403);
   });
 
 export function createAuthRoutes({ db, secret, secure }: AuthDeps) {
@@ -73,10 +78,25 @@ export function createAuthRoutes({ db, secret, secure }: AuthDeps) {
   // Se verifica contra este hash cuando el correo no existe, para no delatarlo por el tiempo.
   let dummyHash: Promise<string> | undefined;
 
+  // shortcut: memoria, una sola instancia; pasar a BD o Redis si hay más instancias.
+  const attempts = new Map<string, { count: number; resetAt: number }>();
+  /** Cuenta el intento antes de verificar, para que las peticiones simultáneas no se cuelen. */
+  function tooManyAttempts(email: string): boolean {
+    const now = Date.now();
+    for (const [key, entry] of attempts) if (entry.resetAt <= now) attempts.delete(key);
+    const entry = attempts.get(email) ?? { count: 0, resetAt: now + ATTEMPT_WINDOW_MS };
+    if (entry.count >= MAX_ATTEMPTS) return true;
+    attempts.set(email, { ...entry, count: entry.count + 1 });
+    return false;
+  }
+
   routes.get("/login", (c) => c.html(loginPage()));
 
   routes.post("/login", async (c) => {
-    const parsed = credentials.safeParse(await c.req.parseBody());
+    const parsed = credentials.safeParse(await c.req.parseBody().catch(() => ({})));
+    if (parsed.success && tooManyAttempts(parsed.data.email)) {
+      return c.html(loginPage("Demasiados intentos. Espera 15 minutos."), 429);
+    }
     const [user] = parsed.success
       ? await db.select().from(users).where(eq(users.email, parsed.data.email))
       : [];
@@ -86,6 +106,7 @@ export function createAuthRoutes({ db, secret, secure }: AuthDeps) {
       user?.passwordHash ?? (await dummyHash),
     );
     if (!user || !valid) return c.html(loginPage("Correo o contraseña incorrectos"), 401);
+    attempts.delete(user.email);
 
     const value = `${user.id}.${Date.now() + TTL_SECONDS * 1000}`;
     await setSignedCookie(c, COOKIE, value, requireSecret(secret), {
