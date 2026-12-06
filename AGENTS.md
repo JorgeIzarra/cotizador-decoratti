@@ -68,7 +68,8 @@ Copilot (GitHub Copilot CLI) no lee `.claude/skills/` por sí solo: cuando traba
 | `docker compose up -d db` | PostgreSQL 16 local (`DB_PORT=5433` si ya hay un PostgreSQL nativo en 5432) |
 | `bun run db:generate` | Genera una migración desde `src/db/schema.ts` |
 | `bun run db:migrate` | Aplica las migraciones de `drizzle/` |
-| `bun run db:seed` | Seed mínimo [DEMO] (ajustes generales) |
+| `bun run db:seed` | Seed mínimo [DEMO] (ajustes generales y catálogo DEMO si no hay productos) |
+| `bun run catalog:import [carpeta]` | Importa el catálogo JSON (por defecto `$PRIVATE_DATA_DIR/catalog/`); desactiva lo que ya no viene |
 *(Comandos de BD confirmados en el issue #6.)*
 
 ## Skills del proyecto (`.claude/skills/`)

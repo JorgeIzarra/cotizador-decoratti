@@ -1,0 +1,149 @@
+{
+  "products": [
+    {
+      "key": "roller-demo",
+      "category": "roller",
+      "name": "Roller Línea Demo",
+      "pricingModel": "grid",
+      "discountGroup": "rollers",
+      "installServiceCode": "roller_manual",
+      "installServiceMotorCode": "roller_motor",
+      "variants": ["Blanco Demo", "Gris Demo"],
+      "grid": {
+        "unit": "inch",
+        "widths": [30, 35, 40, 45, 50, 55, 60],
+        "heights": [36, 48, 60, 72, 100],
+        "cells": [
+          [4000, 4500, 5000, 5500, 6000, 6500, 7000],
+          [4400, 4950, 5500, 6050, 6600, 7150, 7700],
+          [4800, 5400, 6000, 6600, 7200, 7800, 8400],
+          [5200, 5850, 6500, 7150, 7800, 8450, 9100],
+          [6000, 6750, 7500, 8250, 9000, 9750, null]
+        ]
+      }
+    },
+    {
+      "key": "roller-volume-demo",
+      "category": "roller_volume",
+      "name": "Roller por volumen Demo",
+      "pricingModel": "per_m2",
+      "pricePerM2Cents": 3000,
+      "discountGroup": "rollers-volume"
+    },
+    {
+      "key": "curtain-hotelero-demo",
+      "category": "curtain",
+      "name": "Velo Demo – Hotelero",
+      "pricingModel": "grid",
+      "discountGroup": "curtains",
+      "installServiceCode": "curtain_manual",
+      "installServiceMotorCode": "curtain_motor",
+      "grid": {
+        "unit": "inch",
+        "widths": [40, 60, 80],
+        "heights": [84, 96, 108],
+        "cells": [
+          [8000, 9000, 10000],
+          [8500, 10010, 11000],
+          [9000, 11000, null]
+        ]
+      }
+    },
+    {
+      "key": "curtain-ripple-demo",
+      "category": "curtain",
+      "name": "Velo Demo – Ripple Fold",
+      "pricingModel": "grid",
+      "discountGroup": "curtains",
+      "installServiceCode": "curtain_manual",
+      "installServiceMotorCode": "curtain_motor",
+      "grid": { "derivedFrom": "curtain-hotelero-demo", "derivedMarkupBp": 1500 }
+    },
+    {
+      "key": "awning-demo",
+      "category": "awning",
+      "name": "Toldo Demo",
+      "pricingModel": "grid",
+      "discountGroup": "awnings",
+      "installServiceCode": "awning_manual",
+      "installServiceMotorCode": "awning_motor",
+      "notes": "La lista viene en metros; la tabla se guarda en cm enteros (D-11)",
+      "grid": {
+        "unit": "cm",
+        "widths": [200, 300, 400],
+        "heights": [150, 255],
+        "cells": [
+          [30000, 40000, 50000],
+          [35000, 46000, 57000]
+        ]
+      }
+    },
+    {
+      "key": "film-demo",
+      "category": "film",
+      "name": "Papel Solar Demo",
+      "pricingModel": "per_m2",
+      "pricePerM2Cents": 2500,
+      "minAreaCm2": 10000,
+      "includesInstallation": true,
+      "discountGroup": "film"
+    },
+    {
+      "key": "mesh-demo",
+      "category": "mesh",
+      "name": "Malla Demo",
+      "pricingModel": "per_m2",
+      "pricePerM2Cents": 1233,
+      "minAreaCm2": 40000,
+      "includesInstallation": true,
+      "discountGroup": "mesh"
+    },
+    {
+      "key": "fixed-demo",
+      "category": "curtain",
+      "name": "Producto de precio fijo Demo",
+      "pricingModel": "fixed",
+      "listPriceCents": 2000,
+      "discountGroup": "accessories"
+    }
+  ],
+  "accessories": [
+    {
+      "key": "valance-48-demo",
+      "kind": "valance",
+      "name": "Cenefa 48 pulgadas Demo",
+      "pricing": "tier_by_width",
+      "listPriceCents": 3000,
+      "tierMaxWidthCm": 122,
+      "appliesTo": "roller",
+      "discountGroup": "accessories"
+    },
+    {
+      "key": "motor-demo",
+      "kind": "motor",
+      "name": "Motor Demo",
+      "pricing": "fixed",
+      "listPriceCents": 12000,
+      "appliesTo": "roller",
+      "discountGroup": "accessories"
+    },
+    {
+      "key": "two-way-demo",
+      "kind": "two_way_rail",
+      "name": "Riel dos vías Demo",
+      "pricing": "fixed",
+      "listPriceCents": 4500,
+      "appliesTo": "curtain",
+      "discountGroup": "accessories"
+    },
+    {
+      "key": "profile-demo",
+      "kind": "profile",
+      "name": "Perfil Demo",
+      "pricing": "per_linear_m",
+      "listPriceCents": 800,
+      "appliesTo": "roller",
+      "discountGroup": "accessories"
+    }
+  ]
+}

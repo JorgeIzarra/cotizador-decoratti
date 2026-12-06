@@ -1,0 +1,21 @@
+{
+  "discountGroups": [
+    { "key": "rollers", "name": "Rollers [DEMO]", "standardBp": 4000, "maxBp": 5000 },
+    { "key": "rollers-volume", "name": "Rollers por volumen [DEMO]", "standardBp": 1000, "maxBp": 2000 },
+    { "key": "curtains", "name": "Cortinas [DEMO]", "standardBp": 3000, "maxBp": 4000 },
+    { "key": "awnings", "name": "Toldos [DEMO]", "standardBp": 0, "maxBp": 1000 },
+    { "key": "film", "name": "Papel solar [DEMO]", "standardBp": 1000, "maxBp": 2000 },
+    { "key": "mesh", "name": "Mallas [DEMO]", "standardBp": 1000, "maxBp": 2000 },
+    { "key": "accessories", "name": "Accesorios [DEMO]", "standardBp": 2000, "maxBp": 3000 }
+  ],
+  "installServices": [
+    { "code": "roller_manual", "name": "Instalación roller manual [DEMO]", "priceCents": 1500, "unit": "piece" },
+    { "code": "roller_motor", "name": "Instalación roller motorizado [DEMO]", "priceCents": 3000, "unit": "piece" },
+    { "code": "roller_uninstall", "name": "Desinstalación roller [DEMO]", "priceCents": 1000, "unit": "piece" },
+    { "code": "profiles", "name": "Instalación de perfiles [DEMO]", "priceCents": 2000, "unit": "set" },
+    { "code": "curtain_manual", "name": "Instalación cortina manual [DEMO]", "priceCents": 2500, "unit": "piece" },
+    { "code": "curtain_motor", "name": "Instalación cortina motorizada [DEMO]", "priceCents": 4000, "unit": "piece" },
+    { "code": "awning_manual", "name": "Instalación toldo manual [DEMO]", "priceCents": 5000, "unit": "piece" },
+    { "code": "awning_motor", "name": "Instalación toldo motorizado [DEMO]", "priceCents": 7000, "unit": "piece" }
+  ]
+}

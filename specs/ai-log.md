@@ -163,6 +163,17 @@
 - **Tiempo aprox.:** 30 minutos (Claude)
 - **Merge con la auth (#16, PR #41):** `src/app.ts` quedó como `createApp` de `main` con las rutas web montadas después de `extract`. Con eso fallaban AC-33 (el CSS quedaba detrás de la sesión) y 2 pruebas de auth que esperaban 404 en `/` y `/catalog` porque las rutas aún no existían. TDD: prueba roja de `/assets/*` sin sesión, luego `/assets/*` en las rutas públicas de `requireSession`. Las pruebas de layout entran con una cookie firmada y una BD falsa (corren sin PostgreSQL) y comprueban que sin sesión redirigen a `/login`. La página de login con el Layout queda en #48. Localmente `localhost` resolvía a otro proceso en `[::1]:5433`, así que las pruebas con BD se corrieron con `127.0.0.1`. ~25 minutos.
 
+### 2026-12-06 — #15 Catálogo: importador y lectura (AC-14)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** esquema, repositorio e importador idempotente del catálogo: `db:seed` carga `data/catalog-demo/` y `catalog:import` carga `$PRIVATE_DATA_DIR/catalog/`; desactivar en lugar de borrar.
+- **Qué produjo:** el esquema ya existía (#6), así que no hubo migración. Formato JSON documentado en `specs/data-model.md`; `src/db/catalog.ts` (`parseCatalog`, `readCatalogDir`, `importCatalog`, `loadCatalog`, ids UUIDv5 por `key`); catálogo [DEMO] en 2 archivos; `seedDemo` lo carga solo si no hay productos. 19 pruebas nuevas (14 de validación, 5 de integración con BD) y 2 del catálogo real que se saltan sin `PRIVATE_DATA_DIR/catalog/`.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD y verification-before-completion; advisor; orchestration (Orca).
+- **Problemas de la IA:** el primer plan cargaba el DEMO en cada `db:seed` desactivando lo que faltaba: en producción habría apagado el catálogo real. Lo marcó el advisor antes de escribir código y quedó cubierto por una prueba. También se descartó aceptar tablas en metros (floats) en el JSON: los toldos se digitalizan ya en cm enteros (D-11).
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 40 minutos
+- **Revisión cruzada (claude/review, requiere cambios) atendida:** bloqueos: un catálogo sin productos apagaba todo (`notInArray` con lista vacía es `true`) → ahora se rechaza; papel y mallas sin `minAreaCm2` cobraban de menos (BR-03) → obligatorio. Además: `db:seed` no carga el DEMO en producción ni con `PRIVATE_DATA_DIR`; tope de `integer` en montos; variantes heredan `active`; se borra la tabla de un producto que deja de ser `grid`; `updated_at` solo cambia si la tabla cambia; prueba de atomicidad (pasó desde el inicio: la transacción ya revertía); tipos `InstallService` e `installServiceCode` iguales a los del PR #51 y `loadCatalog` los llena. Nota en `data/catalog-demo/README.md`: valores ficticios. TDD: 9 pruebas rojas y luego verdes. ~25 minutos.
+
 ### 2026-12-06 — #48 Pulir el layout base
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (OpenCode ya no está disponible)
 - **Fase:** desarrollo
@@ -196,3 +207,4 @@
 - **Revisión cruzada (claude/review, requiere cambios) y Codex atendidas:** bloqueo: un motor en una malla de 5.35 m² se multiplicaba por los m² (701.39); ahora los accesorios se validan por categoría, activo y precio fijo y per_m2 no los admite. Jorge decidió P-18: la instalación va a lista, sin descuento adicional (tope 1250 → 5010, total 40070). Codex (P1): instalación de rollers por volumen por pieza. Además `MOTOR_REQUIRED`, `quantity` ≠ 1 en per_m2 rechazada y un piso en centavos para que el doble redondeo no pase el máximo (ejemplo [DEMO] 25.66 con 1111 bp: 20.52 → 20.53; barrido de 10 000 listas). TDD: 14 pruebas rojas y luego verdes. ~20 minutos.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 25 minutos
+- **Integración con #51:** merge de `main` (fixture y tipos de #51 como fuente) y prueba de integración `loadCatalog(db)` → `priceLine` con el DEMO: roller motorizado con motor e instalación (2 piezas, total [DEMO] 312.00). Pasó al primer intento porque ambas piezas ya existían; se comprobó que falla si `loadCatalog` no devuelve los servicios de instalación. ~10 minutos.
