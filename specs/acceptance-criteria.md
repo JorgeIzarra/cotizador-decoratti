@@ -51,7 +51,7 @@
 | AC-27 | El PDF reproduce su formato: encabezado con datos del negocio, cliente, número, fecha, **vigencia**, líneas con descripción y medidas, columna de descuento si aplica, total parcial, ITBMS, total general y términos y condiciones. | ⬜ |
 | AC-28 | Flujo completo (texto → revisar → aprobar → PDF) en viewport de teléfono (390 × 844). | ⬜ |
 | AC-29 | Flujo completo en < 10 min con la dueña (prueba manual cronometrada, día 7). | ⬜ |
-| AC-33 | **Dado** el layout base, **cuando** se solicitan `/`, `/quotes/new` o `/catalog`, **entonces** responden 200 con el shell móvil (viewport, navegación Cotizaciones/Nueva/Catálogo con la sección activa, htmx cargado y hoja de estilos servida) y enlazan entre sí. | 🟨 |
+| AC-33 | **Dado** el layout base y una sesión válida (admin para `/catalog`), **cuando** se solicitan `/`, `/quotes/new` o `/catalog`, **entonces** responden 200 con el shell móvil (viewport, navegación Cotizaciones/Nueva/Catálogo con la sección activa, htmx cargado y hoja de estilos servida) y enlazan entre sí; sin sesión redirigen a `/login`, y `/assets/*` se sirve sin sesión. | 🟨 |
 
 ## MCP y Telegram
 | ID | Criterio | Estado |

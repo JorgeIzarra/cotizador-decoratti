@@ -1,7 +1,7 @@
 # API y herramientas MCP (borrador)
 
 > Las vistas usan htmx: muchas rutas devuelven fragmentos HTML. Las rutas `/api/*` devuelven JSON (para Telegram, pruebas e integración).
-> Todas requieren sesión salvo `/login` y `/health`. Entradas validadas con Zod.
+> Todas requieren sesión salvo `/login`, `/health` y los estáticos de `/assets/*` (CSS, favicon; sin datos). Entradas validadas con Zod.
 
 ## Web (HTML)
 | Método | Ruta | Descripción |
