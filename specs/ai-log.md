@@ -82,3 +82,13 @@
 - **Intervención humana:** Jorge confirmó que Docker estaba activo; pendiente de revisión.
 - **Tiempo aprox.:** 45 minutos
 - **Ronda de revisión (OpenCode, Codex, Copilot):** BD de prueba con nombre único y borrado solo si la creó la prueba; CHECK `>= 0` en todos los montos (migración `0001` nueva en vez de editar la `0000`); `/health` con chequeo inyectable y prueba de `down`; seed con `next_quote_number` = 3056. La nueva prueba del seed **destapó un bug real que ningún revisor vio**: Drizzle + `Bun.SQL` guardaba los `jsonb` doblemente codificados (`"700"` como string); se corrigió con un tipo `jsonb` propio. ~30 minutos.
+
+### 2026-12-05 — #16 Autenticación con sesión y roles
+- **Agente / modelo:** claude-code / claude-sonnet-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** login con contraseña, sesión en cookie segura, logout, guardias de sesión y de rol, admin inicial desde el entorno (AC-17, AC-22).
+- **Qué produjo:** `src/api/auth.ts`, `src/web/auth/login.tsx`, `seedAdmin` en `src/db/seed.ts`, `createApp` en `src/app.ts`, reglas de sesión en `specs/api.md` y 17 pruebas en `tests/auth.test.ts`. Dependencia nueva: `zod` (ya en el stack). Sin migración (sesión en cookie firmada).
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD; orchestration (Orca).
+- **Problemas de la IA:** la regla `deny` sobre `.env.*` bloquea la lectura de `.env.example`; no se rodeó.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 40 minutos

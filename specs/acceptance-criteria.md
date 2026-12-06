@@ -26,7 +26,7 @@
 | AC-14 | **Dado** un catálogo JSON (DEMO en el repo o real en privado), **cuando** se importa, **entonces** pasa la validación (tablas rectangulares y crecientes); para el real, una muestra de celdas coincide con el PDF (prueba local). | ⬜ |
 | AC-15 | **Cuando** la dueña edita un precio o una celda, **entonces** se refleja en cotizaciones **nuevas** de inmediato (< 1 min). | ⬜ |
 | AC-16 | **Cuando** aplica "+X %" a una línea completa, **entonces** todas sus celdas suben X % (al centavo) y queda registrado quién y cuándo. | ⬜ |
-| AC-17 | Solo `admin` edita catálogo, descuentos estándar/máximo y ajustes. | ⬜ |
+| AC-17 | Solo `admin` edita catálogo, descuentos estándar/máximo y ajustes. | 🟨 guardia de rol en `/catalog/*`; faltan las rutas de edición |
 
 ## Cotizaciones
 | ID | Criterio | Estado |
@@ -35,7 +35,7 @@
 | AC-19 | Vigencia de 15 días por defecto; al pasar la fecha queda `expired`; re-cotizar crea una nueva con precios vigentes. | ⬜ |
 | AC-20 | Solo las transiciones de BR-12 son válidas; editar una no-borrador → `INVALID_STATE`. | ⬜ |
 | AC-21 | La numeración continúa desde el valor configurado (3056, 3057…) sin duplicados, incluso con dos creaciones simultáneas. | ⬜ |
-| AC-22 | El historial lista todas las cotizaciones y filtra por estado; requiere sesión. | ⬜ |
+| AC-22 | El historial lista todas las cotizaciones y filtra por estado; requiere sesión. | 🟨 exige sesión; faltan lista y filtro |
 
 ## IA
 | ID | Criterio | Estado |
