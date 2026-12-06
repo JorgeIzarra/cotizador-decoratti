@@ -17,16 +17,17 @@ export interface Product {
   name: string;
   pricingModel: PricingModel;
   pricePerM2Cents?: number;
+  listPriceCents?: number;
   minAreaCm2?: number;
   includesInstallation: boolean;
   discountGroupId: string;
   active: boolean;
 }
 
-// unit "inch": widths/heights in inches. unit "meter": in meters (awnings, D-11); input is always cm.
+// unit "inch": widths/heights in inches. unit "cm": whole cm (awnings, converted from meters on import).
 export interface PriceGrid {
   productId: string;
-  unit: "inch" | "meter";
+  unit: "inch" | "cm";
   widths: number[];
   heights: number[];
   /** cells[heightIndex][widthIndex]; null = not manufacturable */

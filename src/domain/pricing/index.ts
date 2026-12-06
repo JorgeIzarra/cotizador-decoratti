@@ -23,12 +23,12 @@ const assertMeasures = (widthCm: number, heightCm: number): void => {
   }
 };
 
-// Smallest column/row ≥ measure (provisional P-16). Integer compare: cm×100 vs in×254; cm vs round(m×100).
+// Smallest column/row ≥ measure (provisional P-16). Integer compare: cm×100 vs in×254, or cm vs cm.
 const pickIndex = (values: number[], cm: number, unit: PriceGrid["unit"]): number => {
   const i =
     unit === "inch"
       ? values.findIndex((v) => v * 254 >= cm * 100)
-      : values.findIndex((v) => Math.round(v * 100) >= cm);
+      : values.findIndex((v) => v >= cm);
   if (i === -1) throw new PricingError("MEASURE_OUT_OF_RANGE");
   return i;
 };
@@ -89,10 +89,11 @@ export function perM2Price(product: Product, pieces: readonly Piece[]): PerM2Pri
   };
 }
 
-/** `fixed` accessory (BR-04). Tier-by-width and per-linear-meter pricing are not fixed. */
-export function fixedPrice(accessory: Accessory): number {
-  if (accessory.pricing !== "fixed") {
-    throw new Error(`${accessory.id} usa precio ${accessory.pricing}, no fijo`);
+/** `fixed` product or accessory (BR-04). Tier-by-width and per-linear-meter pricing are not fixed. */
+export function fixedPrice(item: Product | Accessory): number {
+  const model = "pricingModel" in item ? item.pricingModel : item.pricing;
+  if (model !== "fixed" || item.listPriceCents === undefined) {
+    throw new Error(`${item.id} usa precio ${model}, no fijo con precio`);
   }
-  return accessory.listPriceCents;
+  return item.listPriceCents;
 }
