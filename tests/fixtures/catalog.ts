@@ -69,6 +69,16 @@ export const demoCatalog: Catalog = {
       discountGroupId: "dg-mesh",
       active: true,
     },
+    {
+      id: "fixed-demo",
+      category: "curtain",
+      name: "Producto de precio fijo Demo",
+      pricingModel: "fixed",
+      listPriceCents: 2000,
+      includesInstallation: false,
+      discountGroupId: "dg-accessory",
+      active: true,
+    },
   ],
   priceGrids: {
     "roller-demo": {
@@ -106,9 +116,10 @@ export const demoCatalog: Catalog = {
     },
     "awning-demo": {
       productId: "awning-demo",
-      unit: "meter",
-      widths: [2, 3, 4],
-      heights: [1.5, 2.55],
+      // En la lista viene en metros; se guarda en cm enteros (D-11)
+      unit: "cm",
+      widths: [200, 300, 400],
+      heights: [150, 255],
       cells: [
         [30000, 40000, 50000],
         [35000, 46000, 57000],

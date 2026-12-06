@@ -86,10 +86,10 @@ describe("modelo grid (BR-02)", () => {
     );
   });
 
-  test("toldos: entrada en cm contra tabla en metros (D-11)", () => {
+  test("toldos: entrada en cm contra tabla en cm enteros (D-11)", () => {
     expect(gridListPrice(grids, "awning-demo", 200, 150)).toBe(30000);
     expect(gridListPrice(grids, "awning-demo", 201, 151)).toBe(46000);
-    // 2.55 m × 100 en float da 254.99…: 255 cm debe caer en la fila 2.55 m, no fuera de rango
+    // fila de 2.55 m guardada como 255 cm: comparación solo en enteros
     expect(gridListPrice(grids, "awning-demo", 200, 255)).toBe(35000);
     expect(errorCode(() => gridListPrice(grids, "awning-demo", 200, 256))).toBe(
       "MEASURE_OUT_OF_RANGE",
@@ -193,6 +193,19 @@ describe("modelo per_m2 (BR-03)", () => {
 describe("modelo fixed (BR-04)", () => {
   test("accesorio fijo devuelve su precio de lista", () => {
     expect(fixedPrice(accessory("two-way-demo"))).toBe(4500);
+  });
+
+  test("producto fixed devuelve su list_price_cents", () => {
+    expect(fixedPrice(product("fixed-demo"))).toBe(2000);
+  });
+
+  test("producto que no es fixed no se cobra como fijo", () => {
+    expect(() => fixedPrice(product("roller-demo"))).toThrow("grid");
+  });
+
+  test("producto fixed sin precio es un error de catálogo", () => {
+    const { listPriceCents: _, ...noPrice } = product("fixed-demo");
+    expect(() => fixedPrice(noPrice)).toThrow("fixed-demo");
   });
 
   test("accesorio por tramo o por metro no se cobra como fijo", () => {
