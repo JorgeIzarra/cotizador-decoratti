@@ -94,6 +94,7 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
   beforeEach(async () => {
     await sql`DELETE FROM quotes`;
     await sql`DELETE FROM customers`;
+    await sql`DELETE FROM zones`;
     await sql`UPDATE settings SET value = '3056'::jsonb WHERE key = 'next_quote_number'`;
     await sql`UPDATE discount_groups SET standard_bp = 4000 WHERE id = ${catalogId("rollers")}`;
     await sql`UPDATE products SET active = true`;
@@ -145,8 +146,11 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
       issuedAt: TODAY,
       validUntil: "2026-12-21",
       linesTotalCents: ROLLER_TOTAL,
+      zoneSurchargeCents: 0,
+      visitsCents: 0,
       subtotalCents: ROLLER_TOTAL,
-      totalCents: ROLLER_TOTAL,
+      itbmsCents: 815, // 7 % de 116.40 = 8.148 → 8.15
+      totalCents: ROLLER_TOTAL + 815,
       sourceText: "2 rollers sala",
       customer: { name: "Cliente DEMO", address: "PH Demo" },
     });
@@ -226,7 +230,7 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     await sql`UPDATE discount_groups SET standard_bp = 0 WHERE id = ${catalogId("rollers")}`;
     await sql`UPDATE price_grids SET cells = '[[1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1],[1,1,1,1,1,1,1]]'::jsonb WHERE product_id = ${ROLLER}`;
     const again = await getQuote(db, q.id, TODAY);
-    expect(again.totalCents).toBe(ROLLER_TOTAL);
+    expect(again.totalCents).toBe(q.totalCents);
     expect(again.lines).toEqual(q.lines);
     await sql`UPDATE price_grids SET cells = ${JSON.stringify([
       [4000, 4500, 5000, 5500, 6000, 6500, 7000],
@@ -235,6 +239,49 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
       [5200, 5850, 6500, 7150, 7800, 8450, 9100],
       [6000, 6750, 7500, 8250, 9000, 9750, null],
     ])}::text::jsonb WHERE product_id = ${ROLLER}`;
+  });
+
+  test("AC-10, AC-11: zona una vez por cotización, visitas extra e ITBMS leídos de la BD", async () => {
+    const [zone] =
+      await sql`INSERT INTO zones (name, surcharge_cents) VALUES ('Zona DEMO', 2500) RETURNING id`;
+    const q = await createQuote(
+      db,
+      userId,
+      { customer, lines: [rollerLine, rollerLine], zoneId: zone.id, extraVisits: 2 },
+      TODAY,
+    );
+    // 232.80 + zona 25.00 + 2 × 15.00 [DEMO] = 287.80; ITBMS 20.146 → 20.15.
+    expect(q).toMatchObject({
+      zoneId: zone.id,
+      extraVisits: 2,
+      linesTotalCents: 2 * ROLLER_TOTAL,
+      zoneSurchargeCents: 2500,
+      visitsCents: 3000,
+      subtotalCents: 28_780,
+      itbmsCents: 2015,
+      totalCents: 30_795,
+    });
+    // Quitar zona y visitas en el borrador recalcula sin tocar las líneas.
+    const edited = await updateQuote(db, q.id, { zoneId: null, extraVisits: 0 }, TODAY);
+    expect(edited).toMatchObject({
+      zoneId: null,
+      subtotalCents: 2 * ROLLER_TOTAL,
+      itbmsCents: 1630,
+    });
+    expect(edited.lines).toEqual(q.lines);
+    await rejects(
+      createQuote(
+        db,
+        userId,
+        { customer, lines: [rollerLine], zoneId: crypto.randomUUID() },
+        TODAY,
+      ),
+      "VALIDATION_ERROR",
+    );
+    await rejects(
+      createQuote(db, userId, { customer, lines: [rollerLine], extraVisits: -1 }, TODAY),
+      "VALIDATION_ERROR",
+    );
   });
 
   test("AC-19: queda expired al pasar valid_until y re-cotizar crea una nueva con precios vigentes", async () => {
@@ -305,7 +352,7 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     );
     expect(edited).toMatchObject({
       number: q.number,
-      totalCents: ROLLER_TOTAL / 2,
+      linesTotalCents: ROLLER_TOTAL / 2,
       validUntil: "2026-12-31",
       customer: { name: "Otro DEMO" },
     });
@@ -313,7 +360,7 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     await rejects(updateQuote(db, q.id, { validUntil: "2026-12-01" }, TODAY), "VALIDATION_ERROR");
     await changeStatus(db, q.id, "sent", TODAY);
     await rejects(updateQuote(db, q.id, { lines: [rollerLine] }, TODAY), "INVALID_STATE");
-    expect((await getQuote(db, q.id, TODAY)).totalCents).toBe(ROLLER_TOTAL / 2);
+    expect((await getQuote(db, q.id, TODAY)).linesTotalCents).toBe(ROLLER_TOTAL / 2);
   });
 
   test("API: crear, leer, listar, editar, cambiar estado y re-cotizar con códigos HTTP", async () => {
@@ -321,7 +368,7 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     const res = await post(app, "/api/quotes", { customer, lines: [rollerLine] });
     expect(res.status).toBe(201);
     const q = (await res.json()) as { id: string };
-    expect(q).toMatchObject({ number: 3056, userId, totalCents: ROLLER_TOTAL });
+    expect(q).toMatchObject({ number: 3056, userId, linesTotalCents: ROLLER_TOTAL });
 
     expect((await app.request(`/api/quotes/${q.id}`)).status).toBe(200);
     expect((await app.request(`/api/quotes/${crypto.randomUUID()}`)).status).toBe(404);
