@@ -49,10 +49,10 @@ async function rejects(promise: Promise<unknown>, code: string) {
 const nextNumber = async () =>
   (await sql`SELECT (value #>> '{}')::int AS n FROM settings WHERE key = 'next_quote_number'`)[0].n;
 
-function api(today = TODAY) {
+function api(today = TODAY, role: "admin" | "staff" = "admin") {
   const app = new Hono<AuthEnv>();
   app.use(async (c, next) => {
-    c.set("user", { id: userId, name: "Admin DEMO", role: "admin" });
+    c.set("user", { id: userId, name: "Usuario DEMO", role });
     await next();
   });
   app.route(
@@ -211,6 +211,41 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     expect(await nextNumber()).toBe(3056);
   });
 
+  test("montos que no caben en integer de PostgreSQL → 422 AMOUNT_OUT_OF_RANGE, no 500", async () => {
+    const huge = { productId: FILM, quantity: 1000, widthCm: 2000, heightCm: 2000 };
+    const one = await rejects(
+      createQuote(db, userId, { customer, lines: [huge] }, TODAY),
+      "AMOUNT_OUT_OF_RANGE",
+    );
+    expect(one.status).toBe(422);
+    expect(one.details).toEqual({ line: 0 });
+    // Cada línea cabe (4 500 000.00 [DEMO]), la suma no: 5 × 500 piezas de 2000 × 2000 cm.
+    const half = { ...huge, quantity: 500 };
+    const sum = await rejects(
+      createQuote(db, userId, { customer, lines: [half, half, half, half, half] }, TODAY),
+      "AMOUNT_OUT_OF_RANGE",
+    );
+    expect(sum.status).toBe(422);
+    expect(await nextNumber()).toBe(3056);
+  });
+
+  test("PATCH simultáneos del mismo borrador: zona y líneas no se pisan y los totales cuadran", async () => {
+    const [zone] =
+      await sql`INSERT INTO zones (name, surcharge_cents) VALUES ('Zona DEMO', 2500) RETURNING id`;
+    for (let round = 0; round < 5; round++) {
+      const q = await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
+      await Promise.all([
+        updateQuote(db, q.id, { zoneId: zone.id }, TODAY),
+        updateQuote(db, q.id, { lines: [rollerLine, rollerLine] }, TODAY),
+      ]);
+      const after = await getQuote(db, q.id, TODAY);
+      expect(after.zoneId).toBe(zone.id);
+      expect(after.lines).toHaveLength(2);
+      expect(after.linesTotalCents).toBe(2 * ROLLER_TOTAL);
+      expect(after.subtotalCents).toBe(2 * ROLLER_TOTAL + 2500);
+    }
+  });
+
   test("errores del motor: DISCOUNT_ABOVE_MAX con el máximo permitido y la línea", async () => {
     const err = await rejects(
       createQuote(
@@ -338,7 +373,7 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     expect((await listQuotes(db, "expired", "2027-01-01")).map((q) => q.id)).toEqual([sent.id]);
   });
 
-  test("historial: más reciente primero, con límite y un índice parcial para vencer", async () => {
+  test("AC-22: historial filtrado por estado, más reciente primero, con límite y un índice parcial para vencer", async () => {
     for (let i = 0; i < 3; i++)
       await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY);
     expect((await listQuotes(db, undefined, TODAY, 2)).map((q) => q.number)).toEqual([3058, 3057]);
@@ -347,6 +382,14 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     expect(((await res.json()) as { quotes: unknown[] }).quotes).toHaveLength(1);
     const [idx] = await sql`SELECT indexdef FROM pg_indexes WHERE indexname = 'quotes_due_idx'`;
     expect(idx?.indexdef).toContain("WHERE");
+    await changeStatus(
+      db,
+      (await listQuotes(db, undefined, TODAY, 1))[0]?.id as string,
+      "sent",
+      TODAY,
+    );
+    expect((await listQuotes(db, "sent", TODAY)).map((q) => q.number)).toEqual([3058]);
+    expect((await listQuotes(db, "draft", TODAY)).map((q) => q.number)).toEqual([3057, 3056]);
   });
 
   test("AC-20: transiciones válidas e inválidas por la BD", async () => {
@@ -438,10 +481,14 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
       details: { line: 0, maxAllowedBp: 1666 },
     });
 
+    // Staff también cotiza: solo el catálogo es de admin (AC-17).
+    const staff = await post(api(TODAY, "staff"), "/api/quotes", { customer, lines: [rollerLine] });
+    expect(staff.status).toBe(201);
+
     const later = api("2027-02-01");
     const re = await post(later, `/api/quotes/${q.id}/requote`, {});
     expect(re.status).toBe(201);
-    expect(((await re.json()) as { number: number }).number).toBe(3057);
+    expect(((await re.json()) as { number: number }).number).toBe(3058);
   });
 
   test("sin next_quote_number la creación falla en vez de inventar un número", async () => {
