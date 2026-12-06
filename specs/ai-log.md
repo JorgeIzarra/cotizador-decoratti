@@ -71,3 +71,14 @@
 - **Problemas de la IA:** la planificación original indicaba squash merge; lo detectó Claude en claude.ai al repasar los criterios de evaluación.
 - **Intervención humana:** Jorge trajo la recomendación; pendiente de revisión
 - **Tiempo aprox.:** 5 minutos
+
+### 2026-12-05 — #6 PostgreSQL local + Drizzle + migración inicial
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** PostgreSQL 16 en Docker, Drizzle, esquema según `specs/data-model.md` con CHECK y FK, primera migración, `db:migrate`/`db:seed` reales, prueba de integración y `GET /health` con estado de la BD.
+- **Qué produjo:** `docker-compose.yml`, `drizzle.config.ts`, `src/db/{schema,client,migrate,seed}.ts`, `drizzle/0000_initial.sql`, `tests/db.integration.test.ts` (7 pruebas: tablas, CHECK, unique, FK y cascada) y `/health` con `db: up | down | unknown`. Driver nativo `Bun.SQL` (sin dependencia de driver extra).
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD; orchestration (Orca).
+- **Problemas de la IA:** `expect(...).rejects` de `bun test` se cuelga con errores de `Bun.SQL` (Bun 1.3.11); se reemplazó por un helper con try/catch que además verifica el nombre del constraint. Localmente un PostgreSQL nativo ocupaba el puerto 5432 y respondía en vez del contenedor; se hizo configurable `DB_PORT`.
+- **Intervención humana:** Jorge confirmó que Docker estaba activo; pendiente de revisión.
+- **Tiempo aprox.:** 45 minutos
+- **Ronda de revisión (OpenCode, Codex, Copilot):** BD de prueba con nombre único y borrado solo si la creó la prueba; CHECK `>= 0` en todos los montos (migración `0001` nueva en vez de editar la `0000`); `/health` con chequeo inyectable y prueba de `down`; seed con `next_quote_number` = 3056. La nueva prueba del seed **destapó un bug real que ningún revisor vio**: Drizzle + `Bun.SQL` guardaba los `jsonb` doblemente codificados (`"700"` como string); se corrigió con un tipo `jsonb` propio. ~30 minutos.
