@@ -19,6 +19,6 @@ jobs:
         if: hashFiles('scripts/evals/run.ts') != ''
       - run: bun run scripts/evals/run.ts --out evals-report.md
         if: hashFiles('scripts/evals/run.ts') != ''
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: hashFiles('scripts/evals/run.ts') != ''
         with: { name: evals-report, path: evals-report.md }
