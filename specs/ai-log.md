@@ -107,6 +107,29 @@
 - **Intervención humana:** pendiente de revisión. Pendientes: modelo de OpenRouter tras las evals (#23), `buscar_producto` real (#28; hoy el resolvedor por defecto es un catálogo vacío → todo `uncertain`), sesión en `/api/extract` (#16).
 - **Tiempo aprox.:** 40 minutos
 
+### 2026-12-05 — #16 Autenticación con sesión y roles
+- **Agente / modelo:** claude-code / claude-sonnet-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** login con contraseña, sesión en cookie segura, logout, guardias de sesión y de rol, admin inicial desde el entorno (AC-17, AC-22).
+- **Qué produjo:** `src/api/auth.ts`, `src/web/auth/login.tsx`, `seedAdmin` en `src/db/seed.ts`, `createApp` en `src/app.ts`, reglas de sesión en `specs/api.md` y 17 pruebas en `tests/auth.test.ts`. Dependencia nueva: `zod` (ya en el stack). Sin migración (sesión en cookie firmada).
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD; orchestration (Orca).
+- **Problemas de la IA:** la regla `deny` sobre `.env.*` bloquea la lectura de `.env.example`; no se rodeó y el coordinador agregó las líneas. Docker se detuvo a mitad de la tarea (un fallo `Connection closed` en esa corrida y pruebas de BD saltadas); al volver, 31 pruebas pasan en local y en CI.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 40 minutos
+
+### 2026-12-05 — #16 Correcciones de la revisión del PR #41
+- **Agente / modelo:** claude-code / claude-sonnet-5-5, rol backend
+- **Fase:** code review
+- **Qué se pidió:** CSRF tras el proxy de Render, límite de intentos de login, 403 en HTML para rutas web, cuerpo ilegible → 401, `SESSION_SECRET` ≥ 32 y corregir IDs de AC; merge de `main` (#39).
+- **Qué produjo:** `csrf({ origin })` desde `APP_ORIGIN`/`RENDER_EXTERNAL_URL`, contador en memoria por correo (429), página 403 y 5 pruebas nuevas; `bun run check` 84 pass con PostgreSQL local.
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD; orchestration (Orca).
+- **Problemas de la IA:** la primera versión del PR no tenía límite de intentos y su CSRF dependía de `Sec-Fetch-Site` tras un proxy TLS; lo marcó la revisión.
+- **Revisión (claude-code/review):** con correcciones; puntos 1–6 atendidos, el 7 (revocación al cambiar contraseña, índice `lower(email)`) queda para después.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 25 minutos
+
+- **Integración con #42 (módulo IA):** al hacer merge de `main`, `/api/extract` quedó montada detrás de `requireSession` (cierra el PENDIENTE del #42); la prueba AC-26 pasa a usar la ruta directamente porque la app ahora exige sesión.
+
 ### 2026-12-05 — #43 Módulo IA: AC-25 y AC-24 tras la revisión del PR #42
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
 - **Fase:** code review → desarrollo
