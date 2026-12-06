@@ -22,10 +22,13 @@ Bun · TypeScript · Hono · htmx · PostgreSQL · Drizzle · Zod · MCP SDK · 
 ```bash
 cp .env.example .env          # completa los valores (nunca subas .env)
 bun install
+docker compose up -d db       # PostgreSQL 16 (DB_PORT=5433 si 5432 está ocupado; ajusta DATABASE_URL)
+bun run db:migrate            # aplica las migraciones de drizzle/
+bun run db:seed               # ajustes [DEMO]
 bun run dev                   # http://localhost:3000
 bun run check                 # lint + tipos + pruebas
 ```
-La base de datos (`docker compose up -d db`, `bun run db:migrate`, `bun run db:seed`) llega con el issue #6; por ahora los scripts de BD responden "pendiente issue #6".
+La prueba de integración de la BD crea y borra su propia base `decoratti_itest` (nunca toca la de `DATABASE_URL`) y se salta si PostgreSQL no responde.
 
 ## Documentación
 | Documento | Contenido |

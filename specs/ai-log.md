@@ -61,3 +61,13 @@
 - **Problemas de la IA:** ninguno
 - **Intervención humana:** Jorge pidió registrar el repo en Orca; pendiente de revisión
 - **Tiempo aprox.:** 15 minutos
+
+### 2026-12-05 — #6 PostgreSQL local + Drizzle + migración inicial
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** desarrollo
+- **Qué se pidió:** PostgreSQL 16 en Docker, Drizzle, esquema según `specs/data-model.md` con CHECK y FK, primera migración, `db:migrate`/`db:seed` reales, prueba de integración y `GET /health` con estado de la BD.
+- **Qué produjo:** `docker-compose.yml`, `drizzle.config.ts`, `src/db/{schema,client,migrate,seed}.ts`, `drizzle/0000_initial.sql`, `tests/db.integration.test.ts` (7 pruebas: tablas, CHECK, unique, FK y cascada) y `/health` con `db: up | down | unknown`. Driver nativo `Bun.SQL` (sin dependencia de driver extra).
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD; orchestration (Orca).
+- **Problemas de la IA:** `expect(...).rejects` de `bun test` se cuelga con errores de `Bun.SQL` (Bun 1.3.11); se reemplazó por un helper con try/catch que además verifica el nombre del constraint. Localmente un PostgreSQL nativo ocupaba el puerto 5432 y respondía en vez del contenedor; se hizo configurable `DB_PORT`.
+- **Intervención humana:** Jorge confirmó que Docker estaba activo; pendiente de revisión.
+- **Tiempo aprox.:** 45 minutos
