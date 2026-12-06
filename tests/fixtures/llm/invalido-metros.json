@@ -1,0 +1,21 @@
+{
+  "lines": [
+    {
+      "room": "cuartos",
+      "productQuery": "roller blackout",
+      "category": "roller",
+      "productId": null,
+      "fabric": null,
+      "rail": null,
+      "quantity": 3,
+      "widthCm": 1.8,
+      "heightCm": 2.1,
+      "motorized": null,
+      "motorHint": null,
+      "valance": null,
+      "twoWay": null,
+      "notes": null,
+      "flags": []
+    }
+  ]
+}
