@@ -1,0 +1,42 @@
+# Secretos y datos privados: nunca entran a la imagen (ADR-0003).
+.env
+.env.*
+privado/
+data/
+*.private.*
+VALORES_REALES*
+LISTA_DE_PRECIOS*
+cotizacion-ejemplos/
+
+# Dependencias y artefactos: se instalan o se copian explícitamente en el build.
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+
+# Repo y documentación que no se usan en ejecución.
+.git/
+.github/
+.claude/
+.impeccable/
+.vscode/
+.idea/
+backlog/
+docs/
+specs/
+tests/
+scripts/
+*.md
+*.log
+Thumbs.db
+.DS_Store
+
+# Configuración de desarrollo.
+docker-compose*.yml
+Dockerfile*
+.dockerignore
+orca.yaml
+.env.example
+biome.json
+drizzle.config.ts

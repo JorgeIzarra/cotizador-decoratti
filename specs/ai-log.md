@@ -279,3 +279,14 @@
 - **Problemas de la IA:** dos expectativas de la prueba estaban mal calculadas a mano (el descuento adicional se aplicó también a la instalación, contra BR-07, y el historial muestra el total con ITBMS); el código estaba bien y se corrigió la prueba. `/quotes/:id` tapaba `/quotes/new`: se restringió el parámetro a UUID.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 60 minutos
+
+### 2026-12-07 — #25 Dockerfile y despliegue en Render
+- **Agente / modelo:** opencode / deepseek-v4.1-flash-free, rol devops (worker de Orca)
+- **Fase:** deployment
+- **Qué se pidió:** imagen Docker con Bun (sin bundle, ADR-0004), migraciones al arrancar, Blueprint de Render con PostgreSQL gratis, healthcheck `/health`, `.dockerignore` sin secretos ni datos privados, probar la imagen contra el Postgres local y documentar las variables.
+- **Qué produjo:** `Dockerfile` multi-stage (Bun 1.3.11 slim, `bun install --production`, `USER bun`, healthcheck), `docker-entrypoint.sh` (reintenta `bun src/db/migrate.ts` y arranca con `exec bun src/index.ts`), `.dockerignore`, `render.yaml` (web Docker free, `autoDeployTrigger: checksPass`, PostgreSQL 16 free, `SESSION_SECRET` generada, `OPENROUTER_*` en el dashboard) y la sección «Despliegue en Render» del README. Sin cambios en el código de la app.
+- **Verificación:** `bun run check` en verde (351 pruebas pasan, 2 se saltan); `docker build` y `docker run` contra el Postgres local (`host.docker.internal:5433`): migraciones aplicadas, `/health` → `{"ok":true,"db":"up"}`, `/login` y `/assets/app.css` → 200, y un PDF de prueba generado dentro del contenedor con `renderPdf` (2538 bytes, cabecera `%PDF-`). La imagen no contiene `.env`, `tests`, `docs` ni `data/`.
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, Superpowers verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** la primera prueba local falló porque el `SESSION_SECRET` de ejemplo tenía 31 caracteres (el mínimo es 32); se corrigió el ejemplo del README. El plan gratuito de Render no admite pre-deploy (verificado en la documentación), por eso las migraciones van en el entrypoint.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 75 minutos
