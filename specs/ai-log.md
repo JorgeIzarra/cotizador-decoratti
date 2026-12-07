@@ -257,3 +257,14 @@
 - **Revisiones del PR #55 atendidas** (claude/review «requiere cambios», segunda revisión y Codex P2): Jorge decidió aceptar el redondeo del neto estándar con estándar = máximo (el máximo limita solo el adicional; BR-10, CONTEXTO P-18), así que no se usa `test.failing` y se mantiene `Closes #13`. Se corrigió la cota: en per_m2 es ½ ¢ por m² y componente más ½ ¢ de la línea (caso [DEMO] malla 12.33/m², 100 m² → 0.10). Se migró a fast-check (devDependency del stack D-25; `fc.assert` con seed fija y 500 casos) para tener shrinking y el contraejemplo en el mensaje. Generador: estándar y máximo de 100 %, listas de 1–50 ¢, cantidades de 100–1000, otros accesorios aplicables y medidas en el borde de las columnas. Propiedades nuevas: búsqueda independiente en la tabla (detecta `>=` → `>` en la búsqueda, que la monotonía no veía) y entradas inválidas → `PricingError`. Mutaciones del motor revisadas de nuevo: todas fallan. ~35 minutos.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 25 minutos
+
+### 2026-12-07 — #24 Generador de PDF con el formato de sus cotizaciones (AC-27)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** decidir Typst CLI vs. librería JS (ADR), generar el PDF con encabezado, cliente, número, fecha, vigencia, columna de descuento si aplica, totales y términos de D-13, y servirlo en `GET /quotes/:id/pdf`.
+- **Qué produjo:** ADR-0004 (PDFKit: sin binario en la imagen Docker de #25 ni en CI), detalle de BR-14 y `company_header` en data-model (spec primero); `src/pdf/document.ts` (modelo puro con formatos "303,00 $" y "23 nov. 2026"), `src/pdf/render.ts` (PDFKit, A4, salto de página con encabezado de tabla repetido), `src/pdf/route.ts` montada en `createApp`; `company_header` [DEMO] en el seed, que lo toma de `$PRIVATE_DATA_DIR/company.json` si existe. 12 pruebas unitarias, 3 de integración con BD real y 1 de sesión (commits rojo → verde).
+- **Decisiones:** se imprimen los montos congelados (nunca se recalcula); recargo por zona y visitas como filas propias para que el Total parcial cuadre con el subtotal; cantidad en m² para unidad `m2`; texto fuera de WinAnsi → `?`; descarga en cualquier estado, `Cache-Control: no-store`; logo como recuadro de reserva (P-08).
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD y verification-before-completion; orchestration (Orca); advisor antes de implementar.
+- **Problemas de la IA:** el ADR iba a ir en `docs/` como decía la tarea, pero los ADR viven en `specs/adr/`; `c.body` no aceptaba `Uint8Array<ArrayBufferLike>` con TS 7 (se tipó el render). Se revisó el PDF demo renderizado contra el formato de referencia (privado) antes de abrir el PR.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 50 minutos

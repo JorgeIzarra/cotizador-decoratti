@@ -1,11 +1,15 @@
 // Cotización → textos del PDF (BR-14, AC-27). Puro: solo formatea los montos congelados, nunca recalcula.
+import { z } from "zod";
 
-export interface CompanyHeader {
-  name: string;
-  phones: string;
-  email: string;
-  taxId: string;
-}
+const field = z.string().trim().min(1).max(200);
+/** settings.company_header: en producción viene de $PRIVATE_DATA_DIR/company.json (BR-14). */
+export const companyHeaderSchema = z.strictObject({
+  name: field,
+  phones: field,
+  email: field,
+  taxId: field,
+});
+export type CompanyHeader = z.infer<typeof companyHeaderSchema>;
 
 export interface QuoteForPdf {
   number: number;

@@ -1,6 +1,8 @@
 // Seed mínimo [DEMO]: ajustes generales, catálogo DEMO (si no hay catálogo) y admin inicial.
+import { join } from "node:path";
 import { z } from "zod";
 import { normalizeEmail } from "../api/auth";
+import { companyHeaderSchema } from "../pdf/document";
 import { DEMO_CATALOG_DIR, importCatalog, readCatalogDir } from "./catalog";
 import { db, sql } from "./client";
 import { products, settings, users } from "./schema";
@@ -11,7 +13,27 @@ const DEMO_SETTINGS = [
   { key: "visit_price_cents", value: 1500 }, // BR-09 [DEMO] hasta P-06
   { key: "next_quote_number", value: 3056 }, // correlativo de data-model.md / AC-21
   { key: "seller_name", value: "Vendedor DEMO" },
+  {
+    key: "company_header", // BR-14; el real viene de $PRIVATE_DATA_DIR/company.json
+    value: {
+      name: "Negocio DEMO",
+      phones: "0000-0000",
+      email: "demo@example.com",
+      taxId: "RUC DEMO",
+    },
+  },
 ];
+
+/** Encabezado real del PDF desde la carpeta privada, si existe; siempre lo actualiza. */
+async function seedCompanyHeader(database: typeof db, dir: string) {
+  const file = Bun.file(join(dir, "company.json"));
+  if (!(await file.exists())) return;
+  const value = companyHeaderSchema.parse(await file.json());
+  await database
+    .insert(settings)
+    .values({ key: "company_header", value })
+    .onConflictDoUpdate({ target: settings.key, set: { value } });
+}
 
 /**
  * Idempotente: no pisa ajustes ya existentes. El catálogo DEMO solo entra si no hay productos
@@ -19,6 +41,7 @@ const DEMO_SETTINGS = [
  */
 export async function seedDemo(database = db, env: Record<string, string | undefined> = Bun.env) {
   await database.insert(settings).values(DEMO_SETTINGS).onConflictDoNothing();
+  if (env.PRIVATE_DATA_DIR) await seedCompanyHeader(database, env.PRIVATE_DATA_DIR);
   if (env.NODE_ENV === "production" || env.PRIVATE_DATA_DIR) {
     console.warn(
       "Producción o PRIVATE_DATA_DIR definido: no se carga el catálogo DEMO (usa catalog:import)",

@@ -7,7 +7,7 @@ const W = 595.28 - 2 * M; // ancho útil en A4
 const BOTTOM = 841.89 - M;
 const GREY = "#6b6b6b";
 
-export function renderPdf(model: PdfDocumentModel): Promise<Uint8Array> {
+export function renderPdf(model: PdfDocumentModel): Promise<Uint8Array<ArrayBuffer>> {
   const doc = new PDFDocument({
     size: "A4",
     margin: M,
@@ -15,7 +15,7 @@ export function renderPdf(model: PdfDocumentModel): Promise<Uint8Array> {
   });
   const chunks: Buffer[] = [];
   doc.on("data", (c: Buffer) => chunks.push(c));
-  const done = new Promise<Uint8Array>((resolve, reject) => {
+  const done = new Promise<Uint8Array<ArrayBuffer>>((resolve, reject) => {
     doc.on("end", () => resolve(new Uint8Array(Buffer.concat(chunks))));
     doc.on("error", reject);
   });
