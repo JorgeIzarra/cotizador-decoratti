@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
@@ -90,7 +91,7 @@ describe.skipIf(!reachable)("PDF de cotización (BD real)", () => {
     const header = async () =>
       (await db.select().from(settings).where(eq(settings.key, "company_header")))[0]?.value;
     expect(await header()).toMatchObject({ name: expect.stringContaining("DEMO") });
-    const dir = await mkdtemp(join(import.meta.dir, ".private-"));
+    const dir = await mkdtemp(join(tmpdir(), "decoratti-private-"));
     try {
       const fromFile = {
         name: "Otro DEMO",
@@ -100,10 +101,10 @@ describe.skipIf(!reachable)("PDF de cotización (BD real)", () => {
       };
       await writeFile(
         join(dir, "company.json"),
-        JSON.stringify({ ...fromFile, seller: "Vendedora DEMO" }),
+        JSON.stringify({ ...fromFile, seller: "Vendedora DEMO", terms: ["1. Termino DEMO."] }),
       );
       await seedDemo(db, { PRIVATE_DATA_DIR: dir });
-      expect(await header()).toEqual(fromFile);
+      expect(await header()).toEqual({ ...fromFile, terms: ["1. Termino DEMO."] });
       const [seller] = await db.select().from(settings).where(eq(settings.key, "seller_name"));
       expect(seller?.value).toBe("Vendedora DEMO");
     } finally {

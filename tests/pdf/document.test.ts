@@ -1,5 +1,12 @@
 import { describe, expect, test } from "bun:test";
-import { dateEs, money, pdfSafe, type QuoteForPdf, quoteDocument } from "../../src/pdf/document";
+import {
+  companyHeaderSchema,
+  dateEs,
+  money,
+  pdfSafe,
+  type QuoteForPdf,
+  quoteDocument,
+} from "../../src/pdf/document";
 
 // Todo [DEMO]: ningún dato real del negocio ni de clientes (ADR-0003).
 const header = {
@@ -127,10 +134,40 @@ describe("AC-27: modelo del documento", () => {
     expect(doc.grandTotal).toBe("124,55 $");
   });
 
-  test("AC-27: términos y condiciones de D-13", () => {
+  test("AC-27: términos y condiciones con todos los puntos de D-13", () => {
     const terms = quoteDocument(quote, ctx).terms.join("\n");
-    for (const fragment of ["60%", "40%", "1 año", "$25", "7 días hábiles", "15 días hábiles"])
+    for (const fragment of [
+      "60%",
+      "no es reembolsable",
+      "40%",
+      "día de la instalación",
+      "conformidad",
+      "daños estructurales",
+      "desniveles",
+      "refuerzos",
+      "filtraciones",
+      "salidas eléctricas",
+      "1 año",
+      "mal uso",
+      "$25 más el costo de la reparación",
+      "rollers se entregan en 7 días hábiles",
+      "cortinas en 15 días hábiles",
+    ])
       expect(terms).toContain(fragment);
+  });
+
+  test("AC-27: el texto exacto de los términos puede venir de company_header.terms", () => {
+    const terms = ["1. Término DEMO uno.", "2. Término DEMO dos ✓."];
+    const doc = quoteDocument(quote, { ...ctx, header: { ...header, terms } });
+    expect(doc.terms).toEqual(["1. Término DEMO uno.", "2. Término DEMO dos ?."]);
+    expect(doc.header).not.toHaveProperty("terms");
+  });
+
+  test("company_header: terms opcional, lista no vacía de párrafos acotados", () => {
+    expect(companyHeaderSchema.safeParse(header).success).toBe(true);
+    expect(companyHeaderSchema.safeParse({ ...header, terms: ["1. DEMO"] }).success).toBe(true);
+    for (const terms of [[], [""], ["x".repeat(2001)], "texto", Array(31).fill("x")])
+      expect(companyHeaderSchema.safeParse({ ...header, terms }).success).toBe(false);
   });
 
   test("AC-27: el texto del cliente pasa por pdfSafe", () => {

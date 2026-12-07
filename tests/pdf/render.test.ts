@@ -5,7 +5,7 @@ import { renderPdf } from "../../src/pdf/render";
 // [DEMO]
 const line = {
   description: "Suministro e instalación de Roller DEMO — 127 × 152 cm",
-  room: "Sala",
+  room: "Sala" as string | null,
   unit: "piece" as const,
   quantity: 1,
   areaCm2: null,
@@ -16,14 +16,14 @@ const line = {
   extraDiscountCents: 291,
   lineTotalCents: 5529,
 };
-const model = (lines: number): PdfDocumentModel =>
+const model = (lines: number, overrides: Partial<typeof line> = {}): PdfDocumentModel =>
   quoteDocument(
     {
       number: 3056,
       issuedAt: "2026-11-23",
       validUntil: "2026-12-08",
       customer: { name: "Cliente DEMO", address: "PH Demo", phone: null, taxId: null },
-      lines: Array.from({ length: lines }, () => line),
+      lines: Array.from({ length: lines }, () => ({ ...line, ...overrides })),
       zoneSurchargeCents: 0,
       visitsCents: 0,
       subtotalCents: 5529 * lines,
@@ -55,6 +55,12 @@ describe("AC-27: render del PDF", () => {
     expect(text.startsWith("%PDF-")).toBe(true);
     expect(text.trimEnd().endsWith("%%EOF")).toBe(true);
     expect(pages(pdf)).toBe(1);
+  });
+
+  test("AC-27: los términos no dejan una página casi vacía (9 líneas simples = 1 página)", async () => {
+    // Revisión del PR #59: la altura de los términos se medía sin lineGap ni títulos.
+    for (const n of [1, 5, 8, 9])
+      expect(pages(await renderPdf(model(n, { room: null, extraDiscountCents: 0 })))).toBe(1);
   });
 
   test("AC-27: una cotización larga sigue en páginas nuevas", async () => {
