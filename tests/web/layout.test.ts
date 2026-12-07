@@ -27,11 +27,8 @@ const withSession = async (user = ADMIN) => ({
 const sha384 = (bytes: ArrayBuffer) =>
   `sha384-${new Bun.CryptoHasher("sha384").update(bytes).digest("base64")}`;
 
-const pages = [
-  { path: "/", title: "Cotizaciones" },
-  { path: "/quotes/new", title: "Nueva cotización" },
-] as const;
-// /catalog lee la BD: su AC-33 está en catalog-admin.integration.test.ts.
+const pages = [{ path: "/quotes/new", title: "Nueva cotización" }] as const;
+// / y /catalog leen la BD: sus pruebas están en quote-views y catalog-admin (*.integration.test.ts).
 
 describe("layout base", () => {
   for (const page of pages) {
@@ -108,7 +105,7 @@ describe("layout base", () => {
   });
 
   test("AC-33: htmx se sirve local y su integrity coincide con el archivo", async () => {
-    const page = await (await app.request("/", await withSession())).text();
+    const page = await (await app.request("/quotes/new", await withSession())).text();
     const integrity = page.match(/src="\/assets\/htmx\.min\.js" integrity="([^"]+)"/)?.[1];
     const js = await app.request("/assets/htmx.min.js");
 
@@ -179,7 +176,7 @@ describe("layout base", () => {
   });
 
   test("AC-33: con hx-boost htmx hace swap de 403 y 404 (htmx-config)", async () => {
-    const html = await (await app.request("/", await withSession())).text();
+    const html = await (await app.request("/quotes/new", await withSession())).text();
     const content = html.match(/<meta name="htmx-config" content="([^"]+)"/)?.[1] ?? "{}";
     const { responseHandling } = JSON.parse(content.replaceAll("&quot;", '"')) as {
       responseHandling: { code: string; swap: boolean; error?: boolean }[];

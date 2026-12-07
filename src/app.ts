@@ -15,6 +15,7 @@ import { db } from "./db/client";
 import { createCatalogAdmin } from "./web/catalog-admin";
 import { createExtractView } from "./web/extract-view";
 import { notFoundPage } from "./web/pages/not-found";
+import { createQuoteViews } from "./web/quote-views";
 import { web } from "./web/routes";
 
 export const isProduction = () => process.env.NODE_ENV === "production" || !!process.env.RENDER;
@@ -37,6 +38,7 @@ export function createApp(
   app.route("/", createAuthRoutes(deps));
   app.route("/", extract);
   app.route("/", createQuotes(deps.db));
+  app.route("/", createQuoteViews(deps.db));
   app.route("/", createExtractView(extractDeps));
   app.route("/", createCatalogAdmin(deps.db));
   app.route("/", web);

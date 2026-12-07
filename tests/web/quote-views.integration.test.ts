@@ -82,7 +82,7 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
     expect(html.indexOf("Beto DEMO")).toBeLessThan(html.indexOf("Ana DEMO"));
     expect(html).toContain("Borrador");
     expect(html).toContain("Enviada");
-    expect(html).toContain("$116.40");
+    expect(html).toContain("$124.55"); // 116.40 + ITBMS 8.15 [DEMO]
   });
 
   test("AC-22: el historial filtra por estado", async () => {
@@ -136,11 +136,11 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
     ]);
     expect(res.status).toBe(200);
     const html = await res.text();
-    // 116.40 − 10 % = 11.64 → 104.76; ITBMS 7.33; total 112.09 [DEMO]
-    expect(html).toContain("$104.76");
+    // El descuento no toca la instalación (BR-07): 116.40 − 10 % de 86.40 = 107.76 [DEMO]
+    expect(html).toContain("$107.76");
     const saved = await getQuote(client.db, q.id, today);
     expect(saved.lines[0]?.extraDiscountBp).toBe(1000);
-    expect(saved.lines[0]?.lineTotalCents).toBe(10476);
+    expect(saved.lines[0]?.lineTotalCents).toBe(10776);
     expect(saved.customer.name).toBe("Cliente Editado DEMO");
     expect(saved.customer.address).toBe("PH Demo");
   });

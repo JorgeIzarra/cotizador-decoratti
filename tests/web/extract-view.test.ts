@@ -121,7 +121,11 @@ describe("UI de extracción", () => {
     const html = await res.text();
     expect(html).toContain("2 líneas aprobadas");
     expect(html).toContain("180 × 210 cm");
-    expect(html).not.toContain("<input");
+    expect(html).not.toContain('name="productQuery"');
+    // Guardar el borrador (#20): cliente + líneas aprobadas en un hidden que el servidor revalida.
+    expect(html).toContain('hx-post="/quotes/new/save"');
+    expect(html).toContain('name="customerName"');
+    expect(inputTag(html, "lines")).toContain("roller blackout");
   });
 
   test("AC-34: aprobar con datos faltantes devuelve el formulario marcado y conserva lo escrito", async () => {

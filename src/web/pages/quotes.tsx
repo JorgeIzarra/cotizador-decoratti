@@ -1,20 +1,79 @@
+import type { listQuotes } from "../../db/quotes";
+import { type QuoteStatus, quoteStatuses } from "../../domain/quotes";
+import { formatCents } from "../catalog-admin";
 import { EmptyState, PageHeader } from "../components";
 import { PlusIcon, QuotesIcon } from "../icons";
 
-export const QuotesPage = () => (
+type Props = { quotes: Awaited<ReturnType<typeof listQuotes>>; status?: QuoteStatus };
+
+const filterLabels: Record<QuoteStatus, string> = {
+  draft: "Borradores",
+  sent: "Enviadas",
+  accepted: "Aceptadas",
+  rejected: "Rechazadas",
+  expired: "Vencidas",
+};
+export const statusLabels: Record<QuoteStatus, string> = {
+  draft: "Borrador",
+  sent: "Enviada",
+  accepted: "Aceptada",
+  rejected: "Rechazada",
+  expired: "Vencida",
+};
+
+/** Historial (AC-22): filtro por estado como enlaces, la más reciente primero. */
+export const QuotesPage = ({ quotes, status }: Props) => (
   <>
     <PageHeader title="Cotizaciones" lead="Todas tus cotizaciones, con su estado y su vigencia." />
-    <EmptyState
-      icon={<QuotesIcon />}
-      title="Todavía no hay cotizaciones"
-      action={
-        <a class="button button-primary" href="/quotes/new">
-          <PlusIcon />
-          Crear cotización
-        </a>
-      }
-    >
-      <p>Cuando crees la primera, aparecerá aquí lista para revisar o enviar.</p>
-    </EmptyState>
+    {!quotes.length && !status ? (
+      <EmptyState
+        icon={<QuotesIcon />}
+        title="Todavía no hay cotizaciones"
+        action={
+          <a class="button button-primary" href="/quotes/new">
+            <PlusIcon />
+            Crear cotización
+          </a>
+        }
+      >
+        <p>Cuando crees la primera, aparecerá aquí lista para revisar o enviar.</p>
+      </EmptyState>
+    ) : (
+      <>
+        <nav class="quote-filters" aria-label="Filtrar por estado">
+          <a href="/" aria-current={status ? undefined : "true"}>
+            Todas
+          </a>
+          {quoteStatuses.map((s) => (
+            <a href={`/?status=${s}`} aria-current={s === status ? "true" : undefined}>
+              {filterLabels[s]}
+            </a>
+          ))}
+        </nav>
+        {quotes.length ? (
+          <ul class="quote-list">
+            {quotes.map((q) => (
+              <li>
+                <a href={`/quotes/${q.id}`}>
+                  <span class="quote-list-head">
+                    <strong>N.º {q.number}</strong>
+                    <span class={`status status-${q.status}`}>{statusLabels[q.status]}</span>
+                  </span>
+                  <span>{q.customerName}</span>
+                  <span class="quote-list-meta">
+                    <span>Vigente hasta {q.validUntil}</span>
+                    <strong>{formatCents(q.totalCents)}</strong>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p class="quote-none">
+            No hay cotizaciones {filterLabels[status as QuoteStatus].toLowerCase()}.
+          </p>
+        )}
+      </>
+    )}
   </>
 );

@@ -8,10 +8,11 @@
 |---|---|---|
 | GET/POST | `/login` | Formulario e inicio de sesión (`email`, `password`) |
 | POST | `/logout` | Cierra la sesión y redirige a `/login` |
-| GET | `/` | Historial de cotizaciones (filtro por estado) |
+| GET | `/` | Historial de cotizaciones (`?status=` filtra; un estado desconocido muestra todas) |
 | GET | `/quotes/new` | Formulario: cliente + texto libre |
 | POST | `/quotes/extract` | Texto → líneas propuestas por la IA (fragmento htmx) |
-| GET/POST | `/quotes/:id` | Ver / editar borrador, recalcular |
+| POST | `/quotes/new/save` | `customerName` + `lines` (JSON de las líneas aprobadas) → crea el borrador y responde `HX-Redirect: /quotes/:id`; sin cliente o con una línea sin producto del catálogo, aviso y no crea nada |
+| GET/POST | `/quotes/:id` | Ver / editar borrador (cliente, vigencia, visitas extra y descuento adicional por línea con su máximo permitido), recalcular y guardar; las líneas se recalculan desde su `price_snapshot.input` |
 | POST | `/quotes/:id/status` | Cambiar estado (`sent`, `accepted`, `rejected`) |
 | GET | `/quotes/:id/pdf` | Descargar PDF |
 | GET | `/catalog` | Productos por categoría y grupos de descuento (admin) |

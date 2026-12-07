@@ -4,7 +4,6 @@ import { serveStatic } from "hono/bun";
 import { jsxRenderer } from "hono/jsx-renderer";
 import { Layout, type Section } from "./layout";
 import { NewQuotePage } from "./pages/new-quote";
-import { QuotesPage } from "./pages/quotes";
 
 type RendererProps = (
   content: string | Promise<string>,
@@ -31,7 +30,6 @@ web.use(
 
 web.get("/assets/*", serveStatic({ root: join(import.meta.dir, "../../public") }));
 
-web.get("/", (c) => c.render(<QuotesPage />, { title: "Cotizaciones", current: "quotes" }));
 web.get("/quotes/new", (c) =>
   c.render(<NewQuotePage />, { title: "Nueva cotización", current: "new-quote" }),
 );
