@@ -1,0 +1,135 @@
+import { describe, expect, test } from "bun:test";
+import { dateEs, money, pdfSafe, type QuoteForPdf, quoteDocument } from "../../src/pdf/document";
+
+// Todo [DEMO]: ningún dato real del negocio ni de clientes (ADR-0003).
+const header = {
+  name: "Negocio DEMO",
+  phones: "0000-0000",
+  email: "demo@example.com",
+  taxId: "RUC DEMO",
+};
+const line = {
+  description: "Suministro e instalación de Roller DEMO — 127 × 152 cm",
+  room: null as string | null,
+  unit: "piece" as "piece" | "m2",
+  quantity: 2,
+  areaCm2: null as number | null,
+  motorized: false,
+  valance: false,
+  twoWay: false,
+  unitPriceCents: 5820,
+  extraDiscountCents: 0,
+  lineTotalCents: 11640,
+};
+const quote: QuoteForPdf = {
+  number: 3056,
+  issuedAt: "2026-11-23",
+  validUntil: "2026-12-08",
+  customer: { name: "Cliente DEMO", address: "PH Demo", phone: null, taxId: null },
+  lines: [line],
+  zoneSurchargeCents: 0,
+  visitsCents: 0,
+  subtotalCents: 11640,
+  itbmsCents: 815,
+  totalCents: 12455,
+};
+const ctx = { header, seller: "Vendedor DEMO", itbmsBp: 700 };
+
+describe("formatos del PDF", () => {
+  test("money: centavos → '1.234,56 $'", () => {
+    expect(money(30300)).toBe("303,00 $");
+    expect(money(5)).toBe("0,05 $");
+    expect(money(123456789)).toBe("1.234.567,89 $");
+  });
+  test("dateEs: fecha ISO → '23 nov. 2026' sin correrse por zona horaria", () => {
+    expect(dateEs("2026-11-23")).toBe("23 nov. 2026");
+    expect(dateEs("2026-01-01")).toBe("1 ene. 2026");
+    expect(dateEs("2026-09-30")).toBe("30 sept. 2026");
+  });
+  test("pdfSafe: conserva el español y reemplaza lo que Helvetica no codifica", () => {
+    expect(pdfSafe("Cotización ñ × — m² “x”")).toBe("Cotización ñ × — m² “x”");
+    expect(pdfSafe("Ana 😀 李")).toBe("Ana ? ?");
+  });
+});
+
+describe("AC-27: modelo del documento", () => {
+  test("AC-27: encabezado, cliente, número, fecha y vigencia", () => {
+    const doc = quoteDocument(quote, ctx);
+    expect(doc.header).toEqual({ ...header, seller: "Vendedor DEMO" });
+    expect(doc.customer).toEqual(["Cliente DEMO", "PH Demo"]);
+    expect(doc.number).toBe("3056");
+    expect(doc.issuedAt).toBe("23 nov. 2026");
+    expect(doc.validUntil).toBe("8 dic. 2026");
+  });
+
+  test("AC-27: línea con descripción, medidas y montos congelados; sin columna de descuento", () => {
+    const doc = quoteDocument(quote, ctx);
+    expect(doc.showDiscount).toBe(false);
+    expect(doc.rows).toEqual([
+      {
+        title: "Suministro e instalación de Roller DEMO",
+        detail: "127 × 152 cm",
+        quantity: "2",
+        price: "58,20 $",
+        discount: "",
+        amount: "116,40 $",
+      },
+    ]);
+  });
+
+  test("AC-27: columna de descuento solo si alguna línea lo tiene", () => {
+    const discounted = { ...line, extraDiscountCents: 582, lineTotalCents: 11058 };
+    const doc = quoteDocument({ ...quote, lines: [discounted, line] }, ctx);
+    expect(doc.showDiscount).toBe(true);
+    expect(doc.rows.map((r) => r.discount)).toEqual(["5,82 $", "—"]);
+  });
+
+  test("AC-27: ambiente y opciones en el detalle; cantidad en m² para unidad m2", () => {
+    const film = {
+      ...line,
+      description: "Suministro e instalación de Papel DEMO — 100 × 125 cm, 100 × 125 cm",
+      room: "Sala",
+      unit: "m2" as const,
+      quantity: 2,
+      areaCm2: 25_000,
+      motorized: true,
+      valance: true,
+      twoWay: true,
+      unitPriceCents: 2000,
+      lineTotalCents: 5000,
+    };
+    const [row] = quoteDocument({ ...quote, lines: [film] }, ctx).rows;
+    expect(row?.detail).toBe(
+      "Sala · 100 × 125 cm, 100 × 125 cm · Motorizado · Con cenefa · Dos vías",
+    );
+    expect(row?.quantity).toBe("2,50 m²");
+    expect(row?.price).toBe("20,00 $");
+  });
+
+  test("AC-27: totales parcial, ITBMS y general; recargo y visitas solo si hay", () => {
+    expect(quoteDocument(quote, ctx).totals).toEqual([
+      ["Total parcial", "116,40 $"],
+      ["ITBMS (7%)", "8,15 $"],
+    ]);
+    const withExtras = { ...quote, zoneSurchargeCents: 1000, visitsCents: 1500, subtotalCents: 14140 };
+    const doc = quoteDocument(withExtras, { ...ctx, itbmsBp: 750 });
+    expect(doc.totals).toEqual([
+      ["Recargo por zona", "10,00 $"],
+      ["Visitas adicionales", "15,00 $"],
+      ["Total parcial", "141,40 $"],
+      ["ITBMS (7,5%)", "8,15 $"],
+    ]);
+    expect(doc.grandTotal).toBe("124,55 $");
+  });
+
+  test("AC-27: términos y condiciones de D-13", () => {
+    const terms = quoteDocument(quote, ctx).terms.join("\n");
+    for (const fragment of ["60%", "40%", "1 año", "$25", "7 días hábiles", "15 días hábiles"])
+      expect(terms).toContain(fragment);
+  });
+
+  test("AC-27: el texto del cliente pasa por pdfSafe", () => {
+    const doc = quoteDocument({ ...quote, customer: { ...quote.customer, name: "Ana 😀" } }, ctx);
+    expect(doc.customer[0]).toBe("Ana ?");
+  });
+});
