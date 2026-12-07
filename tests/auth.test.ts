@@ -134,6 +134,12 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     expect(res.headers.get("location")).toBe("/login");
   });
 
+  test("AC-27: PDF sin sesión → redirección a /login", async () => {
+    const res = await get(`/quotes/${crypto.randomUUID()}/pdf`);
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/login");
+  });
+
   test("sesión: API y MCP sin sesión → 401 UNAUTHORIZED", async () => {
     for (const path of ["/api/quotes", "/mcp"]) {
       const res = await get(path);
