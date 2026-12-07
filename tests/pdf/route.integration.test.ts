@@ -98,9 +98,14 @@ describe.skipIf(!reachable)("PDF de cotización (BD real)", () => {
         email: "otro@example.com",
         taxId: "RUC OTRO DEMO",
       };
-      await writeFile(join(dir, "company.json"), JSON.stringify(fromFile));
+      await writeFile(
+        join(dir, "company.json"),
+        JSON.stringify({ ...fromFile, seller: "Vendedora DEMO" }),
+      );
       await seedDemo(db, { PRIVATE_DATA_DIR: dir });
       expect(await header()).toEqual(fromFile);
+      const [seller] = await db.select().from(settings).where(eq(settings.key, "seller_name"));
+      expect(seller?.value).toBe("Vendedora DEMO");
     } finally {
       await rm(dir, { recursive: true });
     }

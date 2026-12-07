@@ -18,8 +18,9 @@ Restricciones: la prueba "PDF válido con su formato" corre con `bun test` en ca
 - `route.ts`: `GET /quotes/:id/pdf`.
 
 ## Consecuencias
-- (+) **Docker (#25) sin cambios**: basta `bun install`; no hay binario ni fuentes que instalar en la imagen. Con Typst habría que bajar el binario (~40 MB) en el Dockerfile, fijar versión y copiar una fuente TTF.
+- (+) **Docker (#25) sin binario**: basta `bun install` (ver la restricción abajo); no hay binario ni fuentes que instalar en la imagen. Con Typst habría que bajar el binario (~40 MB) en el Dockerfile, fijar versión y copiar una fuente TTF.
 - (+) **CI sin cambios**: las pruebas del PDF corren en todo PR; con Typst habría que instalarlo en `ci.yml` o las pruebas se saltarían.
+- (!) **Restricción para la imagen de #25:** PDFKit y sus dependencias leen archivos de datos en tiempo de ejecución (p. ej. `node_modules/unicode-properties/data.trie`, perfil ICC de `pdfkit/js/data/`). Un bundle de un solo archivo (`bun build`, `--compile`) falla con `ENOENT` al generar el PDF (comprobado el 2026-12-07). La imagen debe correr desde el código con `node_modules` instalado (`bun install --production` + `bun src/index.ts`), sin bundle.
 - (+) Sin proceso hijo ni archivos temporales por petición.
 - (−) Dependencia nueva con ~40 paquetes transitivos (fontkit, etc.); el diseño se escribe con coordenadas en vez de una plantilla declarativa.
 - (−) Las fuentes estándar solo codifican WinAnsi (español completo, `×`, `—`, `²`); otros caracteres (emoji, otros alfabetos) se reemplazan por `?` antes de dibujar (`pdfSafe`). Si hiciera falta Unicode completo, se incrusta una TTF y se revisa esta decisión.

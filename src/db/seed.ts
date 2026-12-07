@@ -24,15 +24,24 @@ const DEMO_SETTINGS = [
   },
 ];
 
-/** Encabezado real del PDF desde la carpeta privada, si existe; siempre lo actualiza. */
+const companyFileSchema = companyHeaderSchema.extend({
+  seller: z.string().trim().min(1).max(200).optional(),
+});
+
+/** Encabezado real del PDF (y vendedora) desde la carpeta privada, si existe; siempre lo actualiza. */
 async function seedCompanyHeader(database: typeof db, dir: string) {
   const file = Bun.file(join(dir, "company.json"));
   if (!(await file.exists())) return;
-  const value = companyHeaderSchema.parse(await file.json());
-  await database
-    .insert(settings)
-    .values({ key: "company_header", value })
-    .onConflictDoUpdate({ target: settings.key, set: { value } });
+  const { seller, ...header } = companyFileSchema.parse(await file.json());
+  const rows = [
+    { key: "company_header", value: header },
+    ...(seller ? [{ key: "seller_name", value: seller }] : []),
+  ];
+  for (const row of rows)
+    await database
+      .insert(settings)
+      .values(row)
+      .onConflictDoUpdate({ target: settings.key, set: { value: row.value } });
 }
 
 /**
