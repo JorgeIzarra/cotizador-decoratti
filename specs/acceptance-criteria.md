@@ -17,7 +17,7 @@
 | AC-09 | **Dado** un descuento adicional por línea dentro del tope, **entonces** se aplica sobre el neto y aparece en la línea; **si** supera el tope del grupo, `DISCOUNT_ABOVE_MAX` con el máximo permitido. | ✅ |
 | AC-10 | **Entonces** ITBMS = round(7 % × subtotal) al centavo (casos: 100.00 → 7.00; 123.45 → 8.64; 50.50 → 3.54 [DEMO]). | ✅ |
 | AC-11 | **Dado** zona con recargo, se suma una vez por cotización; **dado** 2 visitas extra, se suman 2 × precio de visita y la primera no se cobra. | ✅ |
-| AC-12 | Propiedades: total ≥ 0; una medida mayor nunca da un precio menor; mismo input → mismo output; el descuento efectivo nunca supera el máximo. | ⬜ |
+| AC-12 | Propiedades: total ≥ 0; una medida mayor nunca da un precio menor; mismo input → mismo output; el descuento adicional nunca lleva la línea bajo lista × (1 − máximo), medido sobre el neto estándar redondeado (BR-10); los servicios van a lista; más descuento adicional nunca sube el total; el precio de lista coincide con una búsqueda independiente en la tabla; entradas inválidas → `PricingError`. fast-check con semilla fija (500 casos por propiedad, grupos y precios aleatorios). | ✅ `tests/pricing/properties.test.ts` (líneas con `priceLine`; `quoteTotals` de #12 no tiene propiedades propias) |
 | AC-13 | **Dado** los casos dorados, **entonces** el sistema reproduce sus totales: versión pública con el catálogo DEMO (CI) y versión real con `PRIVATE_DATA_DIR` (solo local, se salta si no existe). *(P-17)* | ⬜ |
 
 ## Catálogo

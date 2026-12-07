@@ -21,7 +21,7 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 2. **Dinero en centavos enteros, porcentajes en puntos básicos, áreas en cm², nunca float.** Redondeo **al centavo** half-up (BR-10).
 3. **Medidas en centímetros** en entrada y en base de datos; la conversión a pulgadas/metros es solo para buscar en las tablas.
 3b. **El repo es PÚBLICO.** Nunca escribas en el repo (código, specs, pruebas, commits, PRs, issues) precios de lista reales, descuentos estándar/máximos reales, costos de instalación, márgenes, datos de contacto/RUC del negocio ni datos de clientes. Usa valores **[DEMO]**. Los datos reales solo se leen desde `process.env.PRIVATE_DATA_DIR` (fuera del repo) y las pruebas que los usan se saltan si no existe. Ver ADR-0003. El CI bloquea filtraciones.
-3c. **El descuento nunca supera el máximo del grupo** (BR-06). Es una regla de negocio, no una sugerencia.
+3c. **El descuento nunca supera el máximo del grupo** (BR-06): el máximo limita el descuento adicional; el neto estándar se redondea half-up según BR-06.1 (diferencia de redondeo aceptada por Jorge el 2026-12-06, ver BR-10). Es una regla de negocio, no una sugerencia.
 4. **Las cotizaciones congelan precios**: cambiar el catálogo nunca altera una cotización existente.
 5. **TDD**: primero la prueba que falla, luego el código. El motor de precios necesita ≥ 95 % de cobertura.
 6. Toda prueba ligada a un criterio de aceptación lleva su ID en el nombre: `test("AC-07: ...")`.
