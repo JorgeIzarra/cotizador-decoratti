@@ -279,3 +279,13 @@
 - **Problemas de la IA:** dos expectativas de la prueba estaban mal calculadas a mano (el descuento adicional se aplicó también a la instalación, contra BR-07, y el historial muestra el total con ITBMS); el código estaba bien y se corrigió la prueba. `/quotes/:id` tapaba `/quotes/new`: se restringió el parámetro a UUID.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 60 minutos
+
+### 2026-12-07 — #26 Pruebas E2E con Playwright en teléfono y PC (AC-28)
+- **Agente / modelo:** opencode / deepseek-v4.1-flash-free, rol qa
+- **Fase:** testing
+- **Qué se pidió:** el flujo completo texto → revisar → aprobar → PDF en viewport de teléfono (390 × 844) y PC, con la IA simulada (sin OpenRouter), la BD del proyecto y el job E2E del CI.
+- **Qué produjo:** `playwright.config.ts` (proyectos `telefono` y `pc`, webServer con `LLM_MODE=fake` y puerto 3100), `e2e/quote-flow.e2e.ts` (AC-28 y AC-33), `e2e/{credentials,seed,global-setup}.ts` (admin [DEMO] con credenciales generadas en `e2e/.auth/` y catálogo DEMO), `src/ai/fake.ts` + selección de deps en `src/api/extract.ts` (LLM falso y resolver DEMO), `@playwright/test` como devDependency del stack D-25, script `test:e2e`, `e2e.yml` activado y `.gitignore`/`tsconfig`/`biome` ajustados. 2 pruebas E2E × 2 proyectos, en verde en local.
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, spec-first (lectura de AC-28), Superpowers verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** la primera aserción esperaba "Máximo 50 %" cuando el tope adicional del grupo es 16.66 % (BR-06.3); se corrigió la prueba, no el código. El login fallaba en local porque `SESSION_SECRET` está vacío en `.env`; el servidor E2E usa un secreto solo de pruebas cuando falta (en CI lo define el workflow). El historial chocaba con cotizaciones aceptadas de corridas anteriores; ahora la aserción se limita a la fila del cliente de la prueba. `spawnSync` con `shell` en Windows emitía una advertencia de Node; se quitó.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 90 minutos

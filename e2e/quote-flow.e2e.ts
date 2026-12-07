@@ -1,0 +1,91 @@
+import { expect, test } from "@playwright/test";
+import { loadCredentials } from "./credentials";
+
+test("AC-33: sin sesión, /quotes/new redirige a /login y los assets se sirven", async ({
+  page,
+}) => {
+  await page.goto("/quotes/new");
+  await expect(page).toHaveURL(/\/login$/);
+  const asset = await page.request.get("/assets/app.css");
+  expect(asset.status()).toBe(200);
+});
+
+test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto", async ({
+  page,
+}, testInfo) => {
+  const { email, password } = loadCredentials();
+  const customer = `Cliente E2E ${testInfo.project.name} ${Date.now()}`;
+
+  // 1. Login con el usuario [DEMO] que crea e2e/seed.ts.
+  await page.goto("/login");
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Cotizaciones", level: 1 })).toBeVisible();
+
+  // 2. Nueva cotización desde texto; la IA corre en modo fake (nunca llama a OpenRouter).
+  await page.locator("a[href='/quotes/new']").filter({ visible: true }).first().click();
+  await expect(page.getByRole("heading", { name: "Nueva cotización", level: 1 })).toBeVisible();
+  await page.getByLabel("Pedido").fill("1 roller demo de 1.27 x 1.52 para la sala");
+  await page.getByRole("button", { name: "Interpretar pedido" }).click();
+
+  // 3. Revisar las líneas propuestas: medidas en cm y producto resuelto del catálogo DEMO.
+  await expect(page.getByRole("heading", { name: "Líneas propuestas" })).toBeVisible();
+  await expect(page.getByLabel("Producto")).toHaveValue("Roller Línea Demo");
+  await expect(page.getByLabel("Cantidad (u)")).toHaveValue("1");
+  await expect(page.getByLabel("Ancho (cm)")).toHaveValue("127");
+  await expect(page.getByLabel("Alto (cm)")).toHaveValue("152");
+  await page.getByLabel("Ambiente").fill("Sala E2E");
+
+  // 4. Aprobar las líneas y guardar el borrador.
+  await page.getByRole("button", { name: "Aprobar líneas" }).click();
+  await expect(page.getByRole("heading", { name: "1 línea aprobada" })).toBeVisible();
+  await page.getByLabel("Cliente").fill(customer);
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+
+  await page.waitForURL(/\/quotes\/[0-9a-f-]{36}$/);
+  await expect(page.getByText(customer)).toBeVisible();
+  await expect(page.getByText("Borrador", { exact: true })).toBeVisible();
+  const quoteId = page.url().split("/").pop() ?? "";
+  const quoteNumber = (await page.getByRole("heading", { level: 1 }).textContent())?.match(
+    /\d+/,
+  )?.[0];
+  expect(quoteNumber).toBeTruthy();
+
+  // 5. Detalle: el máximo de descuento adicional por línea sale del grupo del catálogo DEMO.
+  await expect(page.getByText(/^Máximo \d+(\.\d+)? %$/)).toBeVisible();
+  const totalBefore = await page.locator(".quote-total").last().textContent();
+  await page.getByLabel("Descuento adicional (%)").fill("5");
+  await page.getByRole("button", { name: "Recalcular y guardar" }).click();
+  await expect(page.getByText("Cotización recalculada y guardada.")).toBeVisible();
+  await expect(page.getByLabel("Descuento adicional (%)")).toHaveValue("5");
+  const totalAfter = await page.locator(".quote-total").last().textContent();
+  expect(totalAfter).not.toBe(totalBefore);
+
+  // 6. Cambio de estado: borrador → enviada → aceptada (BR-12).
+  await page.getByRole("button", { name: "Marcar como enviada" }).click();
+  await expect(page.getByText("Enviada", { exact: true })).toBeVisible();
+  await expect(page.getByText("Cotización marcada como enviada.")).toBeVisible();
+  await expect(page.getByText(/Descuento 5 %:/)).toBeVisible();
+  await page.getByRole("button", { name: "Marcar como aceptada" }).click();
+  await expect(page.getByText("Aceptada", { exact: true })).toBeVisible();
+
+  // 7. Historial filtrable por estado (AC-22).
+  await page.goto("/");
+  await page.getByRole("link", { name: "Aceptadas" }).click();
+  await expect(page).toHaveURL(/status=accepted/);
+  const row = page.locator(".quote-list li").filter({ hasText: customer });
+  await expect(row).toBeVisible();
+  await expect(row.getByText("Aceptada", { exact: true })).toBeVisible();
+
+  // 8. PDF: 200 application/pdf y descarga con el número de la cotización.
+  const pdf = await page.request.get(`/quotes/${quoteId}/pdf`);
+  expect(pdf.status()).toBe(200);
+  expect(pdf.headers()["content-type"]).toContain("application/pdf");
+  expect((await pdf.body()).subarray(0, 4).toString()).toBe("%PDF");
+
+  await page.goto(`/quotes/${quoteId}`);
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Descargar PDF" }).click();
+  expect((await download).suggestedFilename()).toBe(`cotizacion-${quoteNumber}.pdf`);
+});
