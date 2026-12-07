@@ -111,7 +111,12 @@ describe("AC-27: modelo del documento", () => {
       ["Total parcial", "116,40 $"],
       ["ITBMS (7%)", "8,15 $"],
     ]);
-    const withExtras = { ...quote, zoneSurchargeCents: 1000, visitsCents: 1500, subtotalCents: 14140 };
+    const withExtras = {
+      ...quote,
+      zoneSurchargeCents: 1000,
+      visitsCents: 1500,
+      subtotalCents: 14140,
+    };
     const doc = quoteDocument(withExtras, { ...ctx, itbmsBp: 750 });
     expect(doc.totals).toEqual([
       ["Recargo por zona", "10,00 $"],

@@ -1,0 +1,124 @@
+// Cotización → textos del PDF (BR-14, AC-27). Puro: solo formatea los montos congelados, nunca recalcula.
+
+export interface CompanyHeader {
+  name: string;
+  phones: string;
+  email: string;
+  taxId: string;
+}
+
+export interface QuoteForPdf {
+  number: number;
+  issuedAt: string;
+  validUntil: string;
+  customer: { name: string; address: string | null; phone: string | null; taxId: string | null };
+  lines: readonly {
+    description: string;
+    room: string | null;
+    unit: "piece" | "m2";
+    quantity: number;
+    areaCm2: number | null;
+    motorized: boolean;
+    valance: boolean;
+    twoWay: boolean;
+    unitPriceCents: number;
+    extraDiscountCents: number;
+    lineTotalCents: number;
+  }[];
+  zoneSurchargeCents: number;
+  visitsCents: number;
+  subtotalCents: number;
+  itbmsCents: number;
+  totalCents: number;
+}
+
+// Términos reales de D-13 (CONTEXTO_PROYECTO.md).
+export const TERMS = [
+  "1. Abono: se cancela el 60% por adelantado para iniciar la confección del producto o separar el material; se usa para comprar la materia prima, por lo que no es reembolsable.",
+  "2. Cancelación del saldo: el 40% restante se cancela el día de la instalación, bajo conformidad del cliente con el trabajo realizado.",
+  "3. Instalación: la empresa no se hace responsable por daños estructurales, desniveles, falta de refuerzos o filtraciones en el área de trabajo. Es responsabilidad del cliente que el área sea apta para perforar con taladro y que existan las salidas eléctricas para conectar los sistemas motorizados.",
+  "4. Garantía: 1 año sobre los componentes o por defectos de fábrica. No aplica por mal uso o manipulación de los productos; si se comprueba mal uso, la visita de inspección cuesta $25 más el costo de la reparación.",
+  "5. Tiempo de entrega: pedidos de rollers en 7 días hábiles y pedidos de cortinas en 15 días hábiles.",
+];
+
+const MONTHS = "ene. feb. mar. abr. may. jun. jul. ago. sept. oct. nov. dic.".split(" ");
+
+/** "2026-11-23" → "23 nov. 2026" (se parte el texto: sin Date, sin zona horaria). */
+export function dateEs(iso: string): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  return `${d} ${MONTHS[(m as number) - 1]} ${y}`;
+}
+
+/** Entero con dos decimales fijos a la española: 123456 → "1.234,56". */
+const decimal = (hundredths: number) =>
+  `${Math.floor(hundredths / 100)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, ".")},${String(hundredths % 100).padStart(2, "0")}`;
+
+/** 30300 → "303,00 $" (formato de sus cotizaciones). */
+export const money = (cents: number) => `${decimal(cents)} $`;
+
+/** Helvetica estándar solo codifica WinAnsi: lo demás se vuelve "?" en vez de basura. */
+export const pdfSafe = (text: string) =>
+  text.normalize("NFC").replace(/[^\n\x20-\x7E -ÿ—–‘’“”•…€]/gu, "?");
+
+export function quoteDocument(
+  quote: QuoteForPdf,
+  ctx: { header: CompanyHeader; seller: string; itbmsBp: number },
+) {
+  const showDiscount = quote.lines.some((l) => l.extraDiscountCents > 0);
+  const rows = quote.lines.map((l) => {
+    const [title = "", measures] = l.description.split(" — ");
+    const detail = [
+      l.room,
+      measures,
+      l.motorized && "Motorizado",
+      l.valance && "Con cenefa",
+      l.twoWay && "Dos vías",
+    ].filter(Boolean);
+    return {
+      title: pdfSafe(title),
+      detail: pdfSafe(detail.join(" · ")),
+      // areaCm2 / 100 = centésimas de m²
+      quantity:
+        l.unit === "m2" ? `${decimal(Math.round((l.areaCm2 ?? 0) / 100))} m²` : `${l.quantity}`,
+      price: money(l.unitPriceCents),
+      discount: !showDiscount ? "" : l.extraDiscountCents ? money(l.extraDiscountCents) : "—",
+      amount: money(l.lineTotalCents),
+    };
+  });
+  const rate = decimal(ctx.itbmsBp).replace(/,?0+$/, "");
+  const totals: [string, string][] = [
+    ...(quote.zoneSurchargeCents
+      ? [["Recargo por zona", money(quote.zoneSurchargeCents)] as [string, string]]
+      : []),
+    ...(quote.visitsCents
+      ? [["Visitas adicionales", money(quote.visitsCents)] as [string, string]]
+      : []),
+    ["Total parcial", money(quote.subtotalCents)],
+    [`ITBMS (${rate}%)`, money(quote.itbmsCents)],
+  ];
+  const { customer } = quote;
+  return {
+    header: {
+      name: pdfSafe(ctx.header.name),
+      phones: pdfSafe(ctx.header.phones),
+      email: pdfSafe(ctx.header.email),
+      taxId: pdfSafe(ctx.header.taxId),
+      seller: pdfSafe(ctx.seller),
+    },
+    customer: [customer.name, customer.address, customer.phone, customer.taxId]
+      .filter((v): v is string => !!v)
+      .map(pdfSafe),
+    number: String(quote.number),
+    issuedAt: dateEs(quote.issuedAt),
+    validUntil: dateEs(quote.validUntil),
+    showDiscount,
+    rows,
+    totals,
+    grandTotal: money(quote.totalCents),
+    terms: TERMS,
+  };
+}
+
+export type PdfDocumentModel = ReturnType<typeof quoteDocument>;
