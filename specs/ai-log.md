@@ -269,3 +269,13 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 50 minutos
 - **Revisión cruzada del PR #59 (claude-subagent/review, requiere cambios) atendida:** los términos se medían sin `lineGap` ni títulos, así que con 9 líneas simples el término 5 quedaba solo en una página 2. La prueba lo reprodujo (rojo). Con la medición corregida, 9 líneas tampoco cabían y el bloque saltaba entero a la página 2, así que se redujo el espacio tras el Total General (40 → 28 pt). `TERMS` cubre todos los puntos de D-13 (prueba por frase), y el texto exacto puede venir de `company_header.terms` (privado, validado con Zod). La tela queda para #60. Minor: el directorio temporal de la prueba pasa a `os.tmpdir()`, el seed avisa en producción sin `company.json` y la tasa del ITBMS queda anotada como `shortcut:`. El intento de editar con Python vía stdin rompió los acentos (cp1252 en Windows); se pasó a Edit. ~30 minutos.
+
+### 2026-12-07 — #20 Vistas de cotización e historial (AC-22)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** crear/editar borrador, recalcular con htmx, mostrar el descuento máximo permitido por línea, cambiar estado e historial filtrable, reutilizando la API/BD de #19.
+- **Qué produjo:** `src/web/quote-views.tsx` (`/` historial con filtro, `/quotes/:id` detalle y edición del borrador, `/quotes/:id/status`, `/quotes/new/save`), `QuotesPage` con lista y filtros, botón «Guardar borrador» en la aprobación de `extract-view`, `public/assets/quotes.css`; 9 pruebas de integración nuevas (AC-22 y flujos) y ajustes en `layout.test.ts` y `extract-view.test.ts`. El enlace «Descargar PDF» apunta a `/quotes/:id/pdf` sin implementarlo (#24).
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, Superpowers test-driven-development y verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** dos expectativas de la prueba estaban mal calculadas a mano (el descuento adicional se aplicó también a la instalación, contra BR-07, y el historial muestra el total con ITBMS); el código estaba bien y se corrigió la prueba. `/quotes/:id` tapaba `/quotes/new`: se restringió el parámetro a UUID.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 60 minutos

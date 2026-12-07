@@ -51,7 +51,7 @@ export function formatCents(cents: number): string {
 }
 
 /** 1650 → "16.5"; con sign, "+16.5". */
-function formatPercent(bp: number, sign = false): string {
+export function formatPercent(bp: number, sign = false): string {
   const abs = Math.abs(bp);
   const frac = String(abs % 100)
     .padStart(2, "0")

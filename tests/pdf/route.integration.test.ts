@@ -12,6 +12,7 @@ import { createQuote } from "../../src/db/quotes";
 import { settings, users } from "../../src/db/schema";
 import { seedDemo } from "../../src/db/seed";
 import { createQuotePdf } from "../../src/pdf/route";
+import { createQuoteViews } from "../../src/web/quote-views";
 
 // Se salta sin PostgreSQL; BD desechable con nombre único (patrón de quotes.integration.test.ts).
 const reachable = await dbReachable();
@@ -32,6 +33,10 @@ function app() {
     "/",
     createQuotePdf(db, () => TODAY),
   );
+  route.route(
+    "/",
+    createQuoteViews(db, () => TODAY),
+  ); // mismo orden que createApp
   return route;
 }
 
@@ -77,6 +82,24 @@ describe.skipIf(!reachable)("PDF de cotización (BD real)", () => {
     expect(res.headers.get("cache-control")).toBe("no-store");
     const body = Buffer.from(await res.arrayBuffer()).toString("latin1");
     expect(body.startsWith("%PDF-")).toBe(true);
+  });
+
+  test("AC-27: el enlace «Descargar PDF» del detalle (#20) descarga el PDF", async () => {
+    const quote = await createQuote(
+      db,
+      userId,
+      {
+        customer: { name: "Cliente DEMO" },
+        lines: [{ productId: catalogId("roller-demo"), quantity: 1, widthCm: 127, heightCm: 152 }],
+      },
+      TODAY,
+    );
+    const detail = await (await app().request(`/quotes/${quote.id}`)).text();
+    const href = detail.match(/href="([^"]*\/pdf)"/)?.[1];
+    expect(href).toBe(`/quotes/${quote.id}/pdf`);
+    const res = await app().request(href as string);
+    expect(res.status).toBe(200);
+    expect(res.headers.get("content-type")).toBe("application/pdf");
   });
 
   test("AC-27: cotización inexistente o id inválido → 404 HTML", async () => {
