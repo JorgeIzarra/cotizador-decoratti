@@ -10,6 +10,7 @@ import {
 } from "./api/auth";
 import { extract, extractDeps } from "./api/extract";
 import { health } from "./api/health";
+import { createQuotes } from "./api/quotes";
 import { db } from "./db/client";
 import { createCatalogAdmin } from "./web/catalog-admin";
 import { createExtractView } from "./web/extract-view";
@@ -35,6 +36,7 @@ export function createApp(
   app.route("/", health);
   app.route("/", createAuthRoutes(deps));
   app.route("/", extract);
+  app.route("/", createQuotes(deps.db));
   app.route("/", createExtractView(extractDeps));
   app.route("/", createCatalogAdmin(deps.db));
   app.route("/", web);

@@ -29,6 +29,13 @@
       "when": 1796593006796,
       "tag": "0003_catalog_changes",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796595363479,
+      "tag": "0004_quotes_due_index",
+      "breakpoints": true
     }
   ]
 }

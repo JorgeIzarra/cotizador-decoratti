@@ -1,0 +1,1 @@
+CREATE INDEX "quotes_due_idx" ON "quotes" USING btree ("status","valid_until") WHERE "quotes"."status" IN ('draft','sent');

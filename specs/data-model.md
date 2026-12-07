@@ -144,7 +144,7 @@ erDiagram
     int extra_discount_cents
     int line_total_cents
     bool manual_price
-    jsonb price_snapshot "componentes: lista, estándar, neto, accesorios, servicios"
+    jsonb price_snapshot "{ input: entrada al motor, priced: componentes lista/estándar/neto, totales }"
     jsonb ai_flags "missing / uncertain"
   }
 ```
@@ -154,10 +154,11 @@ erDiagram
 - Además (migraciones `0000_initial` y `0001_money_nonneg_checks`): **todos** los montos y precios en centavos `>= 0` (incluidos `quotes.*_cents` y `quote_lines.extra_discount_cents`); `discount_groups.standard_bp <= max_bp` y ambos en 0–10000 (BR-06); `valid_until >= issued_at`; un producto `per_m2` exige `price_per_m2_cents`; los campos enumerados (`category`, `pricing_model`, `status`, `role`, `unit`, `kind`…) llevan `CHECK ... IN (...)`.
 - Migración `0002_fixed_price_grid_cm`: `products.list_price_cents` (obligatorio si `fixed`, `>= 0`) y `price_grids.unit IN ('inch','cm')` (toldos en cm enteros, D-11).
 - Migración `0003_catalog_changes`: registro de cambios del catálogo hechos desde la interfaz (#18, AC-16): quién y cuándo; exige `product_id` o `discount_group_id`.
+- Migración `0004_quotes_due_index`: índice parcial `quotes (status, valid_until) WHERE status IN ('draft','sent')` para el vencimiento automático (BR-11).
 - Una migración ya aplicada no se edita: los cambios van en una migración nueva (Drizzle no reaplica una migración registrada).
 - `jsonb` usa un tipo propio en `schema.ts` (cast `::text::jsonb`) porque con `Bun.SQL` el `jsonb` de Drizzle guarda los valores doblemente codificados.
 - `quote_lines.quote_id` con `ON DELETE CASCADE`. Productos y accesorios se desactivan, no se borran.
-- Cotización + líneas + avance de `next_quote_number` en **una transacción**.
+- Cotización + líneas + avance de `next_quote_number` en **una transacción** (BR-13). Líneas `m2`: `quantity` = piezas, `area_cm2` = área cobrada; los m² × 100 quedan en `price_snapshot.priced.quantity`.
 - Las tablas (`price_grids`) se validan con Zod al importar: anchos y altos crecientes, matriz rectangular, celdas ≥ 0 o null.
 
 ## Catálogo en JSON (importador, #15, AC-14)
