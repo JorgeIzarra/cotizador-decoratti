@@ -31,7 +31,7 @@ const companyFileSchema = companyHeaderSchema.extend({
 /** Encabezado real del PDF (y vendedora) desde la carpeta privada, si existe; siempre lo actualiza. */
 async function seedCompanyHeader(database: typeof db, dir: string) {
   const file = Bun.file(join(dir, "company.json"));
-  if (!(await file.exists())) return;
+  if (!(await file.exists())) return false;
   const { seller, ...header } = companyFileSchema.parse(await file.json());
   const rows = [
     { key: "company_header", value: header },
@@ -42,6 +42,7 @@ async function seedCompanyHeader(database: typeof db, dir: string) {
       .insert(settings)
       .values(row)
       .onConflictDoUpdate({ target: settings.key, set: { value: row.value } });
+  return true;
 }
 
 /**
@@ -50,7 +51,9 @@ async function seedCompanyHeader(database: typeof db, dir: string) {
  */
 export async function seedDemo(database = db, env: Record<string, string | undefined> = Bun.env) {
   await database.insert(settings).values(DEMO_SETTINGS).onConflictDoNothing();
-  if (env.PRIVATE_DATA_DIR) await seedCompanyHeader(database, env.PRIVATE_DATA_DIR);
+  const company = env.PRIVATE_DATA_DIR && (await seedCompanyHeader(database, env.PRIVATE_DATA_DIR));
+  if (!company && env.NODE_ENV === "production")
+    console.warn("Sin $PRIVATE_DATA_DIR/company.json: los PDF salen con el encabezado [DEMO]");
   if (env.NODE_ENV === "production" || env.PRIVATE_DATA_DIR) {
     console.warn(
       "Producción o PRIVATE_DATA_DIR definido: no se carga el catálogo DEMO (usa catalog:import)",

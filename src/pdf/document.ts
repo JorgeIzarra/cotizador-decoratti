@@ -8,6 +8,8 @@ export const companyHeaderSchema = z.strictObject({
   phones: field,
   email: field,
   taxId: field,
+  // Texto exacto de los términos de sus cotizaciones (privado); si falta, TERMS.
+  terms: z.array(z.string().trim().min(1).max(2000)).min(1).max(30).optional(),
 });
 export type CompanyHeader = z.infer<typeof companyHeaderSchema>;
 
@@ -36,13 +38,13 @@ export interface QuoteForPdf {
   totalCents: number;
 }
 
-// Términos reales de D-13 (CONTEXTO_PROYECTO.md).
+// Todos los puntos de D-13 (CONTEXTO_PROYECTO.md); el texto exacto puede venir de company_header.terms.
 export const TERMS = [
   "1. Abono: se cancela el 60% por adelantado para iniciar la confección del producto o separar el material; se usa para comprar la materia prima, por lo que no es reembolsable.",
   "2. Cancelación del saldo: el 40% restante se cancela el día de la instalación, bajo conformidad del cliente con el trabajo realizado.",
   "3. Instalación: la empresa no se hace responsable por daños estructurales, desniveles, falta de refuerzos o filtraciones en el área de trabajo. Es responsabilidad del cliente que el área sea apta para perforar con taladro y que existan las salidas eléctricas para conectar los sistemas motorizados.",
   "4. Garantía: 1 año sobre los componentes o por defectos de fábrica. No aplica por mal uso o manipulación de los productos; si se comprueba mal uso, la visita de inspección cuesta $25 más el costo de la reparación.",
-  "5. Tiempo de entrega: pedidos de rollers en 7 días hábiles y pedidos de cortinas en 15 días hábiles.",
+  "5. Tiempo de entrega: los pedidos de rollers se entregan en 7 días hábiles y los pedidos de cortinas en 15 días hábiles.",
 ];
 
 const MONTHS = "ene. feb. mar. abr. may. jun. jul. ago. sept. oct. nov. dic.".split(" ");
@@ -91,6 +93,7 @@ export function quoteDocument(
       amount: money(l.lineTotalCents),
     };
   });
+  // shortcut: tasa vigente, no congelada (el monto sí lo está); congelarla en quotes si la tasa cambia.
   const rate = decimal(ctx.itbmsBp).replace(/,?0+$/, "");
   const totals: [string, string][] = [
     ...(quote.zoneSurchargeCents
@@ -121,7 +124,7 @@ export function quoteDocument(
     rows,
     totals,
     grandTotal: money(quote.totalCents),
-    terms: TERMS,
+    terms: (ctx.header.terms ?? TERMS).map(pdfSafe),
   };
 }
 

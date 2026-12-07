@@ -139,11 +139,11 @@ El número se asigna al **crear el borrador**: se toma y avanza `settings.next_q
 ## BR-14 Documento (PDF)
 - Encabezado: "Cotización", nombre del negocio, teléfonos, correo, RUC, vendedora y logo, leídos de `settings.company_header` (cargado desde la configuración privada; en el repo: valores [DEMO]) [[P-08]].
 - Datos: cliente (nombre, proyecto/dirección), número, fecha, **vigencia**.
-- Tabla: Artículo (descripción + medidas + tela) · Cantidad · Precio · Descuento (si hay) · Importe. Agrupación por ambiente opcional.
+- Tabla: Artículo (descripción + medidas + tela) · Cantidad · Precio · Descuento (si hay) · Importe. Agrupación por ambiente opcional. La tela aún no se guarda en `quote_lines`: [[PENDIENTE: #60]].
 - Totales: Total parcial · ITBMS (7 %) · Total General.
 - Términos y condiciones (texto de D-13 en `CONTEXTO_PROYECTO.md`): abono 60 % no reembolsable, saldo 40 % al instalar, descargo de instalación, garantía 1 año, inspección $25, tiempos de entrega 7/15 días hábiles.
 - Detalle (#24, ADR-0004):
-  - `settings.company_header` = `{ name, phones, email, taxId }`; la vendedora sale de `settings.seller_name`. `bun run db:seed` lo carga desde `$PRIVATE_DATA_DIR/company.json` (`{ name, phones, email, taxId, seller? }`; `seller` actualiza `seller_name`) si existe, y lo actualiza; si no, deja el [DEMO]. Logo: recuadro de reserva hasta [[P-08]].
+  - `settings.company_header` = `{ name, phones, email, taxId, terms? }` (`terms`: lista de 1–30 párrafos con el texto exacto de los términos; si falta, el texto del repo, que cubre todos los puntos de D-13); la vendedora sale de `settings.seller_name`. `bun run db:seed` lo carga desde `$PRIVATE_DATA_DIR/company.json` (`{ name, phones, email, taxId, terms?, seller? }`; `seller` actualiza `seller_name`) si existe, y lo actualiza; si no, deja el [DEMO]. Logo: recuadro de reserva hasta [[P-08]].
   - Se imprimen los montos **congelados** de la cotización, nunca se recalculan. Fechas como "23 nov. 2026"; montos como "1.234,56 $".
   - Línea: la descripción guardada se parte en título ("Suministro e instalación de …") y detalle (ambiente · medidas · motorizado/cenefa/dos vías). Cantidad en piezas, o en m² con dos decimales si la unidad es `m2` (Precio = precio por m²).
   - La columna Descuento aparece solo si alguna línea tiene descuento adicional; en las demás líneas muestra "—".

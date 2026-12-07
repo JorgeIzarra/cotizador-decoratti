@@ -124,7 +124,6 @@ export function renderPdf(model: PdfDocumentModel): Promise<Uint8Array<ArrayBuff
     .stroke("#dddddd");
 
   // Totales alineados a la derecha.
-  const termsH = model.terms.reduce((s, t) => s + doc.heightOfString(t, { width: W }), 0);
   if (y + (model.totals.length + 1) * 18 + 30 > BOTTOM) {
     doc.addPage();
     y = M;
@@ -145,16 +144,22 @@ export function renderPdf(model: PdfDocumentModel): Promise<Uint8Array<ArrayBuff
     .fillColor("#3d6b12")
     .text(model.grandTotal, M + 440, y + 3, { width: W - 448, align: "right" })
     .fillColor("black");
-  y += 40;
+  y += 28; // la caja del total termina en y + 18
 
-  // Términos y condiciones (D-13).
-  if (y + termsH + 30 > BOTTOM) {
+  // Términos y condiciones (D-13): se mide lo que se dibuja (títulos, fuente y lineGap).
+  const TERM = { width: W, lineGap: 1.5 };
+  doc.font("Helvetica-Bold").fontSize(9);
+  let termsH = doc.heightOfString("Nota", { width: W });
+  doc.font("Helvetica");
+  termsH += doc.heightOfString("Términos y Condiciones", { width: W });
+  for (const term of model.terms) termsH += doc.heightOfString(term, TERM);
+  if (y + termsH > BOTTOM) {
     doc.addPage();
     y = M;
   }
   doc.font("Helvetica-Bold").fontSize(9).text("Nota", M, y);
   doc.font("Helvetica").text("Términos y Condiciones", M, doc.y);
-  for (const term of model.terms) doc.text(term, M, doc.y, { width: W, lineGap: 1.5 });
+  for (const term of model.terms) doc.text(term, M, doc.y, TERM);
 
   doc.end();
   return done;
