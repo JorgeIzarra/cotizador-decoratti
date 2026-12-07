@@ -258,6 +258,18 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 25 minutos
 
+### 2026-12-07 — #24 Generador de PDF con el formato de sus cotizaciones (AC-27)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** decidir Typst CLI vs. librería JS (ADR), generar el PDF con encabezado, cliente, número, fecha, vigencia, columna de descuento si aplica, totales y términos de D-13, y servirlo en `GET /quotes/:id/pdf`.
+- **Qué produjo:** ADR-0004 (PDFKit: sin binario en la imagen Docker de #25 ni en CI), detalle de BR-14 y `company_header` en data-model (spec primero); `src/pdf/document.ts` (modelo puro con formatos "303,00 $" y "23 nov. 2026"), `src/pdf/render.ts` (PDFKit, A4, salto de página con encabezado de tabla repetido), `src/pdf/route.ts` montada en `createApp`; `company_header` [DEMO] en el seed, que lo toma de `$PRIVATE_DATA_DIR/company.json` si existe. 12 pruebas unitarias, 3 de integración con BD real y 1 de sesión (commits rojo → verde).
+- **Decisiones:** se imprimen los montos congelados (nunca se recalcula); recargo por zona y visitas como filas propias para que el Total parcial cuadre con el subtotal; cantidad en m² para unidad `m2`; texto fuera de WinAnsi → `?`; descarga en cualquier estado, `Cache-Control: no-store`; logo como recuadro de reserva (P-08).
+- **Skills / MCP usados:** git-agent-workflow, spec-first, ai-dev-log, Superpowers TDD y verification-before-completion; orchestration (Orca); advisor antes de implementar.
+- **Problemas de la IA:** el ADR iba a ir en `docs/` como decía la tarea, pero los ADR viven en `specs/adr/`; `c.body` no aceptaba `Uint8Array<ArrayBufferLike>` con TS 7 (se tipó el render). Se revisó el PDF demo renderizado contra el formato de referencia (privado) antes de abrir el PR.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 50 minutos
+- **Revisión cruzada del PR #59 (claude-subagent/review, requiere cambios) atendida:** los términos se medían sin `lineGap` ni títulos, así que con 9 líneas simples el término 5 quedaba solo en una página 2. La prueba lo reprodujo (rojo). Con la medición corregida, 9 líneas tampoco cabían y el bloque saltaba entero a la página 2, así que se redujo el espacio tras el Total General (40 → 28 pt). `TERMS` cubre todos los puntos de D-13 (prueba por frase), y el texto exacto puede venir de `company_header.terms` (privado, validado con Zod). La tela queda para #60. Minor: el directorio temporal de la prueba pasa a `os.tmpdir()`, el seed avisa en producción sin `company.json` y la tasa del ITBMS queda anotada como `shortcut:`. El intento de editar con Python vía stdin rompió los acentos (cp1252 en Windows); se pasó a Edit. ~30 minutos.
+
 ### 2026-12-07 — #20 Vistas de cotización e historial (AC-22)
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
 - **Fase:** desarrollo
