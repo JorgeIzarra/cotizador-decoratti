@@ -257,3 +257,13 @@
 - **Revisiones del PR #55 atendidas** (claude/review «requiere cambios», segunda revisión y Codex P2): Jorge decidió aceptar el redondeo del neto estándar con estándar = máximo (el máximo limita solo el adicional; BR-10, CONTEXTO P-18), así que no se usa `test.failing` y se mantiene `Closes #13`. Se corrigió la cota: en per_m2 es ½ ¢ por m² y componente más ½ ¢ de la línea (caso [DEMO] malla 12.33/m², 100 m² → 0.10). Se migró a fast-check (devDependency del stack D-25; `fc.assert` con seed fija y 500 casos) para tener shrinking y el contraejemplo en el mensaje. Generador: estándar y máximo de 100 %, listas de 1–50 ¢, cantidades de 100–1000, otros accesorios aplicables y medidas en el borde de las columnas. Propiedades nuevas: búsqueda independiente en la tabla (detecta `>=` → `>` en la búsqueda, que la monotonía no veía) y entradas inválidas → `PricingError`. Mutaciones del motor revisadas de nuevo: todas fallan. ~35 minutos.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 25 minutos
+
+### 2026-12-07 — #20 Vistas de cotización e historial (AC-22)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** crear/editar borrador, recalcular con htmx, mostrar el descuento máximo permitido por línea, cambiar estado e historial filtrable, reutilizando la API/BD de #19.
+- **Qué produjo:** `src/web/quote-views.tsx` (`/` historial con filtro, `/quotes/:id` detalle y edición del borrador, `/quotes/:id/status`, `/quotes/new/save`), `QuotesPage` con lista y filtros, botón «Guardar borrador» en la aprobación de `extract-view`, `public/assets/quotes.css`; 9 pruebas de integración nuevas (AC-22 y flujos) y ajustes en `layout.test.ts` y `extract-view.test.ts`. El enlace «Descargar PDF» apunta a `/quotes/:id/pdf` sin implementarlo (#24).
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, Superpowers test-driven-development y verification-before-completion; orchestration (Orca).
+- **Problemas de la IA:** dos expectativas de la prueba estaban mal calculadas a mano (el descuento adicional se aplicó también a la instalación, contra BR-07, y el historial muestra el total con ITBMS); el código estaba bien y se corrigió la prueba. `/quotes/:id` tapaba `/quotes/new`: se restringió el parámetro a UUID.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 60 minutos

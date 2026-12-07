@@ -1,0 +1,153 @@
+/* Historial y detalle de cotización (#20). Usa los tokens de app.css; .field/.alert vienen de extract.css. */
+.quote-filters {
+  display: flex;
+  gap: 8px;
+  margin: 0 0 16px;
+  overflow-x: auto;
+}
+
+.quote-filters a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.quote-filters a[aria-current="true"] {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+  color: var(--primary);
+}
+
+.quote-list,
+.quote-lines {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.quote-list a {
+  display: grid;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.quote-list a:hover {
+  background: var(--surface);
+}
+
+.quote-list-head,
+.quote-list-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.quote-list-meta {
+  color: var(--ink-muted);
+}
+
+.quote-list-meta strong,
+.quote-line-total,
+.quote-totals dd {
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.status {
+  padding: 2px 10px;
+  border-radius: 999px;
+  background: var(--surface-strong);
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.status-draft {
+  background: var(--primary-wash);
+  color: var(--primary-deep);
+}
+
+.quote,
+.quote-editor {
+  display: grid;
+  gap: 16px;
+}
+
+.quote-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--ink-muted);
+}
+
+.quote-lines li {
+  padding: 14px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+}
+
+.quote-line-desc,
+.quote-line-meta,
+.quote-line-total,
+.quote-hint,
+.quote-none {
+  margin: 0;
+}
+
+.quote-line-meta,
+.quote-hint,
+.quote-none {
+  color: var(--ink-muted);
+}
+
+.quote-line-total {
+  font-weight: 600;
+  text-align: right;
+}
+
+.quote-totals {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 6px 16px;
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+}
+
+.quote-totals dd {
+  margin: 0;
+  text-align: right;
+}
+
+.quote-total {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.notice {
+  margin: 0;
+  padding: 12px 14px;
+  border-left: 4px solid var(--primary);
+  border-radius: var(--radius-sm);
+  background: var(--primary-wash);
+  color: var(--primary-deep);
+}
+
+.review-actions form {
+  display: contents;
+}

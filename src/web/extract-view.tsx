@@ -265,8 +265,23 @@ const Approved = ({ lines }: { lines: ExtractedLine[] }) => (
         </li>
       ))}
     </ul>
-    {/* [[PENDIENTE: guardar el borrador y calcular el total con el motor de precios (#19, #20)]] */}
-    <p class="review-lead">Guardar la cotización con sus precios llega en la siguiente etapa.</p>
+    {/* quote-views valida las líneas otra vez: el hidden es frontera de confianza. */}
+    <form
+      class="review-form"
+      hx-post="/quotes/new/save"
+      hx-target="#save-result"
+      hx-disabled-elt="find button"
+    >
+      <input type="hidden" name="lines" value={JSON.stringify(lines)} />
+      <div class="field">
+        <label for="customer-name">Cliente</label>
+        <input id="customer-name" name="customerName" maxlength={200} required />
+      </div>
+      <div id="save-result" />
+      <button type="submit" class="button button-primary">
+        Guardar borrador
+      </button>
+    </form>
   </section>
 );
 

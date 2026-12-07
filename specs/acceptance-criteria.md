@@ -35,7 +35,7 @@
 | AC-19 | Vigencia de 15 días por defecto; al pasar la fecha queda `expired`; re-cotizar crea una nueva con precios vigentes. | 🟨 |
 | AC-20 | Solo las transiciones de BR-12 son válidas; editar una no-borrador → `INVALID_STATE`. | 🟨 |
 | AC-21 | La numeración continúa desde el valor configurado (3056, 3057…) sin duplicados, incluso con dos creaciones simultáneas. | 🟨 |
-| AC-22 | El historial lista todas las cotizaciones y filtra por estado; requiere sesión. | 🟨 API `GET /api/quotes?status=&limit=` con prueba (#19); falta la vista del historial (#20) |
+| AC-22 | El historial lista todas las cotizaciones y filtra por estado; requiere sesión. | ✅ API `GET /api/quotes?status=&limit=` (#19) y vista `/` con filtro por estado (#20; muestra las 200 más recientes con aviso, [[PENDIENTE: paginación si hace falta]]), pruebas en `tests/web/quote-views.integration.test.ts` |
 
 ## IA
 | ID | Criterio | Estado |
@@ -44,7 +44,7 @@
 | AC-24 | **Dado** un texto sin medidas o con producto ambiguo, **entonces** se marcan `missing` / `uncertain`. | 🟨 |
 | AC-25 | **Si** el LLM devuelve precios o descuentos, se descartan. | 🟨 |
 | AC-26 | **Si** el LLM falla o devuelve JSON inválido, error claro y carga manual posible. | 🟨 |
-| AC-34 | **Dado** el pedido en texto libre en `/quotes/new`, **cuando** se envía, **entonces** se muestran las líneas propuestas editables (medidas en cm) con cada campo `missing`/`uncertain` marcado y su motivo; si la IA falla, el error y una línea vacía para cargarla a mano; al aprobar, las líneas sin producto, cantidad, ancho o alto válidos se devuelven marcadas. Requiere sesión. Los flags de la IA se conservan al corregir; topes en el servidor: 50 líneas, cantidad ≤ 1000, medidas ≤ 10 000 cm, textos acotados. [[PENDIENTE: selector de producto ambiguo (#53); guardar el borrador (#19, #20)]] | 🟨 |
+| AC-34 | **Dado** el pedido en texto libre en `/quotes/new`, **cuando** se envía, **entonces** se muestran las líneas propuestas editables (medidas en cm) con cada campo `missing`/`uncertain` marcado y su motivo; si la IA falla, el error y una línea vacía para cargarla a mano; al aprobar, las líneas sin producto, cantidad, ancho o alto válidos se devuelven marcadas. Requiere sesión. Los flags de la IA se conservan al corregir; topes en el servidor: 50 líneas, cantidad ≤ 1000, medidas ≤ 10 000 cm, textos acotados. [[PENDIENTE: selector de producto ambiguo (#53); al guardar, la línea sin producto del catálogo se rechaza con aviso hasta tener el selector (#53)]] | 🟨 |
 
 ## PDF y experiencia
 | ID | Criterio | Estado |
