@@ -35,7 +35,7 @@
 | AC-19 | Vigencia de 15 días por defecto; al pasar la fecha queda `expired`; re-cotizar crea una nueva con precios vigentes. | 🟨 |
 | AC-20 | Solo las transiciones de BR-12 son válidas; editar una no-borrador → `INVALID_STATE`. | 🟨 |
 | AC-21 | La numeración continúa desde el valor configurado (3056, 3057…) sin duplicados, incluso con dos creaciones simultáneas. | 🟨 |
-| AC-22 | El historial lista todas las cotizaciones y filtra por estado; requiere sesión. | ✅ API `GET /api/quotes?status=&limit=` (#19) y vista `/` con filtro por estado (#20), pruebas en `tests/web/quote-views.integration.test.ts` |
+| AC-22 | El historial lista todas las cotizaciones y filtra por estado; requiere sesión. | ✅ API `GET /api/quotes?status=&limit=` (#19) y vista `/` con filtro por estado (#20; muestra las 200 más recientes con aviso, [[PENDIENTE: paginación si hace falta]]), pruebas en `tests/web/quote-views.integration.test.ts` |
 
 ## IA
 | ID | Criterio | Estado |

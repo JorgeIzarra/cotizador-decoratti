@@ -9,6 +9,7 @@ import {
   createQuote,
   getQuote,
   listQuotes,
+  MAX_LIST,
   QuoteError,
   statusSchema,
   updateQuote,
@@ -309,7 +310,8 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
 
   route.get("/", async (c) => {
     const status = statusSchema.safeParse(c.req.query("status")).data;
-    const quotes = await listQuotes(db, status, today());
+    // shortcut: tope de MAX_LIST filas con aviso, sin paginación; paginar si el historial crece.
+    const quotes = await listQuotes(db, status, today(), MAX_LIST);
     return c.html(page("Cotizaciones", <QuotesPage quotes={quotes} status={status} />));
   });
 

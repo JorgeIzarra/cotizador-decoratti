@@ -1,4 +1,4 @@
-import type { listQuotes } from "../../db/quotes";
+import { type listQuotes, MAX_LIST } from "../../db/quotes";
 import { type QuoteStatus, quoteStatuses } from "../../domain/quotes";
 import { formatCents } from "../catalog-admin";
 import { EmptyState, PageHeader } from "../components";
@@ -73,6 +73,9 @@ export const QuotesPage = ({ quotes, status }: Props) => (
             No hay cotizaciones {filterLabels[status as QuoteStatus].toLowerCase()}.
           </p>
         )}
+        {quotes.length >= MAX_LIST ? (
+          <p class="quote-none">Se muestran las {MAX_LIST} más recientes.</p>
+        ) : null}
       </>
     )}
   </>

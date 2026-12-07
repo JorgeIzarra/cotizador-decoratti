@@ -76,7 +76,12 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
     const res = await get("/");
     expect(res.status).toBe(200);
     const html = await res.text();
+    // AC-33 de /: layout, sección activa y un solo h1 (la versión sin BD está en layout.test.ts).
+    expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
+    expect(html).toContain("<title>Cotizaciones · Cotizador DECORATTI</title>");
     expect(html).toContain("<h1>Cotizaciones</h1>");
+    expect(html.split("<h1").length - 1).toBe(1);
+    expect(html).toMatch(/<a[^>]*href="\/"[^>]*aria-current="page"/);
     expect(html).toContain(`href="/quotes/${a.id}"`);
     expect(html).toContain(`href="/quotes/${b.id}"`);
     expect(html.indexOf("Beto DEMO")).toBeLessThan(html.indexOf("Ana DEMO"));
