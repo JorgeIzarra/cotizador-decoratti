@@ -1,0 +1,36 @@
+# Blueprint de Render (D-25, issue #25): web service con Docker + PostgreSQL 16 gratis.
+# Los secretos no van en el repo: se generan (generateValue) o se pegan en el dashboard (sync: false).
+services:
+  - type: web
+    name: cotizador-decoratti
+    runtime: docker
+    plan: free
+    branch: main
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /health
+    autoDeployTrigger: checksPass # despliega main solo si el CI de GitHub está en verde
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "3000"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: cotizador-decoratti-db
+          property: connectionString
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: OPENROUTER_API_KEY
+        sync: false # Jorge lo pega en el dashboard; nunca en el repo
+      - key: OPENROUTER_MODEL
+        sync: false # [[PENDIENTE: modelo elegido en las evals]]
+      # APP_ORIGIN es opcional: vacío usa RENDER_EXTERNAL_URL.
+      # PRIVATE_DATA_DIR no se define: el catálogo real se importa una vez desde la PC de
+      # Jorge con el DATABASE_URL de producción (ADR-0003) y la app no lo lee en ejecución.
+
+databases:
+  - name: cotizador-decoratti-db
+    plan: free
+    postgresMajorVersion: "16"
+    databaseName: decoratti
+    user: decoratti
