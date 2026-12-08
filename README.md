@@ -30,6 +30,46 @@ bun run check                 # lint + tipos + pruebas
 ```
 La prueba de integración de la BD crea y borra su propia base `decoratti_itest` (nunca toca la de `DATABASE_URL`) y se salta si PostgreSQL no responde.
 
+## Despliegue en Render
+El repo trae `Dockerfile`, `.dockerignore` y `render.yaml` (Blueprint). El plan gratuito (D-25) crea:
+- `cotizador-decoratti`: web service Docker. `autoDeployTrigger: checksPass` despliega `main` solo si el CI de GitHub está en verde; el healthcheck es `GET /health`.
+- `cotizador-decoratti-db`: PostgreSQL 16 gratis (1 GB). La instancia gratuita **vence a los 30 días**: créala cerca del día de la demo.
+
+Las migraciones se aplican al arrancar (`docker-entrypoint.sh` ejecuta `bun src/db/migrate.ts`): el plan gratuito no tiene pre-deploy command. La app corre con `bun src/index.ts` y `node_modules` de producción, sin bundle (ADR-0004: PDFKit lee datos de sus dependencias en ejecución).
+
+### Variables de entorno en Render
+| Variable | Cómo se configura |
+|---|---|
+| `DATABASE_URL` | automática desde el Blueprint (`fromDatabase`) |
+| `SESSION_SECRET` | generada por Render (`generateValue`), 256 bits |
+| `OPENROUTER_API_KEY` | secreto; se pega en el dashboard (`sync: false`), nunca en el repo |
+| `OPENROUTER_MODEL` | se pega en el dashboard (`sync: false`); [[PENDIENTE: evals]] |
+| `NODE_ENV` | `production` (Blueprint) |
+| `PORT` | `3000` (Blueprint) |
+| `APP_ORIGIN` | opcional; vacía usa `RENDER_EXTERNAL_URL` |
+| `PRIVATE_DATA_DIR` | **no se define en Render**: los datos reales no salen de la PC de Jorge (ADR-0003) |
+| `TELEGRAM_BOT_TOKEN` | solo cuando se despliegue el bot (fase 7) |
+
+### Primera carga de datos (una vez, desde la PC de Jorge)
+El catálogo real y el encabezado del negocio no se suben al repo ni a la imagen. Con la **External Database URL** de Render (incluye SSL):
+```bash
+# Ajustes, encabezado real desde $PRIVATE_DATA_DIR/company.json y admin inicial
+DATABASE_URL="<External Database URL>" PRIVATE_DATA_DIR="<ruta privada>" \
+  ADMIN_EMAIL="<correo>" ADMIN_PASSWORD="<contraseña de 12+ caracteres>" bun run db:seed
+# Catálogo real digitalizado
+DATABASE_URL="<External Database URL>" PRIVATE_DATA_DIR="<ruta privada>" bun run catalog:import
+```
+
+### Probar la imagen en local
+```bash
+docker build -t cotizador-decoratti .
+docker run --rm -p 3001:3000 \
+  -e DATABASE_URL=postgres://decoratti:decoratti@host.docker.internal:5433/decoratti \
+  -e SESSION_SECRET=local-solo-para-probar-local-000000 \
+  cotizador-decoratti
+curl http://localhost:3001/health
+```
+
 ## Documentación
 | Documento | Contenido |
 |---|---|
