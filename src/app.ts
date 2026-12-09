@@ -19,7 +19,19 @@ import { notFoundPage } from "./web/pages/not-found";
 import { createQuoteViews } from "./web/quote-views";
 import { web } from "./web/routes";
 
-export const isProduction = () => process.env.NODE_ENV === "production" || !!process.env.RENDER;
+export const isProduction = (env: NodeJS.ProcessEnv = process.env) =>
+  env.NODE_ENV === "production" || !!env.RENDER;
+
+/**
+ * `LLM_MODE=fake` es solo para las E2E. En producción el servidor no arranca:
+ * devolvería siempre la misma línea [DEMO] y la cotización no correspondería al pedido.
+ */
+export function assertLlmMode(env: NodeJS.ProcessEnv = process.env): void {
+  if (env.LLM_MODE === "fake" && isProduction(env))
+    throw new Error(
+      "LLM_MODE=fake no está permitido en producción: /api/extract devolvería líneas [DEMO] fijas. Quita LLM_MODE o configura OPENROUTER_*.",
+    );
+}
 
 export function createApp(
   deps: AuthDeps = {
