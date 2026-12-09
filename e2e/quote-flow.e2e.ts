@@ -24,7 +24,11 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
   await expect(page.getByRole("heading", { name: "Cotizaciones", level: 1 })).toBeVisible();
 
   // 2. Nueva cotización desde texto; la IA corre en modo fake (nunca llama a OpenRouter).
-  await page.locator("a[href='/quotes/new']").filter({ visible: true }).first().click();
+  await page
+    .getByRole("link", { name: "Nueva", exact: true })
+    .filter({ visible: true })
+    .first()
+    .click();
   await expect(page.getByRole("heading", { name: "Nueva cotización", level: 1 })).toBeVisible();
   await page.getByLabel("Pedido").fill("1 roller demo de 1.27 x 1.52 para la sala");
   await page.getByRole("button", { name: "Interpretar pedido" }).click();
@@ -53,14 +57,15 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
   expect(quoteNumber).toBeTruthy();
 
   // 5. Detalle: el máximo de descuento adicional por línea sale del grupo del catálogo DEMO.
+  // El catálogo [DEMO] es fijo: el total con ITBMS es determinista antes y después del 5 %.
   await expect(page.getByText(/^Máximo \d+(\.\d+)? %$/)).toBeVisible();
-  const totalBefore = await page.locator(".quote-total").last().textContent();
+  await expect(page.getByText("$62.27", { exact: true })).toBeVisible();
   await page.getByLabel("Descuento adicional (%)").fill("5");
   await page.getByRole("button", { name: "Recalcular y guardar" }).click();
   await expect(page.getByText("Cotización recalculada y guardada.")).toBeVisible();
   await expect(page.getByLabel("Descuento adicional (%)")).toHaveValue("5");
-  const totalAfter = await page.locator(".quote-total").last().textContent();
-  expect(totalAfter).not.toBe(totalBefore);
+  await expect(page.getByText("$59.96", { exact: true })).toBeVisible();
+  await expect(page.getByText("$62.27", { exact: true })).toHaveCount(0);
 
   // 6. Cambio de estado: borrador → enviada → aceptada (BR-12).
   await page.getByRole("button", { name: "Marcar como enviada" }).click();
@@ -74,7 +79,7 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
   await page.goto("/");
   await page.getByRole("link", { name: "Aceptadas" }).click();
   await expect(page).toHaveURL(/status=accepted/);
-  const row = page.locator(".quote-list li").filter({ hasText: customer });
+  const row = page.getByRole("listitem").filter({ hasText: customer });
   await expect(row).toBeVisible();
   await expect(row.getByText("Aceptada", { exact: true })).toBeVisible();
 
