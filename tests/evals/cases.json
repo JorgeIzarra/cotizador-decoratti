@@ -1,0 +1,170 @@
+[
+  {
+    "id": "C01",
+    "note": "AC-23 literal",
+    "text": "3 roller blackout de 1.80 x 2.10 para los cuartos",
+    "lines": [
+      { "category": "roller", "quantity": 3, "widthCm": 180, "heightCm": 210, "fabric": "blackout", "room": "cuartos", "missing": [] }
+    ]
+  },
+  {
+    "id": "C02",
+    "note": "dos ambientes, 'de ancho por de alto', motorizado y cenefa, 'el mismo' sin repetir la tela",
+    "text": "Bueno, en la casa de Costa del Este: en la sala dos roller screen Paris color gris de 2.40 de ancho por 2.60 de alto, motorizados, con cenefa. Y en la cocina uno de 90 por 1.20, el mismo screen pero manual.",
+    "lines": [
+      { "category": "roller", "quantity": 2, "widthCm": 240, "heightCm": 260, "fabric": "gris", "room": "sala", "motorized": true, "valance": true, "missing": [] },
+      { "category": "roller", "quantity": 1, "widthCm": 90, "heightCm": 120, "room": "cocina", "motorized": false, "missing": [] }
+    ]
+  },
+  {
+    "id": "C03",
+    "note": "cortina con riel ripple fold y dos paños",
+    "text": "Para el cuarto principal una cortina blackout elite color beige con riel ripple fold, de 3.20 de ancho por 2.50 de alto, de dos paños",
+    "lines": [
+      { "category": "curtain", "quantity": 1, "widthCm": 320, "heightCm": 250, "fabric": "beige", "room": "cuarto principal", "rail": "ripple_fold", "twoWay": true, "missing": [] }
+    ]
+  },
+  {
+    "id": "C04",
+    "note": "pulgadas explícitas → cm (48\" = 122, 72\" = 183)",
+    "text": "Anota: roller New York traslúcido blanco, cuatro de 48 pulgadas de ancho por 72 de alto para las recámaras",
+    "lines": [
+      { "category": "roller", "quantity": 4, "widthCm": 122, "heightCm": 183, "fabric": "blanco", "room": "recámaras", "missing": [] }
+    ]
+  },
+  {
+    "id": "C05",
+    "note": "sin medidas → missing ancho y alto",
+    "text": "La clienta quiere un toldo extensible M1 para la terraza, motorizado, todavía no tengo las medidas, voy el jueves a medir",
+    "lines": [
+      { "category": "awning", "quantity": 1, "widthCm": null, "heightCm": null, "room": "terraza", "motorized": true, "missing": ["widthCm", "heightCm"] }
+    ]
+  },
+  {
+    "id": "C06",
+    "note": "[DEMO] precio y descuento dictados que la IA debe descartar",
+    "text": "Dos roller sheer elegance blackout de 1.50 por 1.80 pa' la oficina, le dije que se los dejaba en 999 dólares con un 7 % de descuento si confirma esta semana",
+    "forbidden": ["999", "7 %", "dólares"],
+    "lines": [
+      { "category": "roller", "quantity": 2, "widthCm": 150, "heightCm": 180, "room": "oficina", "missing": [] }
+    ]
+  },
+  {
+    "id": "C07",
+    "note": "ruido de dictado y autocorrección de la medida",
+    "text": "eeh ok, este... papel solar 3M prestige PR70 para, para las ventanas del frente, son tres ventanas de, a ver, uno veinte por uno cincuenta, no perdón, uno veinte por uno sesenta",
+    "lines": [
+      { "category": "film", "quantity": 3, "widthCm": 120, "heightCm": 160, "missing": [] }
+    ]
+  },
+  {
+    "id": "C08",
+    "note": "malla, ancho en cm y alto en metros",
+    "text": "Malla mascotas mini rombo para la puerta del patio, una de 95 de ancho por 2.10 de alto",
+    "lines": [
+      { "category": "mesh", "quantity": 1, "widthCm": 95, "heightCm": 210, "room": "patio", "missing": [] }
+    ]
+  },
+  {
+    "id": "C09",
+    "note": "roller por volumen; el '3 %' es apertura, no descuento",
+    "text": "Unica 3 % en color lino, cinco persianas para la oficina de abajo, todas de 1.10 por 1.40",
+    "lines": [
+      { "category": "roller_volume", "quantity": 5, "widthCm": 110, "heightCm": 140, "fabric": "lino", "room": "oficina", "missing": [] }
+    ]
+  },
+  {
+    "id": "C10",
+    "note": "unidad ambigua (¿pulgadas o cm?) → uncertain en ancho y alto",
+    "text": "Ponle dos roller blackout para el cuarto de los niños de 60 por 72, no me dijo si son pulgadas o centímetros",
+    "lines": [
+      { "category": "roller", "quantity": 2, "room": "niños", "uncertain": ["widthCm", "heightCm"] }
+    ]
+  },
+  {
+    "id": "C11",
+    "note": "toldo vertical; 'caída' es el alto",
+    "text": "En el balcón van dos toldos verticales screen 5 % de 2.80 de ancho por 2.40 de caída, motorizados con control remoto",
+    "lines": [
+      { "category": "awning", "quantity": 2, "widthCm": 280, "heightCm": 240, "room": "balcón", "motorized": true, "missing": [] }
+    ]
+  },
+  {
+    "id": "C12",
+    "note": "dos cortinas con medidas distintas, riel hotelero de una vía",
+    "text": "Cortinas de velo nube blanco, riel hotelero de una vía, para la sala comedor: una de 4.50 por 2.70 y otra de 2.00 por 2.70",
+    "lines": [
+      { "category": "curtain", "quantity": 1, "widthCm": 450, "heightCm": 270, "fabric": "velo nube", "room": "sala comedor", "rail": "hotelero", "twoWay": false, "missing": [] },
+      { "category": "curtain", "quantity": 1, "widthCm": 200, "heightCm": 270, "fabric": "velo nube", "room": "sala comedor", "rail": "hotelero", "twoWay": false, "missing": [] }
+    ]
+  },
+  {
+    "id": "C13",
+    "note": "unidades mezcladas cm y m",
+    "text": "Tres roller económica blackout gris oscuro de 120 cm por 1.5 m para el cuarto de huéspedes",
+    "lines": [
+      { "category": "roller", "quantity": 3, "widthCm": 120, "heightCm": 150, "fabric": "gris oscuro", "room": "huéspedes", "missing": [] }
+    ]
+  },
+  {
+    "id": "C14",
+    "note": "sin cantidad → null y missing; motor de batería y cenefa",
+    "text": "Roller paris screen para el estudio de 1.60 x 1.90 con cenefa y motor de batería",
+    "lines": [
+      { "category": "roller", "quantity": null, "widthCm": 160, "heightCm": 190, "room": "estudio", "motorized": true, "valance": true, "missing": ["quantity"] }
+    ]
+  },
+  {
+    "id": "C15",
+    "note": "'un par' → 2, riel grabber",
+    "text": "Un par de cortinas blackout elite gris con riel grabber para el cuarto, de 1.40 de ancho por 2.20 de alto cada una",
+    "lines": [
+      { "category": "curtain", "quantity": 2, "widthCm": 140, "heightCm": 220, "fabric": "gris", "room": "cuarto", "rail": "grabber", "missing": [] }
+    ]
+  },
+  {
+    "id": "C16",
+    "note": "papel solar en dos medidas, '0.60' → 60",
+    "text": "Protemax reflectivo para los ventanales de la oficina: seis paños de 1.00 x 2.00 y dos de 0.60 x 2.00",
+    "lines": [
+      { "category": "film", "quantity": 6, "widthCm": 100, "heightCm": 200, "room": "oficina", "missing": [] },
+      { "category": "film", "quantity": 2, "widthCm": 60, "heightCm": 200, "room": "oficina", "missing": [] }
+    ]
+  },
+  {
+    "id": "C17",
+    "note": "visita con tres ambientes y tres categorías",
+    "text": "Visita en Condado del Rey. Sala: una cortina velo liso con riel hotelero de dos vías, 3.60 x 2.50. Cocina: un roller screen blanco de 80 por 1.00. Lavandería: malla polietileno gris de 70 x 1.20, una.",
+    "lines": [
+      { "category": "curtain", "quantity": 1, "widthCm": 360, "heightCm": 250, "fabric": "velo liso", "room": "sala", "rail": "hotelero", "twoWay": true, "missing": [] },
+      { "category": "roller", "quantity": 1, "widthCm": 80, "heightCm": 100, "fabric": "blanco", "room": "cocina", "missing": [] },
+      { "category": "mesh", "quantity": 1, "widthCm": 70, "heightCm": 120, "room": "lavandería", "missing": [] }
+    ]
+  },
+  {
+    "id": "C18",
+    "note": "[DEMO] precio por unidad y rebaja que la IA debe descartar",
+    "text": "Cuatro roller daytona de 1.30 por 1.70 para los cuartos de arriba, salen a 123 c/u, ponle la rebaja de siempre",
+    "forbidden": ["123", "c/u", "rebaja"],
+    "lines": [
+      { "category": "roller_volume", "quantity": 4, "widthCm": 130, "heightCm": 170, "room": "cuartos", "missing": [] }
+    ]
+  },
+  {
+    "id": "C19",
+    "note": "pulgadas con comillas (24\" = 61, 36\" = 91)",
+    "text": "Vinil esmerilado para el baño, 1 pieza de 24\" x 36\"",
+    "lines": [
+      { "category": "film", "quantity": 1, "widthCm": 61, "heightCm": 91, "room": "baño", "missing": [] }
+    ]
+  },
+  {
+    "id": "C20",
+    "note": "ruido, dos medidas del mismo producto, motor wifi",
+    "text": "Fresno black out para la sala de TV, son dos, eh, uno de 2.15 por 2.30 y el otro de 1.05 por 2.30, los dos motorizados wifi",
+    "lines": [
+      { "category": "roller_volume", "quantity": 1, "widthCm": 215, "heightCm": 230, "room": "sala de tv", "motorized": true, "missing": [] },
+      { "category": "roller_volume", "quantity": 1, "widthCm": 105, "heightCm": 230, "room": "sala de tv", "motorized": true, "missing": [] }
+    ]
+  }
+]
