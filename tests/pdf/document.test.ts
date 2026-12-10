@@ -18,6 +18,7 @@ const header = {
 const line = {
   description: "Suministro e instalación de Roller DEMO — 127 × 152 cm",
   room: null as string | null,
+  fabric: null as string | null,
   unit: "piece" as "piece" | "m2",
   quantity: 2,
   areaCm2: null as number | null,
@@ -111,6 +112,14 @@ describe("AC-27: modelo del documento", () => {
     );
     expect(row?.quantity).toBe("2,50 m²");
     expect(row?.price).toBe("20,00 $");
+  });
+
+  test("BR-14: la tela va en el detalle del artículo, después de las medidas", () => {
+    const [row] = quoteDocument(
+      { ...quote, lines: [{ ...line, room: "Sala", fabric: "Blackout DEMO" }] },
+      ctx,
+    ).rows;
+    expect(row?.detail).toBe("Sala · 127 × 152 cm · Tela: Blackout DEMO");
   });
 
   test("AC-27: totales parcial, ITBMS y general; recargo y visitas solo si hay", () => {

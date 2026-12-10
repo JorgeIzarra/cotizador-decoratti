@@ -192,6 +192,36 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     });
   });
 
+  test("BR-14: la tela se guarda en la línea y sobrevive a editar el borrador y a re-cotizar", async () => {
+    const q = await createQuote(
+      db,
+      userId,
+      { customer, lines: [{ ...rollerLine, fabric: "  Blackout DEMO gris " }] },
+      TODAY,
+    );
+    expect(q.lines[0]?.fabric).toBe("Blackout DEMO gris");
+    expect(q.lines[0]?.priceSnapshot).toMatchObject({ input: { fabric: "Blackout DEMO gris" } });
+    expect((await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY)).lines[0]?.fabric).toBeNull();
+
+    const edited = await updateQuote(
+      db,
+      q.id,
+      { lines: [{ ...rollerLine, fabric: "Screen DEMO" }] },
+      TODAY,
+    );
+    expect(edited.lines[0]?.fabric).toBe("Screen DEMO");
+
+    const fresh = await requote(db, q.id, userId, "2026-12-22");
+    expect(fresh.lines[0]?.fabric).toBe("Screen DEMO");
+
+    for (const fabric of ["x".repeat(101), "", 3, null]) {
+      await rejects(
+        createQuote(db, userId, { customer, lines: [{ ...rollerLine, fabric }] }, TODAY),
+        "VALIDATION_ERROR",
+      );
+    }
+  });
+
   test("el servidor rechaza precios, descripciones e ids que no estén en el catálogo activo", async () => {
     for (const bad of [
       { ...rollerLine, unitPriceCents: 1 },
