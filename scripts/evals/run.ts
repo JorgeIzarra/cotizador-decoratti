@@ -28,7 +28,7 @@ const only = args.only?.split(",");
 const evalCases = evalCasesSchema.parse(cases).filter((c) => !only || only.includes(c.id));
 
 type Usage = { prompt_tokens?: number; completion_tokens?: number; cost?: number };
-type Meter = { tokens: number; cost: number };
+type Meter = { tokens: number; cost: number; http?: string };
 type Result = {
   id: string;
   run: number;
@@ -57,7 +57,7 @@ for (const m of models)
   if (pricing.size && !pricing.has(m)) console.error(`Aviso: ${m} no está en /models.`);
 
 /**
- * fetch medido: igual al de producción salvo el modelo (los modelos corren en paralelo) y
+ * fetch medido: igual al de producción salvo el modelo (un cliente para varios modelos) y
  * `usage.include` para conocer tokens y costo. No toca nada más del cuerpo.
  */
 function meteredFetch(model: string, meter: Meter) {
@@ -74,6 +74,15 @@ function meteredFetch(model: string, meter: Meter) {
       const price = pricing.get(model);
       meter.tokens += p + c;
       meter.cost += usage.cost ?? (price ? p * price.prompt + c * price.completion : 0);
+    } else {
+      // extractLines oculta el motivo; el mensaje de error de OpenRouter no trae la key ni el pedido.
+      const msg = (
+        (await res
+          .clone()
+          .json()
+          .catch(() => ({}))) as { error?: { message?: string } }
+      ).error?.message;
+      meter.http = `HTTP ${res.status}${msg ? `: ${msg.slice(0, 200)}` : ""}`;
     }
     return res;
   }) as typeof fetch;
@@ -94,7 +103,7 @@ async function evalModel(model: string): Promise<Result[]> {
       try {
         lines = await extractLines(c.text, { llm, resolve: noCatalog });
       } catch (e) {
-        error = e instanceof Error ? e.message : String(e);
+        error = `${e instanceof Error ? e.message : String(e)}${meter.http ? ` (${meter.http})` : ""}`;
       }
       const ms = performance.now() - start;
       spent += meter.cost;
@@ -120,7 +129,9 @@ const KEYS = [
   "líneas",
 ];
 
-const all = await Promise.all(models.map(async (m) => [m, await evalModel(m)] as const));
+// En serie: en paralelo OpenRouter rechaza con 402 si el saldo no cubre las reservas en vuelo.
+const all: (readonly [string, Result[]])[] = [];
+for (const m of models) all.push([m, await evalModel(m)]);
 
 const out: string[] = [
   `# Evals de IA — ${new Date().toISOString().slice(0, 10)}`,
