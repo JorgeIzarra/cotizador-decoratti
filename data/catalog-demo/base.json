@@ -6,7 +6,8 @@
     { "key": "awnings", "name": "Toldos [DEMO]", "standardBp": 0, "maxBp": 1000 },
     { "key": "film", "name": "Papel solar [DEMO]", "standardBp": 1000, "maxBp": 2000 },
     { "key": "mesh", "name": "Mallas [DEMO]", "standardBp": 1000, "maxBp": 2000 },
-    { "key": "accessories", "name": "Accesorios [DEMO]", "standardBp": 2000, "maxBp": 3000 }
+    { "key": "accessories", "name": "Accesorios [DEMO]", "standardBp": 2000, "maxBp": 3000 },
+    { "key": "profiles", "name": "Perfiles [DEMO]", "standardBp": 2000, "maxBp": 2000 }
   ],
   "installServices": [
     { "code": "roller_manual", "name": "Instalación roller manual [DEMO]", "priceCents": 1500, "unit": "piece" },

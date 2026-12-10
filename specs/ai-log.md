@@ -323,6 +323,17 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 45 minutos
 
+### 2026-12-09 — #9 Digitalizar la lista de precios real (PDF → JSON validado)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend (worker de Orca)
+- **Fase:** implementación (datos)
+- **Qué se pidió:** pasar la lista de precios real (PDF de 23 páginas) a `$PRIVATE_DATA_DIR/catalog/{base,products}.json` con la estructura del DEMO, importarla en la BD local, comprobar que el motor cotiza con ella, prueba local AC-14 con ≥ 20 celdas contra valores esperados guardados fuera del repo, y reportar (sin corregir) las anomalías de la lista.
+- **Qué produjo:** scripts de extracción y armado **en la carpeta privada** (PyMuPDF: cada precio se asigna a su columna y fila por coordenadas; ninguna celda sin leer ni repetida); 45 productos (15 tablas propias, 3 Ripple Fold derivados de Hotelero, 12 rollers por volumen, 11 papeles, 4 mallas), 34 accesorios, 9 grupos de descuento y 8 servicios, que pasan la validación del importador. `catalog:import` en la BD local y cotización de prueba con el motor (tabla en pulgadas, toldo en cm, Ripple, m² bajo el mínimo, cenefa, motores, `MEASURE_NOT_AVAILABLE`, `DISCOUNT_ABOVE_MAX`). Prueba AC-14 en `tests/catalog/validate.test.ts` que lee los esperados de `$PRIVATE_DATA_DIR/golden/catalog-cells.json` (23 celdas + 7 precios sueltos, leídos a mano de las páginas renderizadas, no del JSON) y se salta sin datos privados; se comprobó que falla si se altera un valor. DEMO alineado: grupo `profiles` propio y rollers por volumen con instalación por pieza.
+- **Skills / MCP usados:** git-agent-workflow, decoratti-pricing, ai-dev-log, Superpowers verification-before-completion; orchestration (Orca); advisor antes de modelar.
+- **Problemas de la IA:** `pdftotext -layout` desordenaba columnas (descartado; se usaron coordenadas y se verificaron las páginas como imagen). La primera versión de la prueba convertía pulgadas a cm con techo y caía en la fila siguiente; se corrigió la prueba (piso), no el catálogo. Los bastones vienen con el descuento ya aplicado: el precio de lista se calcula dividiendo y se verifica que sea exacto al centavo.
+- **Anomalías de la lista (reportadas a Jorge, sin corregir):** celdas que bajan respecto a su vecina en New York, Sheer Elegance Blackout y varias tablas de cortinas; una celda muy por encima de sus vecinas en Velo Liso Hotelero (y su Ripple); Ripple Fold impreso al dólar frente al derivado al centavo.
+- **Intervención humana:** pendiente de revisión; Jorge carga el catálogo en Render.
+- **Tiempo aprox.:** 2 horas, frente a una jornada estimada (≈ 4 400 celdas y ~70 precios sueltos) para transcribir y verificar a mano.
+
 ### 2026-12-09 — #60 Tela por línea en el detalle y el PDF
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol backend (worker de Orca)
 - **Fase:** desarrollo

@@ -28,7 +28,9 @@
       "name": "Roller por volumen Demo",
       "pricingModel": "per_m2",
       "pricePerM2Cents": 3000,
-      "discountGroup": "rollers-volume"
+      "discountGroup": "rollers-volume",
+      "installServiceCode": "roller_manual",
+      "installServiceMotorCode": "roller_motor"
     },
     {
       "key": "curtain-hotelero-demo",
@@ -143,7 +145,7 @@
       "pricing": "per_linear_m",
       "listPriceCents": 800,
       "appliesTo": "roller",
-      "discountGroup": "accessories"
+      "discountGroup": "profiles"
     }
   ]
 }

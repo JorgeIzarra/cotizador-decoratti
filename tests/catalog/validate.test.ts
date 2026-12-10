@@ -2,6 +2,8 @@ import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { DEMO_CATALOG_DIR, parseCatalog, readCatalogDir } from "../../src/db/catalog";
+import { gridListPrice } from "../../src/domain/pricing";
+import type { PriceGrid } from "../../src/domain/pricing/types";
 
 const group = { key: "g", name: "Grupo [DEMO]", standardBp: 1000, maxBp: 2000 };
 const gridProduct = {
@@ -229,7 +231,58 @@ describe.skipIf(!privateCatalog || !existsSync(privateCatalog))(
       expect(catalog.products.length).toBeGreaterThan(0);
     });
 
-    // [[PENDIENTE: muestra de celdas contra el PDF cuando exista $PRIVATE_DATA_DIR/catalog/ digitalizado]]
-    test.todo("AC-14: una muestra de celdas del real coincide con el PDF");
+    // Valores esperados leídos a mano del PDF, en $PRIVATE_DATA_DIR/golden/ (nunca en el repo, ADR-0003).
+    test("AC-14: una muestra de celdas del real coincide con el PDF", async () => {
+      const dir = privateCatalog ?? "";
+      const expected: {
+        cells: {
+          product: string;
+          width: number;
+          height: number;
+          cents: number | null;
+          toleranceCents?: number;
+        }[];
+        prices: { kind: "product" | "accessory" | "service"; key: string; cents: number }[];
+      } = await Bun.file(join(dir, "../golden/catalog-cells.json")).json();
+      const catalog = await readCatalogDir(dir);
+      const grids: Record<string, PriceGrid> = {};
+      for (const p of catalog.products)
+        if (p.grid)
+          grids[p.key] = {
+            productId: p.key,
+            unit: p.grid.unit ?? "inch",
+            widths: p.grid.widths ?? [],
+            heights: p.grid.heights ?? [],
+            cells: p.grid.cells ?? [],
+            derivedFrom: p.grid.derivedFrom,
+            derivedMarkupBp: p.grid.derivedMarkupBp,
+          };
+      // Medida de la columna/fila: en pulgadas, el mayor cm entero ≤ la pulgada cae en ella (P-16).
+      const unitOf = (key: string) => grids[grids[key]?.derivedFrom ?? key]?.unit;
+      const cm = (key: string, v: number) =>
+        unitOf(key) === "inch" ? Math.floor((v * 254) / 100) : v;
+
+      expect(expected.cells.length).toBeGreaterThanOrEqual(20);
+      expect(expected.prices.length).toBeGreaterThan(0);
+      for (const c of expected.cells) {
+        const at = `${c.product} ${c.width}×${c.height}`;
+        const price = () =>
+          gridListPrice(grids, c.product, cm(c.product, c.width), cm(c.product, c.height));
+        if (c.cents === null) {
+          expect(price, at).toThrow("MEASURE_NOT_AVAILABLE"); // el mensaje de PricingError es su código
+          continue;
+        }
+        expect(Math.abs(price() - c.cents), at).toBeLessThanOrEqual(c.toleranceCents ?? 0);
+      }
+      for (const p of expected.prices) {
+        const actual =
+          p.kind === "service"
+            ? catalog.installServices.find((s) => s.code === p.key)?.priceCents
+            : p.kind === "accessory"
+              ? catalog.accessories.find((a) => a.key === p.key)?.listPriceCents
+              : catalog.products.find((x) => x.key === p.key)?.pricePerM2Cents;
+        expect(actual, p.key).toBe(p.cents);
+      }
+    });
   },
 );

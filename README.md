@@ -56,7 +56,8 @@ El catálogo real y el encabezado del negocio no se suben al repo ni a la imagen
 # Ajustes, encabezado real desde $PRIVATE_DATA_DIR/company.json y admin inicial
 DATABASE_URL="<External Database URL>?sslmode=require" PRIVATE_DATA_DIR="<ruta privada>" \
   ADMIN_EMAIL="<correo>" ADMIN_PASSWORD="<contraseña de 12+ caracteres>" bun run db:seed
-# Catálogo real digitalizado (mientras no exista, el DEMO: bun run catalog:import data/catalog-demo)
+# Catálogo real digitalizado en $PRIVATE_DATA_DIR/catalog/ (#9): sobrescribe grupos y servicios con las mismas keys
+# del DEMO y desactiva los productos DEMO cargados antes
 DATABASE_URL="<External Database URL>?sslmode=require" PRIVATE_DATA_DIR="<ruta privada>" bun run catalog:import
 ```
 En Windows PowerShell 5.1 (sin `-MaskInput`, que mostraría la contraseña en pantalla):
