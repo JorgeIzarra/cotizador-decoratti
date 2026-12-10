@@ -1,6 +1,12 @@
 import { describe, expect, test } from "bun:test";
+import {
+  type EvalCase,
+  evalCasesSchema,
+  percentile,
+  scoreCase,
+  summarize,
+} from "../scripts/evals/score";
 import type { ExtractedLine } from "../src/ai/schema";
-import { type EvalCase, evalCasesSchema, percentile, scoreCase, summarize } from "../scripts/evals/score";
 import cases from "./evals/cases.json";
 
 /** Línea completa con valores por defecto, como la devuelve extractLines. */
@@ -51,7 +57,10 @@ describe("scoreCase", () => {
   });
 
   test("las medidas toleran ±2 cm (pulgadas redondeadas) pero no más", () => {
-    expect(ratio(scoreCase(base, [line({ widthCm: 182 })]), "medidas")).toEqual({ ok: 2, total: 2 });
+    expect(ratio(scoreCase(base, [line({ widthCm: 182 })]), "medidas")).toEqual({
+      ok: 2,
+      total: 2,
+    });
     const s = scoreCase(base, [line({ widthCm: 18 })]);
     expect(ratio(s, "medidas")).toEqual({ ok: 1, total: 2 });
     expect(s.failures.join()).toContain("widthCm");
@@ -99,7 +108,9 @@ describe("scoreCase", () => {
       ],
     });
     expect(scoreCase(c, [ok]).failures).toEqual([]);
-    const s = scoreCase(c, [line({ flags: [{ field: "heightCm", kind: "missing", reason: "x" }] })]);
+    const s = scoreCase(c, [
+      line({ flags: [{ field: "heightCm", kind: "missing", reason: "x" }] }),
+    ]);
     expect(ratio(s, "flags missing")?.ok).toBe(0);
     expect(ratio(s, "flags uncertain")?.ok).toBe(0);
   });
