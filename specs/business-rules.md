@@ -139,7 +139,7 @@ El número se asigna al **crear el borrador**: se toma y avanza `settings.next_q
 ## BR-14 Documento (PDF)
 - Encabezado: "Cotización", nombre del negocio, teléfonos, correo, RUC, vendedora y logo, leídos de `settings.company_header` (cargado desde la configuración privada; en el repo: valores [DEMO]) [[P-08]].
 - Datos: cliente (nombre, proyecto/dirección), número, fecha, **vigencia**.
-- Tabla: Artículo (descripción + medidas + tela) · Cantidad · Precio · Descuento (si hay) · Importe. Agrupación por ambiente opcional. La tela aún no se guarda en `quote_lines`: [[PENDIENTE: #60]].
+- Tabla: Artículo (descripción + medidas + tela) · Cantidad · Precio · Descuento (si hay) · Importe. Agrupación por ambiente opcional. La tela es `quote_lines.fabric` (#60) y se imprime en el detalle después de las medidas como "Tela: …".
 - Totales: Total parcial · ITBMS (7 %) · Total General.
 - Términos y condiciones (texto de D-13 en `CONTEXTO_PROYECTO.md`): abono 60 % no reembolsable, saldo 40 % al instalar, descargo de instalación, garantía 1 año, inspección $25, tiempos de entrega 7/15 días hábiles.
 - Detalle (#24, ADR-0004):

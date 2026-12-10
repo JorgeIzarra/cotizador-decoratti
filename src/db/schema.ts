@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   uuid,
+  varchar,
 } from "drizzle-orm/pg-core";
 
 // Bun.SQL manda un string JS como string JSON (aun con ::jsonb) y el jsonb de Drizzle hace
@@ -248,6 +249,7 @@ export const quoteLines = pgTable(
     productId: uuid("product_id").references(() => products.id), // null si es manual
     position: integer("position").notNull(),
     room: text("room"),
+    fabric: varchar("fabric", { length: 100 }), // tela/color (BR-14, BR-15); null si no se dijo
     description: text("description").notNull(),
     unit: text("unit", { enum: ["piece", "m2"] }).notNull(),
     quantity: integer("quantity").notNull(),

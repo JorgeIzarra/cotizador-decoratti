@@ -36,6 +36,13 @@
       "when": 1796595363479,
       "tag": "0004_quotes_due_index",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796866646592,
+      "tag": "0005_quote_line_fabric",
+      "breakpoints": true
     }
   ]
 }

@@ -201,7 +201,9 @@ describe.skipIf(!reachable)("cotizaciones (BD real)", () => {
     );
     expect(q.lines[0]?.fabric).toBe("Blackout DEMO gris");
     expect(q.lines[0]?.priceSnapshot).toMatchObject({ input: { fabric: "Blackout DEMO gris" } });
-    expect((await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY)).lines[0]?.fabric).toBeNull();
+    expect(
+      (await createQuote(db, userId, { customer, lines: [rollerLine] }, TODAY)).lines[0]?.fabric,
+    ).toBeNull();
 
     const edited = await updateQuote(
       db,
