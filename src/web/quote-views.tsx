@@ -24,7 +24,7 @@ import { QuotesPage, statusLabels } from "./pages/quotes";
 
 type Db = typeof defaultDb;
 type Quote = Awaited<ReturnType<typeof getQuote>>;
-type Snapshot = { input: LineInput & { room?: string }; priced: PricedLine };
+type Snapshot = { input: LineInput & { room?: string; fabric?: string }; priced: PricedLine };
 
 // `expired` no se elige: lo pone el sistema por fecha (BR-11).
 const actions = [
@@ -74,6 +74,7 @@ const LineHead = ({ line }: { line: Quote["lines"][number] }) => (
     <p class="quote-line-desc">{line.description}</p>
     <p class="quote-line-meta">
       {line.room ? `${line.room} · ` : ""}
+      {line.fabric ? `Tela: ${line.fabric} · ` : ""}
       {lineAmount(line)} × {formatCents(line.unitPriceCents)}
     </p>
   </>
@@ -267,6 +268,7 @@ const approvedLines = z
       widthCm: z.number(),
       heightCm: z.number(),
       room: z.string().nullable().optional(),
+      fabric: z.string().nullable().optional(),
       motorized: z.boolean().nullable().optional(),
       valance: z.boolean().nullable().optional(),
       twoWay: z.boolean().nullable().optional(),
@@ -417,6 +419,7 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
       widthCm: l.widthCm,
       heightCm: l.heightCm,
       ...(l.room ? { room: l.room } : {}),
+      ...(l.fabric ? { fabric: l.fabric } : {}),
       ...(l.motorized ? { motorized: true } : {}),
       ...(l.valance ? { valance: true } : {}),
       ...(l.twoWay ? { twoWay: true } : {}),

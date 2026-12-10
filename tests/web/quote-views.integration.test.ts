@@ -189,7 +189,9 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
   });
 
   test("guardar las líneas aprobadas crea el borrador y lleva a su detalle", async () => {
-    const lines = JSON.stringify([{ ...rollerLine, productQuery: "roller", notes: null }]);
+    const lines = JSON.stringify([
+      { ...rollerLine, productQuery: "roller", fabric: "Blackout DEMO", notes: null },
+    ]);
     const res = await post("/quotes/new/save", [
       ["customerName", "Nuevo DEMO"],
       ["lines", lines],
@@ -199,6 +201,22 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
     const saved = await getQuote(client.db, to.split("/")[2] ?? "", today);
     expect(saved.customer.name).toBe("Nuevo DEMO");
     expect(saved.totalCents).toBe(12455); // 116.40 + ITBMS 8.15 [DEMO]
+    expect(saved.lines[0]?.fabric).toBe("Blackout DEMO");
+  });
+
+  test("BR-14: el detalle muestra la tela y recalcular la conserva", async () => {
+    const q = await createQuote(
+      client.db,
+      userId,
+      { customer: { name: "Cliente DEMO" }, lines: [{ ...rollerLine, fabric: "Screen DEMO" }] },
+      today,
+    );
+    expect(await (await get(`/quotes/${q.id}`)).text()).toContain("Tela: Screen DEMO");
+    await post(`/quotes/${q.id}`, [
+      ["customerName", "Cliente DEMO"],
+      ["discount", "5"],
+    ]);
+    expect((await getQuote(client.db, q.id, today)).lines[0]?.fabric).toBe("Screen DEMO");
   });
 
   test("guardar sin cliente o con una línea sin producto del catálogo avisa y no crea nada", async () => {

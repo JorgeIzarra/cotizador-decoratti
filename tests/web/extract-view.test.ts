@@ -114,12 +114,13 @@ describe("UI de extracción", () => {
   test("AC-34: aprobar líneas completas las confirma", async () => {
     const res = await fixed(ac23).request(
       "/quotes/new/review",
-      form([...line({ room: "sala" }), ...line({ quantity: "2" })]),
+      form([...line({ room: "sala", fabric: "Blackout DEMO" }), ...line({ quantity: "2" })]),
     );
 
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html).toContain("2 líneas aprobadas");
+    expect(html).toContain("Tela: Blackout DEMO"); // BR-14: la dueña ve la tela antes de guardar
     expect(html).toContain("180 × 210 cm");
     expect(html).not.toContain('name="productQuery"');
     // Guardar el borrador (#20): cliente + líneas aprobadas en un hidden que el servidor revalida.
