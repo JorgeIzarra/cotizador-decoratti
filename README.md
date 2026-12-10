@@ -51,14 +51,25 @@ Las migraciones se aplican al arrancar (`docker-entrypoint.sh` ejecuta `bun src/
 | `TELEGRAM_BOT_TOKEN` | solo cuando se despliegue el bot (fase 7) |
 
 ### Primera carga de datos (una vez, desde la PC de Jorge)
-El catálogo real y el encabezado del negocio no se suben al repo ni a la imagen. Con la **External Database URL** de Render (incluye SSL):
+El catálogo real y el encabezado del negocio no se suben al repo ni a la imagen. Se usa la **External Database URL** de la base en Render (no la URL de la app) **con `?sslmode=require` al final**: sin eso Render cierra la conexión (`ERR_POSTGRES_CONNECTION_CLOSED`). Antes, `bun install` para tener las dependencias al día.
 ```bash
 # Ajustes, encabezado real desde $PRIVATE_DATA_DIR/company.json y admin inicial
-DATABASE_URL="<External Database URL>" PRIVATE_DATA_DIR="<ruta privada>" \
+DATABASE_URL="<External Database URL>?sslmode=require" PRIVATE_DATA_DIR="<ruta privada>" \
   ADMIN_EMAIL="<correo>" ADMIN_PASSWORD="<contraseña de 12+ caracteres>" bun run db:seed
-# Catálogo real digitalizado
-DATABASE_URL="<External Database URL>" PRIVATE_DATA_DIR="<ruta privada>" bun run catalog:import
+# Catálogo real digitalizado (mientras no exista, el DEMO: bun run catalog:import data/catalog-demo)
+DATABASE_URL="<External Database URL>?sslmode=require" PRIVATE_DATA_DIR="<ruta privada>" bun run catalog:import
 ```
+En Windows PowerShell 5.1 (sin `-MaskInput`, que mostraría la contraseña en pantalla):
+```powershell
+$env:DATABASE_URL = "<External Database URL>?sslmode=require"
+$env:PRIVATE_DATA_DIR = "<ruta privada>"
+$env:ADMIN_EMAIL = "<correo>"
+$p = Read-Host "Contraseña del admin (12+ caracteres)" -AsSecureString
+$env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $p).Password
+bun run db:seed
+Remove-Item Env:DATABASE_URL, Env:ADMIN_PASSWORD, Env:ADMIN_EMAIL, Env:PRIVATE_DATA_DIR; Remove-Variable p
+```
+Con `PRIVATE_DATA_DIR` definido, `db:seed` no carga el catálogo DEMO; si el correo del admin ya existe, no cambia su contraseña.
 
 ### Probar la imagen en local
 ```bash
