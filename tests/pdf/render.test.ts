@@ -6,6 +6,7 @@ import { renderPdf } from "../../src/pdf/render";
 const line = {
   description: "Suministro e instalación de Roller DEMO — 127 × 152 cm",
   room: "Sala" as string | null,
+  fabric: null as string | null,
   unit: "piece" as const,
   quantity: 1,
   areaCm2: null,

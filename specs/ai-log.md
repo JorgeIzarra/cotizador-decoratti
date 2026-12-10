@@ -322,3 +322,13 @@
 - **Problemas de la IA:** Playwright corre con Node y no lee `.env`; se carga con `process.loadEnvFile()` (Node 20.12+) para que `bun run test:e2e` derive la BD aislada. La aserción fuerte del total usa los valores [DEMO] sembrados (con ITBMS) y fallará si cambia el catálogo DEMO, como pidió la revisión.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 45 minutos
+
+### 2026-12-09 — #60 Tela por línea en el detalle y el PDF
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** guardar la tela/color de cada línea (BR-14, BR-15) y mostrarla en el detalle y en el PDF, pasando por la UI de aprobación y la API con validación estricta.
+- **Qué produjo:** columna `quote_lines.fabric varchar(100)` (`drizzle/0005_quote_line_fabric.sql`); `fabric?` en el esquema Zod de líneas de `src/db/quotes.ts` (se guarda en la fila y en `price_snapshot.input`, sin entrar al motor); `src/web/quote-views.tsx` (guardar borrador y detalle), `src/web/extract-view.tsx` (líneas aprobadas) y `src/pdf/document.ts` ("Tela: …" tras las medidas). 5 pruebas nuevas o ampliadas, escritas primero en rojo (commit propio): repositorio (guardar, editar, re-cotizar, rechazo de >100, vacío, número y null), vista de guardado y detalle, aprobación y modelo del PDF. `bun run check` (361 pasan, 2 se saltan) y E2E (4) en verde.
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, Superpowers test-driven-development y verification-before-completion, ponytail; orchestration (Orca).
+- **Problemas de la IA:** al editar una prueba con Python en Windows quedó con CRLF y Biome falló; se normalizó a LF. Drizzle generó un nombre aleatorio de migración; se renombró a `0005_quote_line_fabric` también en el journal.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 40 minutos

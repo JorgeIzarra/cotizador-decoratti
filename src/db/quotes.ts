@@ -62,6 +62,7 @@ const lineSchema = z.strictObject({
   accessoryIds: z.array(z.uuid()).max(10).optional(),
   extraDiscountBp: z.number().int().min(0).max(10_000).optional(),
   room: text(100).optional(),
+  fabric: text(100).optional(), // tela/color (BR-14); varchar(100) en quote_lines
 });
 const customerSchema = z.strictObject({
   name: text(200),
@@ -98,7 +99,7 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
 }
 
 type ParsedLine = z.infer<typeof lineSchema>;
-type StoredInput = LineInput & { room?: string };
+type StoredInput = LineInput & { room?: string; fabric?: string };
 
 /** Precio de cada línea con el catálogo vigente; el error dice qué línea falló. */
 function priceLines(catalog: Catalog, lines: readonly ParsedLine[]) {
@@ -109,7 +110,7 @@ function priceLines(catalog: Catalog, lines: readonly ParsedLine[]) {
     );
     if (!product || unknownAccessory)
       throw invalid("Producto o accesorio inexistente o inactivo en el catálogo", { line: i });
-    const { room, ...engine } = line;
+    const { room, fabric, ...engine } = line;
     // per_m2 sin piezas: `quantity` piezas iguales (así llega de la extracción por texto).
     const input: LineInput =
       product.pricingModel === "per_m2" && !engine.pieces && engine.widthCm && engine.heightCm
@@ -143,6 +144,7 @@ function priceLines(catalog: Catalog, lines: readonly ParsedLine[]) {
       productId: product.id,
       position: i,
       room: room ?? null,
+      fabric: fabric ?? null,
       description: `Suministro e instalación de ${product.name}${measures && ` — ${measures} cm`}`,
       unit: priced.unit,
       quantity: perM2 ? pieces.length : priced.quantity,
@@ -156,7 +158,10 @@ function priceLines(catalog: Catalog, lines: readonly ParsedLine[]) {
       extraDiscountBp: priced.extraDiscountBp,
       extraDiscountCents: priced.extraDiscountCents,
       lineTotalCents: priced.totalCents,
-      priceSnapshot: { input: { ...input, ...(room ? { room } : {}) }, priced },
+      priceSnapshot: {
+        input: { ...input, ...(room ? { room } : {}), ...(fabric ? { fabric } : {}) },
+        priced,
+      },
     };
     const ints = [
       row.quantity,

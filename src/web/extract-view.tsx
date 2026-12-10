@@ -262,6 +262,7 @@ const Approved = ({ lines }: { lines: ExtractedLine[] }) => (
         <li>
           {l.quantity} × {l.productQuery}
           {l.room ? ` · ${l.room}` : ""} · {l.widthCm} × {l.heightCm} cm
+          {l.fabric ? ` · Tela: ${l.fabric}` : ""}
         </li>
       ))}
     </ul>

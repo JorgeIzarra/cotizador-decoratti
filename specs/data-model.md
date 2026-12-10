@@ -130,6 +130,7 @@ erDiagram
     uuid product_id FK "nullable si es manual"
     int position
     text room "ambiente (opcional)"
+    varchar100 fabric "tela/color (opcional, BR-14/BR-15; migración 0005)"
     text description "Suministro e instalación de ... — 180 × 210"
     text unit "piece | m2"
     int quantity "piezas"

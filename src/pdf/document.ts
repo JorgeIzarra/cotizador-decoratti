@@ -21,6 +21,7 @@ export interface QuoteForPdf {
   lines: readonly {
     description: string;
     room: string | null;
+    fabric: string | null;
     unit: "piece" | "m2";
     quantity: number;
     areaCm2: number | null;
@@ -78,6 +79,7 @@ export function quoteDocument(
     const detail = [
       l.room,
       measures,
+      l.fabric && `Tela: ${l.fabric}`,
       l.motorized && "Motorizado",
       l.valance && "Con cenefa",
       l.twoWay && "Dos vías",
