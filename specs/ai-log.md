@@ -301,6 +301,18 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 75 minutos
 
+### 2026-12-07 al 2026-12-09 — Coordinación: tanda #20, #24, #25, #26 y primera puesta en producción
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol coordinador (Orca); workers claude-code y opencode / deepseek-v4.1-flash-free
+- **Fase:** implementación, revisión y deployment
+- **Qué se pidió:** lanzar la tanda siguiente a #19 (vistas y PDF), revisar y mergear con aprobación de Jorge, retomar OpenCode si tenía tokens, proteger main y guiar el despliegue en Render.
+- **Qué produjo:** 4 workers en paralelo y 5 revisiones cruzadas por workers Claude separados; PRs #58 (#20), #59 (#24), #61 (#25) y #62 (#26) mergeados con merge commit tras el «aprobado» del revisor y de Jorge; issue #60 (tela por línea, BR-14) abierto desde un hallazgo de revisión; main protegido (checks obligatorios `check` y `datos-privados`, rama al día, sin force-push) y secreto `OPENROUTER_API_KEY` configurado (#8 cerrado); OpenCode retomado en su rol original (devops/qa) tras comprobar que respondía; app desplegada en Render con Blueprint, admin inicial y catálogo DEMO cargados desde la PC de Jorge.
+- **Skills / MCP usados:** orchestration (Orca), Superpowers requesting-code-review y verification-before-completion, ponytail.
+- **Errores de la IA atrapados por revisión:** #59: los términos se partían dejando una página 2 casi vacía y eran una paráfrasis de D-13 (requiere cambios → corregido con prueba de 1/5/8/9 líneas); #62: `LLM_MODE=fake` se activaba en producción (requiere cambios → el servidor no arranca con ese modo en producción). #58 y #61 aprobados a la primera, solo con hallazgos menores.
+- **Problemas durante el despliegue:** `Read-Host -MaskInput` no existe en PowerShell 5.1 y mostró la contraseña del admin en pantalla (se cambió por `-AsSecureString` y se recomendó cambiar la contraseña); `db:seed` contra Render falló con `Connection closed` hasta agregar `?sslmode=require` (el revisor de #61 lo había anticipado); `node_modules` del checkout principal desactualizado (`Cannot find package 'zod'`, resuelto con `bun install`); con `PRIVATE_DATA_DIR` definido no se carga el catálogo DEMO, así que se importó a mano con `catalog:import data/catalog-demo` hasta tener el real (#9). Orca rechazó dos `worker_done` tras reiniciarse (`worker_identity_changed`): el coordinador verificó el trabajo en GitHub y cerró la tarea con `worker-abandon`. README actualizado con estos pasos.
+- **Decisiones humanas:** Jorge aprobó cada merge; eligió proteger main sin aprobaciones obligatorias; dejó la personalidad visual para cuando la funcionalidad esté completa. `OPENROUTER_MODEL` provisional `anthropic/claude-haiku-5.5` hasta las evals (#23).
+- **Intervención humana:** cuenta y Blueprint de Render, secreto de OpenRouter, seed de producción desde su PC.
+- **Tiempo aprox.:** 2 sesiones
+
 ### 2026-12-07 — #26 Revisión cruzada del PR #62 (cambios pedidos)
 - **Agente / modelo:** opencode / deepseek-v4.1-flash-free, rol qa
 - **Fase:** testing
