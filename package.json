@@ -8,6 +8,7 @@
     "lint": "biome check .",
     "typecheck": "tsc --noEmit",
     "test": "bun test",
+    "test:e2e": "playwright test",
     "check": "bun run lint && bun run typecheck && bun run test",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun src/db/migrate.ts",
@@ -22,6 +23,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.65.2",
     "@types/bun": "^1.4.5",
     "@types/pdfkit": "^0.17.7",
     "drizzle-kit": "^0.31.11",

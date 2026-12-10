@@ -11,6 +11,7 @@
       "src/**/*.{ts,tsx}",
       "tests/**/*.{ts,tsx}",
       "scripts/**/*.ts",
+      "e2e/**/*.ts",
       "package.json",
       "tsconfig.json",
       "biome.json"
