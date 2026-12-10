@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { DEMO_CATALOG_DIR, parseCatalog, readCatalogDir } from "../../src/db/catalog";
-import { gridListPrice, PricingError } from "../../src/domain/pricing";
+import { gridListPrice } from "../../src/domain/pricing";
 import type { PriceGrid } from "../../src/domain/pricing/types";
 
 const group = { key: "g", name: "Grupo [DEMO]", standardBp: 1000, maxBp: 2000 };
@@ -263,12 +263,13 @@ describe.skipIf(!privateCatalog || !existsSync(privateCatalog))(
         unitOf(key) === "inch" ? Math.floor((v * 254) / 100) : v;
 
       expect(expected.cells.length).toBeGreaterThanOrEqual(20);
+      expect(expected.prices.length).toBeGreaterThan(0);
       for (const c of expected.cells) {
         const at = `${c.product} ${c.width}×${c.height}`;
         const price = () =>
           gridListPrice(grids, c.product, cm(c.product, c.width), cm(c.product, c.height));
         if (c.cents === null) {
-          expect(price, at).toThrow(PricingError);
+          expect(price, at).toThrow("MEASURE_NOT_AVAILABLE"); // el mensaje de PricingError es su código
           continue;
         }
         expect(Math.abs(price() - c.cents), at).toBeLessThanOrEqual(c.toleranceCents ?? 0);
