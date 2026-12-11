@@ -108,7 +108,9 @@ describe("extractLines", () => {
       productQuery: "velo liso riel grabber o hotelero",
       candidates: [{ id: "inventado", name: "Del LLM" }],
     };
-    const { llm } = fakeLlm({ lines: [velo, { ...velo, productQuery: "roller paris", category: "roller" }] });
+    const { llm } = fakeLlm({
+      lines: [velo, { ...velo, productQuery: "roller paris", category: "roller" }],
+    });
 
     const [ambiguous, unique] = await extractLines("velos", { llm, resolve });
 

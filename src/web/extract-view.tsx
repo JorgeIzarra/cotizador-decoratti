@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { type ExtractDeps, extractLines } from "../ai/extract";
+import { type Candidate, type ExtractDeps, extractLines, type ResolvedLine } from "../ai/extract";
 import { AiUnavailableError } from "../ai/llm";
 import { type Category, categories, type ExtractedLine, extractedLineSchema } from "../ai/schema";
 
@@ -20,7 +20,12 @@ const draftFields = [
   "extra",
 ] as const;
 /** `flags`: lo que se muestra; `aiFlags`: los de la IA, que viajan en un hidden para no perderse. */
-type Draft = Record<(typeof draftFields)[number], string> & { flags: Flag[]; aiFlags: Flag[] };
+/** `candidates`: no viajan en el formulario; el servidor los vuelve a pedir al catálogo (#53). */
+type Draft = Record<(typeof draftFields)[number], string> & {
+  flags: Flag[];
+  aiFlags: Flag[];
+  candidates: Candidate[];
+};
 
 // Campos sin input propio: viajan juntos en `extra` y se validan al volver (frontera de confianza).
 const extraSchema = extractedLineSchema
@@ -69,9 +74,10 @@ const emptyDraft = (): Draft => ({
   extra: "{}",
   flags: [],
   aiFlags: [],
+  candidates: [],
 });
 
-const toDraft = (line: ExtractedLine): Draft => {
+const toDraft = (line: ResolvedLine): Draft => {
   const text = (v: string | number | null) => (v === null ? "" : String(v));
   const { rail, motorized, motorHint, valance, twoWay } = line;
   return {
@@ -87,6 +93,7 @@ const toDraft = (line: ExtractedLine): Draft => {
     extra: JSON.stringify({ rail, motorized, motorHint, valance, twoWay }),
     flags: line.flags,
     aiFlags: line.flags,
+    candidates: line.candidates,
   };
 };
 
@@ -166,6 +173,28 @@ const Field = ({ id, name, label, draft, unit, flagFields = [name] }: FieldProps
   );
 };
 
+/** Varias coincidencias en el catálogo: la dueña elige una (#53). El motivo es el flag del producto. */
+const ProductChoice = ({ id, draft }: { id: string; draft: Draft }) => {
+  const flagged = draft.flags.some((f) => f.field === "productId");
+  return (
+    <div class="field">
+      <label for={`${id}-productId`}>Modelo del catálogo</label>
+      <select
+        id={`${id}-productId`}
+        name="productId"
+        aria-describedby={flagged ? `${id}-productQuery-flag` : undefined}
+      >
+        <option value="">Elige uno</option>
+        {draft.candidates.map((c) => (
+          <option value={c.id} selected={draft.productId === c.id}>
+            {c.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+};
+
 const shownFlagFields = new Set<string>([...draftFields, "productId"]);
 
 export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
@@ -175,7 +204,9 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
   return (
     <fieldset class="line-card">
       <legend>Línea {n}</legend>
-      <input type="hidden" name="productId" value={draft.productId} />
+      {draft.candidates.length ? null : (
+        <input type="hidden" name="productId" value={draft.productId} />
+      )}
       <input type="hidden" name="flags" value={JSON.stringify(draft.aiFlags)} />
       <input type="hidden" name="extra" value={draft.extra} />
       <Field
@@ -185,6 +216,7 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
         draft={draft}
         flagFields={["productQuery", "productId"]}
       />
+      {draft.candidates.length ? <ProductChoice id={id} draft={draft} /> : null}
       <Field id={id} name="category" label="Categoría" draft={draft} />
       <Field id={id} name="room" label="Ambiente" draft={draft} />
       <Field id={id} name="fabric" label="Tela o color" draft={draft} />
@@ -318,6 +350,22 @@ const checkedFields = new Set<string>([
 ]);
 
 /**
+ * El productId del formulario no es de confianza (#53): si la línea no lo tiene o su producto era
+ * dudoso, se vuelve a buscar en el catálogo. Un id que no está entre las coincidencias se descarta;
+ * uno que sí (o la única coincidencia) queda fijado y quita el flag de producto.
+ */
+async function checkProduct(d: Draft, deps: ExtractDeps) {
+  const flagged = d.aiFlags.some((f) => f.field === "productId");
+  if (d.productId && !flagged) return;
+  const category = categories.includes(d.category as Category) ? (d.category as Category) : null;
+  const matches = await deps.resolve(d.productQuery.trim(), category).catch(() => []);
+  const chosen = matches.find((m) => m.id === d.productId) ?? (matches.length === 1 && matches[0]);
+  d.productId = chosen ? chosen.id : "";
+  d.candidates = matches.length > 1 ? matches.map(({ id, name }) => ({ id, name })) : [];
+  if (chosen) d.aiFlags = d.aiFlags.filter((f) => f.field !== "productId");
+}
+
+/**
  * Vista de extracción (AC-34): texto → líneas editables con flags → aprobar.
  * Siempre responde 200: htmx no muestra respuestas 4xx/5xx por defecto.
  */
@@ -359,10 +407,11 @@ export function createExtractView(deps: ExtractDeps) {
     const drafts: Draft[] = all.slice(0, MAX_LINES).map((_, i) => ({
       ...(Object.fromEntries(draftFields.map((f) => [f, values(f)[i] ?? ""])) as Omit<
         Draft,
-        "flags" | "aiFlags"
+        "flags" | "aiFlags" | "candidates"
       >),
       flags: [],
       aiFlags: parseFlags(values("flags")[i]),
+      candidates: [],
     }));
     if (!drafts.length)
       return c.html(<ReviewForm drafts={[emptyDraft()]} alert="Agrega al menos una línea." />);
@@ -371,6 +420,7 @@ export function createExtractView(deps: ExtractDeps) {
         <ReviewForm drafts={drafts} alert={`Máximo ${MAX_LINES} líneas; se quitaron las demás.`} />,
       );
 
+    await Promise.all(drafts.map((d) => checkProduct(d, deps)));
     const errors = drafts.map(missingToApprove);
     if (errors.some((e) => e.length)) {
       // Los flags de la IA siguen visibles; sus `missing` en campos validados aquí se recalculan.

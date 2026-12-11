@@ -2,7 +2,9 @@ import { type Context, Hono } from "hono";
 import { html } from "hono/html";
 import type { Child } from "hono/jsx";
 import { z } from "zod";
+import { categories } from "../ai/schema";
 import type { AuthEnv } from "../api/auth";
+import { loadCatalog } from "../db/catalog";
 import type { db as defaultDb } from "../db/client";
 import {
   changeStatus,
@@ -264,6 +266,7 @@ const approvedLines = z
   .array(
     z.object({
       productId: z.string().nullable(),
+      category: z.enum(categories).nullable().optional(),
       quantity: z.number(),
       widthCm: z.number(),
       heightCm: z.number(),
@@ -411,6 +414,18 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
       return c.html(
         <Alert>
           La línea {missing + 1} no tiene un producto del catálogo; corrígela antes de guardar.
+        </Alert>,
+      );
+    // #53: el producto elegido en el selector viene del cliente; se busca otra vez en el catálogo.
+    const { products } = await loadCatalog(db);
+    const bad = parsed.data.findIndex((l) => {
+      const product = products.find((p) => p.id === l.productId);
+      return !product || (l.category && product.category !== l.category);
+    });
+    if (bad >= 0)
+      return c.html(
+        <Alert>
+          Línea {bad + 1}: el producto no está en el catálogo o no es de su categoría; corrígela.
         </Alert>,
       );
     const lines = parsed.data.map((l) => ({

@@ -342,7 +342,9 @@ describe("UI de extracción: selector de producto ambiguo (#53)", () => {
   test("AC-34: un productId que no es candidato se descarta (nunca se confía en el cliente)", async () => {
     const html = await review(route, veloLine({ productId: "p-ajeno", widthCm: "" }));
     expect(html).toContain("Varios productos coinciden.");
-    expect(html).not.toMatch(/<option[^>]*selected/);
+    const select = html.match(/<select[^>]*name="productId"[\s\S]*?<\/select>/)?.[0] ?? "";
+    expect(select).toContain("p-hotelero");
+    expect(select).not.toContain("selected");
 
     const approved = await review(route, veloLine({ productId: "p-ajeno" }));
     expect(inputTag(approved, "lines")).not.toContain("p-ajeno");
