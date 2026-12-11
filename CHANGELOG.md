@@ -3,6 +3,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 ### Añadido
+- Resumen del AI log con métricas verificables del desarrollo multiagente (tareas y PRs por agente, revisiones cruzadas, TDD e incidencias) y lecciones, enlazado desde el README (`docs/ai-log-resumen.md`, #30).
 - Lista de precios real digitalizada fuera del repo (`$PRIVATE_DATA_DIR/catalog/`, ADR-0003) y prueba local AC-14 que compara una muestra de celdas y precios contra valores leídos del PDF (`$PRIVATE_DATA_DIR/golden/`); se salta sin `PRIVATE_DATA_DIR`. Catálogo [DEMO] alineado con la estructura real: grupo `profiles` propio y rollers por volumen con instalación por pieza (#9).
 - Tela por línea (BR-14, #60): `quote_lines.fabric` (`varchar(100)`, migración `0005`) guarda la tela/color que extrae la IA; viaja de `/quotes/new` al borrador y por la API (`fabric?`, 1–100 caracteres), se conserva al recalcular y al re-cotizar, y se muestra como "Tela: …" en las líneas aprobadas, en el detalle `/quotes/:id` y en la columna Artículo del PDF.
 - Pruebas E2E con Playwright (AC-28): flujo completo texto → revisar → aprobar → PDF en teléfono (390×844) y PC con `LLM_MODE=fake` (sin OpenRouter) y el catálogo [DEMO]; job E2E del CI activado, BD E2E aislada (`E2E_DATABASE_URL` o `decoratti_e2e`) y credenciales de prueba fuera de Git (#26).

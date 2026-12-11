@@ -93,6 +93,7 @@ curl http://localhost:3001/health
 | [specs/data-model.md](specs/data-model.md) | Modelo de datos |
 | [specs/acceptance-criteria.md](specs/acceptance-criteria.md) | Criterios de aceptación con IDs |
 | [specs/ai-log.md](specs/ai-log.md) | AI Development Log |
+| [docs/ai-log-resumen.md](docs/ai-log-resumen.md) | Métricas del desarrollo con IA y lecciones |
 | [specs/adr/](specs/adr/) | Decisiones de arquitectura (stack, modelo de precios, datos privados fuera del repo) |
 | [AGENTS.md](AGENTS.md) | Reglas y roles de los agentes |
 | [docs/original/](docs/original/) | Guía del curso, propuesta y arquitectura original |
