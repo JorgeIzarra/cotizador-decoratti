@@ -328,6 +328,9 @@ const missing = (field: string, reason: string): Flag => ({ field, kind: "missin
 /** Flags de lo que falta o sobra para aprobar una línea; vacío = lista. */
 const missingToApprove = (d: Draft): Flag[] => [
   ...(d.productQuery.trim() ? [] : [missing("productQuery", "Indica el producto.")]),
+  ...(d.candidates.length && !d.productId
+    ? [missing("productId", "Elige el modelo del catálogo.")]
+    : []),
   ...Object.entries(textMax)
     .filter(([f, max]) => d[f as keyof typeof textMax].length > max)
     .map(([f, max]) => missing(f, `Máximo ${max} caracteres.`)),
