@@ -23,7 +23,7 @@
 ## Catálogo
 | ID | Criterio | Estado |
 |---|---|---|
-| AC-14 | **Dado** un catálogo JSON (DEMO en el repo o real en privado), **cuando** se importa, **entonces** pasa la validación (tablas rectangulares y crecientes); para el real, una muestra de celdas coincide con el PDF (prueba local). | 🟨 importador y validación con el DEMO; la muestra de celdas del real queda [[PENDIENTE: digitalizar la lista en PRIVATE_DATA_DIR/catalog/]] |
+| AC-14 | **Dado** un catálogo JSON (DEMO en el repo o real en privado), **cuando** se importa, **entonces** pasa la validación (tablas rectangulares y crecientes); para el real, una muestra de celdas coincide con el PDF (prueba local). | ✅ #15 importador y validación con el DEMO (CI); #9 lista real digitalizada en `PRIVATE_DATA_DIR/catalog/` y prueba local que compara ≥ 20 celdas y precios sueltos contra valores leídos del PDF en `PRIVATE_DATA_DIR/golden/catalog-cells.json` (se salta sin `PRIVATE_DATA_DIR`) |
 | AC-15 | **Cuando** la dueña edita un precio o una celda, **entonces** se refleja en cotizaciones **nuevas** de inmediato (< 1 min). | ✅ #18: celda, precio por m²/fijo y recargo; `loadCatalog` sin caché |
 | AC-16 | **Cuando** aplica "+X %" a una línea completa, **entonces** todas sus celdas suben X % (al centavo) y queda registrado quién y cuándo. | ✅ #18: vista previa + transacción, `catalog_changes` |
 | AC-17 | Solo `admin` edita catálogo, descuentos estándar/máximo y ajustes. | 🟨 #18: catálogo y descuentos solo admin (403 a staff, probado); faltan accesorios, servicios, zonas y ajustes generales |
