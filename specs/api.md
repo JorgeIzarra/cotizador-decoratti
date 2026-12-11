@@ -75,6 +75,8 @@ type ExtractedLine = {
   productQuery: string;              // texto tal como lo dijo la dueña ("roller blackout paris")
   category: "roller" | "roller_volume" | "curtain" | "awning" | "film" | "mesh" | null;
   productId: string | null;          // resuelto contra el catálogo (buscar_producto)
+  candidates: { id: string; name: string }[]; // varias coincidencias en el catálogo (#53); [] si no.
+                                     // Los pone el código con el ProductResolver, nunca el LLM
   fabric: string | null;             // tela / color / tonalidad mencionada
   rail: "grabber" | "hotelero" | "ripple_fold" | null;   // cortinas
   quantity: number | null;          // entero > 0

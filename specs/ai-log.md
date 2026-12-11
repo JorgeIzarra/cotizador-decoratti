@@ -344,6 +344,16 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 40 minutos
 
+### 2026-12-11 — #53 Selector de producto ambiguo en la UI de extracción
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol ui (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** que la extracción devuelva los candidatos del `ProductResolver`, un selector accesible a 390 px para elegir uno (fija `productId` y quita el flag `uncertain`) y que el servidor vuelva a verificar el producto elegido contra el catálogo al guardar.
+- **Qué produjo:** `candidates` en `extractLines` (`src/ai/extract.ts`, fuera del esquema JSON del LLM); `ProductChoice` en `src/web/extract-view.tsx` (un solo `name="productId"` por línea) y `checkProduct`, que al aprobar vuelve a resolver la línea sin producto o con producto dudoso; verificación de existencia y categoría en `/quotes/new/save` (`src/web/quote-views.tsx`); `fakeLlm` con un velo ambiguo; E2E nuevo y captura `docs/screenshots/53-selector-390x844.png`. Pruebas en rojo en un commit propio (unitarias, de vista e integración). `bun run check` y E2E (6) en verde salvo AC-16 de catálogo, que falla en local por desfase de reloj del contenedor Docker (ajeno al cambio).
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, Superpowers test-driven-development y verification-before-completion, ponytail; orchestration (Orca); advisor antes de implementar.
+- **Problemas de la IA:** la primera captura por elemento pegó el encabezado fijo encima de la tarjeta; se rehízo como captura del viewport. Una aserción de prueba encontraba el `selected` del select de categoría; se acotó al select de producto.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 1 hora
+
 ### 2026-12-11 — #28 Servidor MCP del núcleo y resolver de catálogo en la extracción
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol backend (worker de Orca)
 - **Fase:** desarrollo
