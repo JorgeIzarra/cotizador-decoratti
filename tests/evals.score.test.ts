@@ -73,6 +73,13 @@ describe("scoreCase", () => {
     expect(ratio(scoreCase(base, [line({ fabric: null })]), "tela")?.ok).toBe(0);
   });
 
+  test("texto vacío o más corto que el esperado no pasa (solo el obtenido contiene al esperado)", () => {
+    expect(ratio(scoreCase(base, [line({ room: "" })]), "ambiente")?.ok).toBe(0);
+    expect(ratio(scoreCase(base, [line({ fabric: "  " })]), "tela")?.ok).toBe(0);
+    const comedor: EvalCase = { ...base, lines: [{ room: "sala comedor" }] };
+    expect(ratio(scoreCase(comedor, [line({ room: "sala" })]), "ambiente")?.ok).toBe(0);
+  });
+
   test("solo puntúa los campos presentes en la línea esperada", () => {
     const s = scoreCase({ ...base, lines: [{ category: "roller" }] }, [line()]);
     expect(Object.keys(s.checks).sort()).toEqual(["categoría", "líneas"]);
