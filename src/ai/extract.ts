@@ -24,6 +24,10 @@ const mentionsMoney = (text: string) =>
   );
 
 export type ExtractDeps = { llm: LlmClient; resolve: ProductResolver };
+/** Productos del catálogo entre los que la dueña elige cuando hay varias coincidencias (#53). */
+export type Candidate = { id: string; name: string };
+/** Fuera del esquema del LLM: los candidatos los pone el catálogo, nunca el modelo. */
+export type ResolvedLine = ExtractedLine & { candidates: Candidate[] };
 
 /** Valida la respuesta del modelo; devuelve las líneas o el error legible para el reintento. */
 function parse(raw: string): { lines: ExtractedLine[] } | { error: string } {
@@ -69,7 +73,7 @@ const hasFlag = (line: ExtractedLine, field: string, kind: "missing" | "uncertai
  * Texto libre → líneas validadas (BR-15). La IA solo interpreta: el productId sale del
  * catálogo, nunca del modelo, y los campos obligatorios ausentes se marcan aquí (AC-24).
  */
-export async function extractLines(text: string, deps: ExtractDeps): Promise<ExtractedLine[]> {
+export async function extractLines(text: string, deps: ExtractDeps): Promise<ResolvedLine[]> {
   const lines = await askLlm(text, deps.llm);
   return Promise.all(
     lines.map(async (line) => {
@@ -108,7 +112,8 @@ export async function extractLines(text: string, deps: ExtractDeps): Promise<Ext
           reason: "Se descartó una nota con precios o descuentos.",
         });
       }
-      return { ...line, productId, notes, flags };
+      const candidates = matches.length > 1 ? matches.map(({ id, name }) => ({ id, name })) : [];
+      return { ...line, productId, candidates, notes, flags };
     }),
   );
 }
