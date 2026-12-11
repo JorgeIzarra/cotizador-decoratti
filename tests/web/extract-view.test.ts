@@ -358,4 +358,20 @@ describe("UI de extracción: selector de producto ambiguo (#53)", () => {
     const approved = await review(route, veloLine({ productId: "p-ajeno" }));
     expect(inputTag(approved, "lines")).not.toContain("p-ajeno");
   });
+
+  test("AC-34: sin flag de la IA (los flags vienen del cliente) un productId ajeno también se descarta", async () => {
+    const approved = await review(route, veloLine({ productId: "p-ajeno", flags: "[]" }));
+    expect(inputTag(approved, "lines")).not.toContain("p-ajeno");
+  });
+
+  test("AC-34: elegir el modelo sin categoría toma la categoría del producto elegido", async () => {
+    const approved = await review(route, veloLine({ productId: "p-ripple", category: "" }));
+    expect(hidden(approved, "lines")).toContain('"category":"curtain"');
+  });
+
+  test("AC-34: el select sin modelo elegido se anuncia como inválido", async () => {
+    const html = await review(route, veloLine({ productId: "" }));
+    const select = html.match(/<select[^>]*name="productId"[^>]*>/)?.[0] ?? "";
+    expect(select).toContain('aria-invalid="true"');
+  });
 });
