@@ -10,14 +10,26 @@ export const mcpLines = z
   .max(50);
 export const { zoneId } = editable;
 
-/** Respuesta en JSON; un QuoteError conserva su código y detalles (specs/api.md § Errores). */
-export async function toolResult(run: () => Promise<unknown>): Promise<CallToolResult> {
+const asJson = (value: unknown): CallToolResult["content"] => [
+  { type: "text", text: JSON.stringify(value) },
+];
+
+/**
+ * Respuesta en JSON (o el contenido que arme `toContent`); un QuoteError conserva su código y
+ * detalles (specs/api.md § Errores). Otro error → `INTERNAL` genérico: no filtra mensajes de la BD.
+ */
+export async function toolResult<T>(
+  run: () => Promise<T>,
+  toContent: (value: T) => CallToolResult["content"] = asJson,
+): Promise<CallToolResult> {
   try {
-    return { content: [{ type: "text", text: JSON.stringify(await run()) }] };
+    return { content: toContent(await run()) };
   } catch (e) {
-    if (!(e instanceof QuoteError)) throw e;
-    const { code, message, details } = e;
-    const error = { code, message, ...(details ? { details } : {}) };
-    return { isError: true, content: [{ type: "text", text: JSON.stringify({ error }) }] };
+    let error: Record<string, unknown> = { code: "INTERNAL", message: "Error interno" };
+    if (e instanceof QuoteError) {
+      const { code, message, details } = e;
+      error = { code, message, ...(details ? { details } : {}) };
+    } else console.error(e);
+    return { isError: true, content: asJson({ error }) };
   }
 }

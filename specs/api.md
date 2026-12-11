@@ -117,9 +117,9 @@ type QuoteTotals = {
 |---|---|---|
 | `buscar_producto` | `{ query }` (1–200 caracteres) | `{ products: { id, name, category }[] }`: productos **activos** cuyo nombre aparece completo en `query` (mismo resolver que `/api/extract`) |
 | `calcular_cotizacion` | `{ lines: QuoteLineInput[] sin extraDiscountBp, zoneId?, extraVisits? }` | `QuoteTotals` (no guarda) |
-| `crear_borrador` | `{ customer, lines: QuoteLineInput[] sin extraDiscountBp, zoneId? }` | `{ quoteId, code, totals }`: `code` = número correlativo; `totals` = montos de la cotización (sin líneas); el usuario sale de la sesión |
+| `crear_borrador` | `{ customer, lines: QuoteLineInput[] sin extraDiscountBp, zoneId? }` | `{ quoteId, code, totals }`: `code` = número correlativo; `totals` = montos de la cotización (sin líneas); el usuario sale de la sesión. No acepta `extraVisits`: las visitas extra se agregan al editar el borrador en la app |
 | `listar_cotizaciones` | `{ status? }` | `{ quotes: QuoteSummary[] }` (las 50 más recientes) |
-| `obtener_pdf` | `{ quoteId }` | URL de descarga [[PENDIENTE: no implementada en #28]] |
+| `obtener_pdf` | `{ quoteId }` | `content`: texto JSON `{ quoteId, code, url }` + recurso `{ uri: "/quotes/:id/pdf", mimeType: "application/pdf", blob }` (PDF en base64, el mismo de `GET /quotes/:id/pdf`); inexistente → `NOT_FOUND` |
 Las herramientas **nunca** aceptan precios ni descuentos como entrada (los descuentos adicionales solo los aplica la dueña en la interfaz): los esquemas son estrictos y una clave desconocida (`extraDiscountBp`, `unitPriceCents`…) se rechaza con un error de validación MCP.
-- Transporte sin estado (un servidor por petición, respuestas JSON); misma sesión que `/api/*` (cookie `session`): sin sesión 401 `UNAUTHORIZED`. Ningún rol se restringe hoy en `/mcp`.
-- Resultado: JSON en `content[0].text`. Un error del dominio vuelve con `isError: true` y `{ error: { code, message, details? } }` (mismos códigos que la API).
+- Transporte sin estado (un servidor por petición, respuestas JSON): solo `POST /mcp`; `GET` y `DELETE` → 405 (no hay stream SSE ni sesión MCP). Misma sesión que `/api/*` (cookie `session`): sin sesión 401 `UNAUTHORIZED`. Ningún rol se restringe hoy en `/mcp`.
+- Resultado: JSON en `content[0].text`. Un error del dominio vuelve con `isError: true` y `{ error: { code, message, details? } }` (mismos códigos que la API); un error inesperado → `INTERNAL` genérico (el detalle solo va al log del servidor).

@@ -285,7 +285,10 @@ describe.skipIf(!reachable)("servidor MCP (BD real)", () => {
 
     // Sin estado: no hay stream SSE (GET) ni sesión que cerrar (DELETE).
     for (const method of ["GET", "DELETE"]) {
-      const res = await app.request("/mcp", { method, headers: { Cookie: cookie } });
+      const res = await app.request("/mcp", {
+        method,
+        headers: { Cookie: cookie, Origin: "http://localhost" },
+      });
       expect(res.status).toBe(405);
     }
   });

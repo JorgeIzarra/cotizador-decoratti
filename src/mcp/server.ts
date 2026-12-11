@@ -11,6 +11,7 @@ import { registerBuscarProducto } from "./tools/buscar_producto";
 import { registerCalcularCotizacion } from "./tools/calcular_cotizacion";
 import { registerCrearBorrador } from "./tools/crear_borrador";
 import { registerListarCotizaciones } from "./tools/listar_cotizaciones";
+import { registerObtenerPdf } from "./tools/obtener_pdf";
 
 export type McpDeps = {
   db: typeof defaultDb;
@@ -26,6 +27,7 @@ export function createMcpServer(deps: McpDeps): McpServer {
   registerCalcularCotizacion(server, deps);
   registerCrearBorrador(server, deps);
   registerListarCotizaciones(server, deps);
+  registerObtenerPdf(server, deps);
   return server;
 }
 
@@ -36,7 +38,9 @@ export function createMcpServer(deps: McpDeps): McpServer {
 export function createMcp(db: typeof defaultDb, today: () => string = () => todayInPanama()) {
   const route = new Hono<AuthEnv>();
   const resolve = dbResolver(db);
-  route.all("/mcp", async (c) => {
+  // Sin estado: no hay stream SSE (GET) ni sesión que cerrar (DELETE).
+  route.on(["GET", "DELETE"], "/mcp", (c) => c.body(null, 405, { Allow: "POST" }));
+  route.post("/mcp", async (c) => {
     const server = createMcpServer({ db, resolve, userId: c.get("user").id, today });
     const transport = new WebStandardStreamableHTTPServerTransport({
       sessionIdGenerator: undefined,
