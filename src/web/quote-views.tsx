@@ -1,10 +1,10 @@
+import { inArray } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { html } from "hono/html";
 import type { Child } from "hono/jsx";
 import { z } from "zod";
 import { categories } from "../ai/schema";
 import type { AuthEnv } from "../api/auth";
-import { loadCatalog } from "../db/catalog";
 import type { db as defaultDb } from "../db/client";
 import {
   changeStatus,
@@ -16,6 +16,7 @@ import {
   statusSchema,
   updateQuote,
 } from "../db/quotes";
+import { products } from "../db/schema";
 import type { LineInput, PricedLine } from "../domain/pricing";
 import { canTransition, todayInPanama } from "../domain/quotes";
 import { formatCents, formatPercent, parsePercent } from "./catalog-admin";
@@ -416,11 +417,20 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
           La línea {missing + 1} no tiene un producto del catálogo; corrígela antes de guardar.
         </Alert>,
       );
-    // #53: el producto elegido en el selector viene del cliente; se busca otra vez en el catálogo.
-    const { products } = await loadCatalog(db);
+    // #53: producto y categoría vienen del cliente; la categoría debe ser la del producto.
+    // Existencia y activo los vuelve a comprobar createQuote (priceLines).
+    const ids = parsed.data.flatMap((l) =>
+      z.uuid().safeParse(l.productId).success ? [l.productId as string] : [],
+    );
+    const found = ids.length
+      ? await db
+          .select({ id: products.id, category: products.category })
+          .from(products)
+          .where(inArray(products.id, ids))
+      : [];
     const bad = parsed.data.findIndex((l) => {
-      const product = products.find((p) => p.id === l.productId);
-      return !product || (l.category && product.category !== l.category);
+      const product = found.find((p) => p.id === l.productId);
+      return !product || product.category !== l.category;
     });
     if (bad >= 0)
       return c.html(

@@ -175,14 +175,15 @@ const Field = ({ id, name, label, draft, unit, flagFields = [name] }: FieldProps
 
 /** Varias coincidencias en el catálogo: la dueña elige una (#53). El motivo es el flag del producto. */
 const ProductChoice = ({ id, draft }: { id: string; draft: Draft }) => {
-  const flagged = draft.flags.some((f) => f.field === "productId");
+  const flags = draft.flags.filter((f) => f.field === "productId");
   return (
     <div class="field">
       <label for={`${id}-productId`}>Modelo del catálogo</label>
       <select
         id={`${id}-productId`}
         name="productId"
-        aria-describedby={flagged ? `${id}-productQuery-flag` : undefined}
+        aria-invalid={flags.some((f) => f.kind === "missing") ? "true" : undefined}
+        aria-describedby={flags.length ? `${id}-productQuery-flag` : undefined}
       >
         <option value="">Elige uno</option>
         {draft.candidates.map((c) => (
@@ -353,19 +354,19 @@ const checkedFields = new Set<string>([
 ]);
 
 /**
- * El productId del formulario no es de confianza (#53): si la línea no lo tiene o su producto era
- * dudoso, se vuelve a buscar en el catálogo. Un id que no está entre las coincidencias se descarta;
- * uno que sí (o la única coincidencia) queda fijado y quita el flag de producto.
+ * El productId y los flags del formulario no son de confianza (#53): cada línea se vuelve a buscar
+ * en el catálogo. Un id que no está entre las coincidencias se descarta; uno que sí (o la única
+ * coincidencia) queda fijado con su categoría y quita el flag de producto.
  */
 async function checkProduct(d: Draft, deps: ExtractDeps) {
-  const flagged = d.aiFlags.some((f) => f.field === "productId");
-  if (d.productId && !flagged) return;
   const category = categories.includes(d.category as Category) ? (d.category as Category) : null;
   const matches = await deps.resolve(d.productQuery.trim(), category).catch(() => []);
   const chosen = matches.find((m) => m.id === d.productId) ?? (matches.length === 1 && matches[0]);
   d.productId = chosen ? chosen.id : "";
   d.candidates = matches.length > 1 ? matches.map(({ id, name }) => ({ id, name })) : [];
-  if (chosen) d.aiFlags = d.aiFlags.filter((f) => f.field !== "productId");
+  if (!chosen) return;
+  d.category = chosen.category;
+  d.aiFlags = d.aiFlags.filter((f) => f.field !== "productId");
 }
 
 /**
