@@ -89,13 +89,14 @@ describe.skipIf(!reachable)("servidor MCP (BD real)", () => {
     expect(await resolve("roller linea demo", "roller")).toEqual([]);
   });
 
-  test("AC-30: lista las cuatro herramientas y ninguna acepta precios ni descuentos", async () => {
+  test("AC-30: lista las cinco herramientas y ninguna acepta precios ni descuentos", async () => {
     const { tools } = await mcp.listTools();
     expect(tools.map((t) => t.name).sort()).toEqual([
       "buscar_producto",
       "calcular_cotizacion",
       "crear_borrador",
       "listar_cotizaciones",
+      "obtener_pdf",
     ]);
     const schemas = JSON.stringify(tools.map((t) => t.inputSchema));
     expect(schemas).not.toMatch(/Cents|Bp"|price|discount/i);
@@ -161,6 +162,61 @@ describe.skipIf(!reachable)("servidor MCP (BD real)", () => {
     expect(json(res).error).toMatchObject({ code: "VALIDATION_ERROR", details: { line: 0 } });
   });
 
+  test("AC-30: un error real del motor (medida fuera de la tabla) llega con su código y su línea", async () => {
+    const res = await mcp.callTool({
+      name: "calcular_cotizacion",
+      arguments: { lines: [{ ...rollerLine, widthCm: 2000, heightCm: 2000 }] },
+    });
+    expect(res.isError).toBe(true);
+    expect(json(res).error).toMatchObject({ code: "MEASURE_OUT_OF_RANGE", details: { line: 0 } });
+  });
+
+  test("AC-30: un error inesperado responde INTERNAL sin filtrar su mensaje", async () => {
+    const [clientSide, serverSide] = InMemoryTransport.createLinkedPair();
+    const server = createMcpServer({
+      db: client.db,
+      resolve: async () => {
+        throw new Error('relation "secreta" does not exist');
+      },
+      userId,
+      today: () => TODAY,
+    });
+    await server.connect(serverSide);
+    const broken = new Client({ name: "broken", version: "0" });
+    await broken.connect(clientSide);
+    const res = await broken.callTool({ name: "buscar_producto", arguments: { query: "roller" } });
+    expect(res.isError).toBe(true);
+    expect(json(res).error.code).toBe("INTERNAL");
+    expect(text(res)).not.toContain("secreta");
+    await broken.close();
+  });
+
+  test("AC-30: obtener_pdf devuelve el PDF de la cotización; un id inexistente → NOT_FOUND", async () => {
+    const draft = json(
+      await mcp.callTool({ name: "crear_borrador", arguments: { customer, lines: [rollerLine] } }),
+    );
+    const res = await mcp.callTool({ name: "obtener_pdf", arguments: { quoteId: draft.quoteId } });
+    expect(res.isError).toBeFalsy();
+    const content = res.content as {
+      type: string;
+      resource?: { uri: string; mimeType: string; blob: string };
+    }[];
+    const pdf = content.find((c) => c.type === "resource")?.resource;
+    expect(pdf).toMatchObject({ uri: `/quotes/${draft.quoteId}/pdf`, mimeType: "application/pdf" });
+    expect(
+      Buffer.from(pdf?.blob ?? "", "base64")
+        .subarray(0, 5)
+        .toString(),
+    ).toBe("%PDF-");
+    const missing = await mcp.callTool({
+      name: "obtener_pdf",
+      arguments: { quoteId: crypto.randomUUID() },
+    });
+    expect(json(missing).error.code).toBe("NOT_FOUND");
+    const bad = await mcp.callTool({ name: "obtener_pdf", arguments: { quoteId: "x" } });
+    expect(bad.isError).toBe(true);
+  });
+
   test("AC-30: crear_borrador guarda un borrador del usuario de la sesión y listar_cotizaciones lo muestra", async () => {
     const res = await mcp.callTool({
       name: "crear_borrador",
@@ -189,6 +245,16 @@ describe.skipIf(!reachable)("servidor MCP (BD real)", () => {
 
   test("AC-30: /mcp por HTTP streamable exige sesión y responde con sesión", async () => {
     const app = createApp({ db: client.db, secret: SECRET, secure: false });
+    const unauthenticated = await app.request("/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "tools/list" }),
+    });
+    expect(unauthenticated.status).toBe(401);
+    expect(await unauthenticated.json()).toMatchObject({ error: { code: "UNAUTHORIZED" } });
     const fetchApp = async (url: string | URL, init?: RequestInit) =>
       app.request(String(url), init);
     const anon = new Client({ name: "anon", version: "0" });
@@ -216,5 +282,11 @@ describe.skipIf(!reachable)("servidor MCP (BD real)", () => {
     );
     expect(found.products[0]?.id).toBe(ROLLER);
     await http.close();
+
+    // Sin estado: no hay stream SSE (GET) ni sesión que cerrar (DELETE).
+    for (const method of ["GET", "DELETE"]) {
+      const res = await app.request("/mcp", { method, headers: { Cookie: cookie } });
+      expect(res.status).toBe(405);
+    }
   });
 });
