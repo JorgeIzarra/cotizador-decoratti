@@ -343,3 +343,13 @@
 - **Problemas de la IA:** al editar una prueba con Python en Windows quedó con CRLF y Biome falló; se normalizó a LF. Drizzle generó un nombre aleatorio de migración; se renombró a `0005_quote_line_fabric` también en el journal.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 40 minutos
+
+### 2026-12-11 — #28 Servidor MCP del núcleo y resolver de catálogo en la extracción
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** servidor MCP en `/mcp` (HTTP streamable, detrás de la sesión) con `buscar_producto`, `calcular_cotizacion`, `crear_borrador` y `listar_cotizaciones` reutilizando el dominio, y cambiar el resolver vacío de `/api/extract` por uno que lea el catálogo activo de la BD.
+- **Qué produjo:** `dbResolver` en `src/ai/catalog.ts` (reutiliza `inMemoryResolver`) cableado en `src/api/extract.ts`; `src/mcp/server.ts` (servidor por petición con `WebStandardStreamableHTTPServerTransport`) y una herramienta por archivo en `src/mcp/tools/`; `previewQuote` en `src/db/quotes.ts` (totales sin guardar); `/mcp` montado en `createApp`. `tests/mcp.integration.test.ts` (8 pruebas, en rojo en un commit propio): resolver con productos inactivos, lista de herramientas, cada herramienta con casos válidos e inválidos, rechazo de `extraDiscountBp`/`unitPriceCents`/`manualPriceCents`, código de error del dominio y `/mcp` por HTTP con y sin sesión. Smoke test con el cliente MCP del SDK contra el servidor local (`bun src/index.ts`) en una BD desechable con el catálogo DEMO.
+- **Skills / MCP usados:** mcp-tool, git-agent-workflow, ai-dev-log, Superpowers test-driven-development y verification-before-completion, ponytail; orchestration (Orca); advisor antes de diseñar.
+- **Problemas de la IA:** el `.env` del worktree apunta a la BD del worktree #53 (puerto 5433): las pruebas crearon y borraron allí sus BD desechables y `db:migrate`/`db:seed` corrieron una vez contra su BD `decoratti` (sin migraciones nuevas en esta rama). La prueba AC-33 de layout esperaba 404 en `/mcp`; ahora la ruta existe y se dejó `/mcp/no-existe`. `catalog-admin.integration` (AC-16) falla también sin estos cambios por desfase de reloj entre el contenedor y el host.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 1 hora y media

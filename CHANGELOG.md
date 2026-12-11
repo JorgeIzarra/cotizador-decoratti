@@ -3,6 +3,9 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 ### Añadido
+- Servidor MCP en `/mcp` (HTTP streamable sin estado, `@modelcontextprotocol/sdk`) detrás de la misma sesión que `/api/*`, con `buscar_producto`, `calcular_cotizacion`, `crear_borrador` y `listar_cotizaciones`. Llaman al dominio existente (`createQuote`, `listQuotes` y el nuevo `previewQuote`), validan con Zod estricto y rechazan precios y descuentos en la entrada (AC-30); un error del dominio conserva su código. `obtener_pdf` queda pendiente (#28).
+### Corregido
+- La extracción por IA resuelve los productos contra el catálogo activo de la BD (`dbResolver`), así que las líneas ya no salen todas `uncertain` en producción (#28).
 - Lista de precios real digitalizada fuera del repo (`$PRIVATE_DATA_DIR/catalog/`, ADR-0003) y prueba local AC-14 que compara una muestra de celdas y precios contra valores leídos del PDF (`$PRIVATE_DATA_DIR/golden/`); se salta sin `PRIVATE_DATA_DIR`. Catálogo [DEMO] alineado con la estructura real: grupo `profiles` propio y rollers por volumen con instalación por pieza (#9).
 - Tela por línea (BR-14, #60): `quote_lines.fabric` (`varchar(100)`, migración `0005`) guarda la tela/color que extrae la IA; viaja de `/quotes/new` al borrador y por la API (`fabric?`, 1–100 caracteres), se conserva al recalcular y al re-cotizar, y se muestra como "Tela: …" en las líneas aprobadas, en el detalle `/quotes/:id` y en la columna Artículo del PDF.
 - Pruebas E2E con Playwright (AC-28): flujo completo texto → revisar → aprobar → PDF en teléfono (390×844) y PC con `LLM_MODE=fake` (sin OpenRouter) y el catálogo [DEMO]; job E2E del CI activado, BD E2E aislada (`E2E_DATABASE_URL` o `decoratti_e2e`) y credenciales de prueba fuera de Git (#26).

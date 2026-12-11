@@ -153,7 +153,7 @@ describe("layout base", () => {
     expect(html).not.toContain("aria-current");
   });
 
-  for (const path of ["/api/no-existe", "/mcp", "/mcp/no-existe"]) {
+  for (const path of ["/api/no-existe", "/mcp/no-existe"]) {
     test(`AC-33: un 404 en ${path} responde JSON`, async () => {
       const res = await app.request(path, await withSession());
 

@@ -189,7 +189,8 @@ describe.skipIf(!reachable)("servidor MCP (BD real)", () => {
 
   test("AC-30: /mcp por HTTP streamable exige sesión y responde con sesión", async () => {
     const app = createApp({ db: client.db, secret: SECRET, secure: false });
-    const fetchApp = (url: string | URL, init?: RequestInit) => app.request(String(url), init);
+    const fetchApp = async (url: string | URL, init?: RequestInit) =>
+      app.request(String(url), init);
     const anon = new Client({ name: "anon", version: "0" });
     await expect(
       anon.connect(

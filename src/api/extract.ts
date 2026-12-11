@@ -1,9 +1,10 @@
 import { Hono } from "hono";
 import { z } from "zod";
-import { inMemoryResolver } from "../ai/catalog";
+import { dbResolver } from "../ai/catalog";
 import { type ExtractDeps, extractLines } from "../ai/extract";
 import { demoResolver, fakeLlm } from "../ai/fake";
 import { AiUnavailableError, openRouterClient } from "../ai/llm";
+import { db } from "../db/client";
 
 const bodySchema = z.object({ text: z.string().trim().min(1).max(2000) });
 
@@ -41,10 +42,10 @@ export function createExtract(deps: ExtractDeps) {
   return route;
 }
 
-// [[PENDIENTE: resolver con la herramienta MCP buscar_producto (#28)]]; mientras, catálogo vacío → todo `uncertain`.
+// Resuelve contra los productos activos de la BD (el mismo resolver que `buscar_producto`).
 // `LLM_MODE=fake` (solo E2E) evita OpenRouter y resuelve contra el catálogo DEMO.
 export const extractDeps: ExtractDeps =
   process.env.LLM_MODE === "fake"
     ? { llm: fakeLlm, resolve: demoResolver }
-    : { llm: openRouterClient(), resolve: inMemoryResolver([]) };
+    : { llm: openRouterClient(), resolve: dbResolver(db) };
 export const extract = createExtract(extractDeps);
