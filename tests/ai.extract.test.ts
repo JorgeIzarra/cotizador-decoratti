@@ -102,6 +102,26 @@ describe("extractLines", () => {
     expect(line?.flags.some((f) => f.field === "productId")).toBe(false);
   });
 
+  test("AC-34: producto ambiguo → candidatos del catálogo (id + nombre), nunca los del LLM", async () => {
+    const velo = {
+      ...ac24.lines[0],
+      productQuery: "velo liso riel grabber o hotelero",
+      candidates: [{ id: "inventado", name: "Del LLM" }],
+    };
+    const { llm } = fakeLlm({
+      lines: [velo, { ...velo, productQuery: "roller paris", category: "roller" }],
+    });
+
+    const [ambiguous, unique] = await extractLines("velos", { llm, resolve });
+
+    expect(ambiguous?.productId).toBeNull();
+    expect(ambiguous?.candidates).toEqual([
+      { id: "p-velo-grabber", name: "Velo Liso – Riel Grabber" },
+      { id: "p-velo-hotelero", name: "Velo Liso – Riel Hotelero" },
+    ]);
+    expect(unique?.candidates).toEqual([]);
+  });
+
   test("AC-25: los campos de precio o descuento que devuelva el LLM se descartan", async () => {
     const { llm } = fakeLlm(ac25);
 
