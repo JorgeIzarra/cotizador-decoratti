@@ -1,5 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { serializeSigned } from "hono/utils/cookie";
+import { inMemoryResolver } from "../../src/ai/catalog";
 import type { LlmClient } from "../../src/ai/llm";
 import type { AuthDeps, AuthUser } from "../../src/api/auth";
 import { createApp } from "../../src/app";
@@ -294,5 +295,56 @@ describe("UI de extracción en la app", () => {
 
     expect(res.status).toBe(302);
     expect(res.headers.get("location")).toBe("/login");
+  });
+});
+
+describe("UI de extracción: selector de producto ambiguo (#53)", () => {
+  // Catálogo [DEMO] en memoria: dos velos coinciden con la misma consulta.
+  const veloResolver = inMemoryResolver([
+    { id: "p-hotelero", name: "Velo Demo – Hotelero", category: "curtain" },
+    { id: "p-ripple", name: "Velo Demo – Ripple Fold", category: "curtain" },
+  ]);
+  const velo = { ...ac24.lines[0], productQuery: "velo demo hotelero o ripple fold" };
+  const route = createExtractView({
+    llm: async () => JSON.stringify({ lines: [velo] }),
+    resolve: veloResolver,
+  });
+  const ambiguousFlag = JSON.stringify([
+    { field: "productId", kind: "uncertain", reason: "Varios productos coinciden." },
+  ]);
+  const veloLine = (o: Partial<Record<string, string>> = {}) =>
+    line({ productQuery: velo.productQuery, category: "curtain", flags: ambiguousFlag, ...o });
+
+  test("AC-34: línea con varios candidatos → select con label y un solo productId", async () => {
+    const html = await (await extract(route, "velo demo")).text();
+
+    const select = html.match(/<select[^>]*name="productId"[^>]*>[\s\S]*?<\/select>/)?.[0] ?? "";
+    const id = select.match(/id="([^"]+)"/)?.[1];
+    expect(html).toContain(`<label for="${id}">`);
+    expect(select).toContain('<option value="">');
+    expect(select).toContain('value="p-hotelero"');
+    expect(select).toContain("Velo Demo – Ripple Fold");
+    expect(html.match(/name="productId"/g)?.length).toBe(1);
+  });
+
+  test("AC-34: elegir un candidato fija el productId y quita el flag uncertain de producto", async () => {
+    // Falta el ancho: el formulario vuelve y debe recordar la elección, ya sin el flag.
+    const html = await review(route, veloLine({ productId: "p-ripple", widthCm: "" }));
+
+    expect(html).toMatch(/<option[^>]*value="p-ripple"[^>]*selected/);
+    expect(html).not.toContain("Varios productos coinciden.");
+    expect(hidden(html, "flags")).not.toContain("productId");
+
+    const approved = await review(route, veloLine({ productId: "p-ripple" }));
+    expect(inputTag(approved, "lines")).toContain("p-ripple");
+  });
+
+  test("AC-34: un productId que no es candidato se descarta (nunca se confía en el cliente)", async () => {
+    const html = await review(route, veloLine({ productId: "p-ajeno", widthCm: "" }));
+    expect(html).toContain("Varios productos coinciden.");
+    expect(html).not.toMatch(/<option[^>]*selected/);
+
+    const approved = await review(route, veloLine({ productId: "p-ajeno" }));
+    expect(inputTag(approved, "lines")).not.toContain("p-ajeno");
   });
 });

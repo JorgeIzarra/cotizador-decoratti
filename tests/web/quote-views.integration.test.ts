@@ -238,4 +238,30 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
     expect(b).toContain('role="alert"');
     expect((await client.sql`SELECT count(*)::int AS n FROM quotes`)[0].n).toBe(0);
   });
+  test("AC-34: al guardar, el productId elegido se verifica contra el catálogo y su categoría", async () => {
+    const save = async (l: object) =>
+      (
+        await post("/quotes/new/save", [
+          ["customerName", "Nuevo DEMO"],
+          ["lines", JSON.stringify([l])],
+        ])
+      ).text();
+    // Existe pero no es de la categoría de la línea.
+    const wrongCategory = await save({ ...rollerLine, category: "curtain" });
+    expect(wrongCategory).toContain('role="alert"');
+    expect(wrongCategory).toContain("Línea 1");
+    // No existe en el catálogo (uuid válido) o ni siquiera es un uuid.
+    for (const productId of [crypto.randomUUID(), "p-ajeno"]) {
+      const html = await save({ ...rollerLine, productId });
+      expect(html).toContain('role="alert"');
+      expect(html).toContain("Línea 1");
+    }
+    expect((await client.sql`SELECT count(*)::int AS n FROM quotes`)[0].n).toBe(0);
+    // Misma categoría → se guarda.
+    const ok = await post("/quotes/new/save", [
+      ["customerName", "Nuevo DEMO"],
+      ["lines", JSON.stringify([{ ...rollerLine, category: "roller" }])],
+    ]);
+    expect(ok.headers.get("HX-Redirect")).toMatch(/^\/quotes\//);
+  });
 });
