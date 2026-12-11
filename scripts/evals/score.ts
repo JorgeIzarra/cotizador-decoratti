@@ -50,12 +50,11 @@ const norm = (s: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
-/** Texto esperado null → exige null; si no, basta con que uno contenga al otro. */
+/** Texto esperado null → exige null; si no, el obtenido (no vacío) debe contener al esperado. */
 const textMatches = (expected: string | null, actual: string | null) =>
   expected === null
     ? actual === null
-    : actual !== null &&
-      (norm(actual).includes(norm(expected)) || norm(expected).includes(norm(actual)));
+    : actual !== null && norm(actual) !== "" && norm(actual).includes(norm(expected));
 
 const cmMatches = (expected: number | null, actual: number | null) =>
   expected === null

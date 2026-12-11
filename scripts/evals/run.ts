@@ -24,6 +24,8 @@ if (!process.env.OPENROUTER_API_KEY || models.length === 0 || !(runs >= 1)) {
   console.error("Falta OPENROUTER_API_KEY, OPENROUTER_MODEL (o --model) o --runs >= 1.");
   process.exit(1);
 }
+// openRouterClient exige OPENROUTER_MODEL aunque meteredFetch lo reemplace en cada petición.
+process.env.OPENROUTER_MODEL ??= models[0];
 const only = args.only?.split(",");
 const evalCases = evalCasesSchema.parse(cases).filter((c) => !only || only.includes(c.id));
 
@@ -139,7 +141,7 @@ for (const m of models) all.push([m, await evalModel(m)]);
 const out: string[] = [
   `# Evals de IA — ${new Date().toISOString().slice(0, 10)}`,
   "",
-  `${evalCases.length} casos × ${runs} pasada(s) por modelo. Puntaje = verificaciones aprobadas / verificaciones; medidas con tolerancia de ±2 cm.`,
+  `${evalCases.length} casos × ${runs} pasada(s) por modelo. Puntaje = verificaciones aprobadas / verificaciones; medidas con tolerancia de ±2 cm; una cantidad faltante o de más cuenta dos veces: en «cantidad» y en «flags missing».`,
   "",
   `| Modelo | Total | ${KEYS.join(" | ")} | Errores | p50 | p95 | Costo/pedido | Tokens/pedido |`,
   `|---|${"---|".repeat(KEYS.length + 6)}`,
