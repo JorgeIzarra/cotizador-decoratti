@@ -76,12 +76,15 @@ function meteredFetch(model: string, meter: Meter) {
       meter.cost += usage.cost ?? (price ? p * price.prompt + c * price.completion : 0);
     } else {
       // extractLines oculta el motivo; el mensaje de error de OpenRouter no trae la key ni el pedido.
-      const msg = (
+      const err = (
         (await res
           .clone()
           .json()
-          .catch(() => ({}))) as { error?: { message?: string } }
-      ).error?.message;
+          .catch(() => ({}))) as { error?: { message?: string; metadata?: { raw?: string } } }
+      ).error;
+      // "Provider returned error" no dice nada: el motivo real viene en metadata.raw.
+      const raw = err?.metadata?.raw?.match(/"message":\s*"([^"]*)"/)?.[1];
+      const msg = [err?.message, raw].filter(Boolean).join(" — ");
       meter.http = `HTTP ${res.status}${msg ? `: ${msg.slice(0, 200)}` : ""}`;
     }
     return res;

@@ -14,7 +14,7 @@ const jsonSchema = z.toJSONSchema(extractionSchema, { io: "input" });
 
 /**
  * Cliente OpenRouter. Lee OPENROUTER_API_KEY y OPENROUTER_MODEL en cada llamada
- * (sin modelo por defecto: [[PENDIENTE: modelo tras las evals #23]]).
+ * (sin modelo por defecto; recomendado `deepseek/deepseek-v4.1-flash` por las evals de #23).
  * Nunca registra el texto del cliente ni la key.
  */
 export function openRouterClient(fetchFn: typeof fetch = fetch): LlmClient {

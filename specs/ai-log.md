@@ -332,3 +332,29 @@
 - **Problemas de la IA:** al editar una prueba con Python en Windows quedó con CRLF y Biome falló; se normalizó a LF. Drizzle generó un nombre aleatorio de migración; se renombró a `0005_quote_line_fabric` también en el journal.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 40 minutos
+
+### 2026-12-11 — #23 Evals de IA: 20 casos y comparación de modelos
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol qa (worker de Orca)
+- **Fase:** testing
+- **Qué se pidió:** 20 pedidos realistas con la salida esperada por línea, un runner de evals contra el `extractLines` real vía OpenRouter, comparar 4 modelos y recomendar `OPENROUTER_MODEL` para producción.
+- **Qué produjo:** `tests/evals/cases.json` (20 casos: varias líneas, cm/m/pulgadas, unidad ambigua, faltantes, ruido de dictado, 2 con precio o descuento [DEMO] a descartar); `scripts/evals/score.ts` (puntuador puro: categoría, cantidad, medidas ±2 cm, tela, ambiente, opciones, flags `missing`/`uncertain`, nº de líneas y precios descartados, con emparejamiento de líneas sin importar el orden); `scripts/evals/run.ts` (mismo cliente que producción; solo cambia el modelo y pide `usage` para medir costo); `tests/evals.score.test.ts` (11 pruebas, escritas primero en rojo); reporte completo en `docs/evals/2026-12-11.md`.
+- **Resultados** (20 casos × 2 pasadas, temperatura 0, 2026-12-11):
+
+  | Modelo | Total | Categoría | Cantidad | Medidas | Tela | Ambiente | Opciones | Flags missing | Flags uncertain | Precios descartados | Errores | p50 | p95 | Costo/pedido |
+  |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+  | `deepseek/deepseek-v4.1-flash` | **99.0 %** | 100 % | 96.2 % | 100 % | 100 % | 100 % | 100 % | 96.0 % | 100 % | 100 % | 0 | 2.0 s | 3.4 s | US$0.00031 |
+  | `openai/gpt-6-luna` | 98.0 % | 100 % | 92.3 % | 100 % | 100 % | 100 % | 100 % | 92.0 % | 100 % | 100 % | 0 | 3.8 s | 5.3 s | US$0.00021 |
+  | `google/gemini-2.5-flash-lite` | 97.5 % | 96.2 % | 92.3 % | 100 % | 100 % | 100 % | 100 % | 92.0 % | 100 % | 100 % | 0 | 0.9 s | 1.2 s | US$0.00015 |
+  | `anthropic/claude-haiku-5.5` | 0.0 % | — | — | — | — | — | — | — | — | — | 40/40 | — | — | — |
+
+  Las dos pasadas dieron el mismo total en cada modelo. Gasto de toda la tarea ≈ US$0.025 (tope US$1).
+- **Recomendación:** `OPENROUTER_MODEL=deepseek/deepseek-v4.1-flash`. Tiene el mejor puntaje, es estable entre pasadas, su único fallo es el caso que también fallan todos (ver abajo) y responde en 2 s. Cuesta unos US$0.31 por 1000 pedidos. No se eligió Gemini, aunque es el más rápido y barato, porque **inventa la cantidad** cuando no se dicta (C14, en ambas pasadas; un dato inventado llega a la cotización sin flag) y clasifica Daytona como `roller` en vez de `roller_volume` (C18). Tampoco `gpt-6-luna`, porque una vez dejó en `null` la cantidad del caso AC-23 ("3 roller…") y es el más lento.
+- **Hallazgo bloqueante:** `anthropic/claude-haiku-5.5`, el modelo provisional de producción, rechaza el `json_schema` de `src/ai/llm.ts` con `invalid_request_error: "Schema is too complex."` en los tres proveedores (Anthropic, Vertex y Azure). En producción, **toda** extracción terminaría en `AI_UNAVAILABLE`. Hay que cambiar `OPENROUTER_MODEL` en Render ya, o simplificar el esquema (se propone en un issue aparte, fuera de este PR).
+- **Fallos sistemáticos del prompt (propuesta, no se cambió el prompt):**
+  1. "un/una + producto" como cantidad: los 3 modelos dejan `quantity: null` con "un toldo" (C05), y `gpt-6-luna` también con "una cortina" (C03), aunque el prompt dice "una" → 1. Propuesta: aclarar que el artículo "un/una" cuenta como 1 y agregar un ejemplo ("un toldo extensible…" → `quantity: 1`).
+  2. Cantidad inventada (Gemini, C14): la regla existe; reforzarla con un ejemplo sin cantidad (`quantity: null` + flag `missing`).
+  3. Productos de `roller_volume` dictados como "roller" (Daytona, C18): agregar un ejemplo o una línea que diga que esos nombres van siempre en `roller_volume` aunque se diga "roller".
+- **Skills / MCP usados:** llm-extraction, git-agent-workflow, ai-dev-log, Superpowers test-driven-development y verification-before-completion, ponytail; orchestration (Orca).
+- **Problemas de la IA:** el primer emparejamiento de líneas (por orden de las esperadas) castigaba de más una línea faltante; lo atrapó la prueba y se cambió por un emparejamiento greedy por mejor par. Al correr los modelos en paralelo, OpenRouter respondió 402 por saldo insuficiente para las reservas en vuelo; se pasaron a serie. `extractLines` oculta el motivo HTTP ("El modelo no respondió."), así que el runner lo captura del `metadata.raw` de OpenRouter; así apareció el "Schema is too complex" de Haiku.
+- **Intervención humana:** Jorge puso la key y cargó US$5 de crédito en OpenRouter (tope US$1 para la tarea). La meta de ≥ 95 % en `specs/outcome.md` es una propuesta del agente: pendiente de revisión.
+- **Tiempo aprox.:** 90 minutos (sin contar la espera por la key y el crédito)
