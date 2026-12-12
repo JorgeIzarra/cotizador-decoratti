@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test";
+import { inflateSync } from "node:zlib";
 import { type PdfDocumentModel, quoteDocument } from "../../src/pdf/document";
 import { renderPdf } from "../../src/pdf/render";
+import { PNG_1PX } from "./png";
 
 // [DEMO]
 const line = {
@@ -49,7 +51,52 @@ const pages = (pdf: Uint8Array) =>
       .match(/\/Type \/Page\b/g) ?? []
   ).length;
 
+/** Texto dibujado: descomprime los streams y une los <hex> de cada TJ (PDFKit parte por kerning). */
+const drawnText = (pdf: Uint8Array) =>
+  [
+    ...Buffer.from(pdf)
+      .toString("latin1")
+      .matchAll(/stream\r?\n([\s\S]*?)\r?\nendstream/g),
+  ]
+    .flatMap(([, data]) => {
+      try {
+        return [inflateSync(Buffer.from(data ?? "", "latin1")).toString("latin1")];
+      } catch {
+        return []; // stream que no es de contenido (fuentes, imagen)
+      }
+    })
+    .flatMap((content) => [...content.matchAll(/\[(.*?)\] TJ/g)])
+    .map(([, parts]) =>
+      [...(parts ?? "").matchAll(/<([0-9a-f]*)>/gi)]
+        .map(([, hex]) => Buffer.from(hex ?? "", "hex").toString("latin1"))
+        .join(""),
+    );
+const hasImage = (pdf: Uint8Array) =>
+  Buffer.from(pdf).toString("latin1").includes("/Subtype /Image");
+
 describe("AC-27: render del PDF", () => {
+  test("AC-27: sin logo configurado no hay marcador «LOGO»; el nombre del negocio encabeza", async () => {
+    const pdf = await renderPdf(model(2));
+    const text = drawnText(pdf);
+    expect(text).toContain("Negocio DEMO");
+    expect(text).toContain("Cotización");
+    expect(text.join(" ")).not.toContain("LOGO");
+    expect(hasImage(pdf)).toBe(false);
+  });
+
+  test("AC-27: con logo configurado se dibuja la imagen y no el marcador", async () => {
+    const pdf = await renderPdf(model(2), PNG_1PX);
+    expect(hasImage(pdf)).toBe(true);
+    expect(drawnText(pdf).join(" ")).not.toContain("LOGO");
+    expect(drawnText(pdf)).toContain("Negocio DEMO");
+  });
+
+  test("AC-27: un logo que no es imagen no tumba el PDF: sale como sin logo", async () => {
+    const pdf = await renderPdf(model(2), new Uint8Array([1, 2, 3]));
+    expect(hasImage(pdf)).toBe(false);
+    expect(drawnText(pdf)).toContain("Negocio DEMO");
+  });
+
   test("AC-27: produce un PDF válido de una página para una cotización corta", async () => {
     const pdf = await renderPdf(model(2));
     const text = Buffer.from(pdf).toString("latin1");

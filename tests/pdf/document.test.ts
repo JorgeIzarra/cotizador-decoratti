@@ -179,6 +179,13 @@ describe("AC-27: modelo del documento", () => {
       expect(companyHeaderSchema.safeParse({ ...header, terms }).success).toBe(false);
   });
 
+  test("company_header: logo opcional, solo un nombre de archivo PNG o JPEG (sin rutas)", () => {
+    for (const logo of ["logo.png", "Logo-DEMO_2.JPG", "marca.jpeg"])
+      expect(companyHeaderSchema.safeParse({ ...header, logo }).success).toBe(true);
+    for (const logo of ["", "../logo.png", "sub/logo.png", "C:\\logo.png", "logo.gif", "logo"])
+      expect(companyHeaderSchema.safeParse({ ...header, logo }).success).toBe(false);
+  });
+
   test("AC-27: el texto del cliente pasa por pdfSafe", () => {
     const doc = quoteDocument({ ...quote, customer: { ...quote.customer, name: "Ana 😀" } }, ctx);
     expect(doc.customer[0]).toBe("Ana ?");

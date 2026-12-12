@@ -7,7 +7,11 @@ const W = 595.28 - 2 * M; // ancho útil en A4
 const BOTTOM = 841.89 - M;
 const GREY = "#6b6b6b";
 
-export function renderPdf(model: PdfDocumentModel): Promise<Uint8Array<ArrayBuffer>> {
+/** `logo`: bytes PNG/JPEG del encabezado (P-08); sin logo, el nombre del negocio ocupa su lugar. */
+export function renderPdf(
+  model: PdfDocumentModel,
+  logo?: Uint8Array,
+): Promise<Uint8Array<ArrayBuffer>> {
   const doc = new PDFDocument({
     size: "A4",
     margin: M,
@@ -20,20 +24,29 @@ export function renderPdf(model: PdfDocumentModel): Promise<Uint8Array<ArrayBuff
     doc.on("error", reject);
   });
 
-  // Encabezado: logo de reserva hasta P-08, datos del negocio a la derecha.
-  doc.rect(M, M, 150, 50).lineWidth(0.5).dash(3, { space: 3 }).stroke("#bbbbbb").undash();
-  doc
-    .fillColor("#999999")
-    .font("Helvetica")
-    .fontSize(9)
-    .text("LOGO", M, M + 20, { width: 150, align: "center" });
-  doc.fillColor("black").fontSize(24).text("Cotización", M, M, { width: W, align: "right" });
+  // Encabezado: a la izquierda el logo (P-08) o, sin él, el nombre del negocio; a la derecha sus datos.
   const { header } = model;
-  doc.font("Helvetica-Bold").fontSize(9).text(header.name, { width: W, align: "right" });
+  let hasLogo = false;
+  if (logo)
+    try {
+      doc.image(Buffer.from(logo), M, M, { fit: [150, 50] });
+      hasLogo = true;
+    } catch {
+      console.warn("El logo de PRIVATE_DATA_DIR no es un PNG/JPEG válido: el PDF sale sin logo");
+    }
+  if (!hasLogo)
+    doc
+      .font("Helvetica-Bold")
+      .fontSize(18)
+      .text(header.name, M, M + 4, { width: 260 });
+  const leftBottom = hasLogo ? M + 50 : doc.y;
+  doc.font("Helvetica").fontSize(24).text("Cotización", M, M, { width: W, align: "right" });
+  doc.fontSize(9);
+  if (hasLogo) doc.font("Helvetica-Bold").text(header.name, { width: W, align: "right" });
   doc.font("Helvetica");
   for (const value of [header.phones, header.email, header.taxId, header.seller])
     doc.text(value, { width: W, align: "right" });
-  let y = doc.y + 10;
+  let y = Math.max(doc.y, leftBottom) + 10;
   doc
     .moveTo(M, y)
     .lineTo(M + W, y)
