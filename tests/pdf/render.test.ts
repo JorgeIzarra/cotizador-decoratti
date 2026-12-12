@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test";
 import { inflateSync } from "node:zlib";
 import { type PdfDocumentModel, quoteDocument } from "../../src/pdf/document";
 import { renderPdf } from "../../src/pdf/render";
-import { PNG_1PX } from "./png";
+import { PNG_1PX, PNG_CORRUPT } from "./png";
 
 // [DEMO]
 const line = {
@@ -96,6 +96,13 @@ describe("AC-27: render del PDF", () => {
     expect(hasImage(pdf)).toBe(false);
     expect(drawnText(pdf)).toContain("Negocio DEMO");
   });
+
+  // Revisión del PR #73: PDFKit reservaba el objeto de la imagen antes de decodificar y el PDF no terminaba.
+  test("AC-27: un PNG con cabecera válida y datos corruptos no cuelga el PDF", async () => {
+    const pdf = await renderPdf(model(2), PNG_CORRUPT);
+    expect(hasImage(pdf)).toBe(false);
+    expect(drawnText(pdf)).toContain("Negocio DEMO");
+  }, 3000);
 
   test("AC-27: produce un PDF válido de una página para una cotización corta", async () => {
     const pdf = await renderPdf(model(2));

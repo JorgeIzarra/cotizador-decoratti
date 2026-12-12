@@ -26,23 +26,23 @@ export function renderPdf(
 
   // Encabezado: a la izquierda el logo (P-08) o, sin él, el nombre del negocio; a la derecha sus datos.
   const { header } = model;
-  let hasLogo = false;
   if (logo)
     try {
       doc.image(Buffer.from(logo), M, M, { fit: [150, 50] });
-      hasLogo = true;
     } catch {
       console.warn("El logo de PRIVATE_DATA_DIR no es un PNG/JPEG válido: el PDF sale sin logo");
+      // PDFKit ya reservó el objeto de la imagen y este documento no terminaría: se rehace sin logo.
+      return renderPdf(model);
     }
-  if (!hasLogo)
+  if (!logo)
     doc
       .font("Helvetica-Bold")
       .fontSize(18)
       .text(header.name, M, M + 4, { width: 260 });
-  const leftBottom = hasLogo ? M + 50 : doc.y;
+  const leftBottom = logo ? M + 50 : doc.y;
   doc.font("Helvetica").fontSize(24).text("Cotización", M, M, { width: W, align: "right" });
   doc.fontSize(9);
-  if (hasLogo) doc.font("Helvetica-Bold").text(header.name, { width: W, align: "right" });
+  if (logo) doc.font("Helvetica-Bold").text(header.name, { width: W, align: "right" });
   doc.font("Helvetica");
   for (const value of [header.phones, header.email, header.taxId, header.seller])
     doc.text(value, { width: W, align: "right" });

@@ -13,10 +13,12 @@ import { renderPdf } from "./render";
 /** Logo del encabezado (P-08) desde la carpeta privada; si no está, el PDF sale sin logo. */
 export async function readLogo(name: string | undefined, dir: string | undefined) {
   if (!name || !dir) return undefined;
-  const file = Bun.file(join(dir, name));
-  if (await file.exists()) return new Uint8Array(await file.arrayBuffer());
-  console.warn(`No se encontró el logo ${name} en PRIVATE_DATA_DIR: el PDF sale sin logo`);
-  return undefined;
+  try {
+    return new Uint8Array(await Bun.file(join(dir, name)).arrayBuffer());
+  } catch {
+    console.warn(`No se pudo leer el logo ${name} en PRIVATE_DATA_DIR: el PDF sale sin logo`);
+    return undefined;
+  }
 }
 
 /** PDF de una cotización con sus montos congelados (BR-14); `NOT_FOUND` si no existe. */

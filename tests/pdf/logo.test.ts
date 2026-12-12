@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
-import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { readLogo } from "../../src/pdf/route";
@@ -21,5 +21,10 @@ describe("AC-27: logo del encabezado desde $PRIVATE_DATA_DIR (P-08)", () => {
     expect(await readLogo(undefined, dir)).toBeUndefined();
     expect(await readLogo("logo.png", undefined)).toBeUndefined();
     expect(await readLogo("otro.png", dir)).toBeUndefined();
+  });
+
+  test("AC-27: un logo que no se puede leer no da 500: sale sin logo", async () => {
+    await mkdir(join(dir, "carpeta.png"));
+    expect(await readLogo("carpeta.png", dir)).toBeUndefined();
   });
 });
