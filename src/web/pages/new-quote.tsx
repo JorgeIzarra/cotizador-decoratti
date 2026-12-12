@@ -15,15 +15,17 @@ export const NewQuotePage = () => (
       hx-disabled-elt="find button"
       hx-indicator="#extract-busy"
     >
-      <label for="order-text">Pedido</label>
-      <textarea
-        id="order-text"
-        name="text"
-        rows={5}
-        maxlength={2000}
-        required
-        placeholder="3 roller blackout de 1.80 x 2.10 para los cuartos"
-      />
+      <div class="field">
+        <label for="order-text">Pedido</label>
+        <textarea
+          id="order-text"
+          name="text"
+          rows={5}
+          maxlength={2000}
+          required
+          placeholder="3 roller blackout de 1.80 x 2.10 para los cuartos"
+        />
+      </div>
       <button type="submit" class="button button-primary">
         Interpretar pedido
       </button>

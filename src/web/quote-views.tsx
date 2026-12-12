@@ -122,7 +122,7 @@ const Editor = ({ quote, today }: { quote: Quote; today: string }) => (
           maxlength={300}
         />
       </div>
-      <div class="line-measures">
+      <div class="pair">
         <div class="field">
           <label for="valid-until">Vigente hasta</label>
           <input

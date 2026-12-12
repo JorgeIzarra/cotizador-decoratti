@@ -6,11 +6,16 @@
   --ink: oklch(0.20 0.015 340);
   --ink-muted: oklch(0.43 0.02 340);
   --line: oklch(0.88 0.01 340);
+  /* Contorno de controles: ≥ 3:1 sobre blanco y lino (WCAG 1.4.11). --line queda para separadores. */
+  --line-strong: oklch(0.55 0.02 340);
   --primary: oklch(0.40 0.11 340);
   --primary-deep: oklch(0.33 0.09 340);
   --primary-wash: oklch(0.95 0.025 340);
   --sun: oklch(0.72 0.13 80);
   --danger: oklch(0.50 0.17 27);
+  --danger-wash: oklch(0.96 0.02 27);
+  /* Latón oscurecido: --sun no llega a 3:1 sobre la tarjeta de lino. */
+  --warn: oklch(0.55 0.12 70);
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 18px;
@@ -339,30 +344,98 @@ a {
   color: var(--ink);
 }
 
+/* Formularios: una sola definición para todas las vistas (auditoría UX P1-1, P1-6). */
 .field {
   display: grid;
   gap: 6px;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
 
 .field label {
   font-weight: 600;
 }
 
-.field input {
-  min-height: 48px;
+.field input,
+.field select,
+.field textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: var(--tap);
   padding: 10px 14px;
-  border: 1px solid var(--ink-muted);
-  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
   background: var(--bg);
   color: var(--ink);
   font: inherit;
 }
 
-.form-error {
-  margin-bottom: 20px;
-  color: var(--danger);
+.field textarea {
+  resize: vertical;
+}
+
+/* Dos campos lado a lado; uno debajo del otro en pantallas muy angostas. */
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.pair > .field {
+  margin-bottom: 0;
+}
+
+@media (max-width: 359px) {
+  .pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Avisos: borde completo de 1 px, fondo lavado, texto en tinta e icono (el color no es la única señal). */
+.alert,
+.notice {
+  display: flex;
+  gap: 10px;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--danger);
+  border-radius: var(--radius-sm);
+  background: var(--danger-wash);
+  color: var(--ink);
   font-weight: 600;
+}
+
+.alert::before,
+.notice::before {
+  content: "!" / "";
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.05em;
+  border-radius: 999px;
+  background: var(--danger);
+  color: var(--bg);
+  font-size: 0.875rem;
+  font-weight: 700;
+}
+
+.notice {
+  border-color: var(--primary);
+  background: var(--primary-wash);
+}
+
+.notice::before {
+  content: "i" / "";
+  background: var(--primary);
+}
+
+.auth-form {
+  max-width: 26rem;
+}
+
+.auth-form .button {
+  width: 100%;
 }
 
 .tabbar {

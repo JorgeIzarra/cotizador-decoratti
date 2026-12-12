@@ -1,30 +1,13 @@
-/* Vista de extracción (#22). Usa los tokens de app.css. */
+/* Vista de extracción (#22). Usa los tokens y .field/.alert de app.css. */
 .extract-form,
 .review-form {
   display: grid;
   gap: 12px;
 }
 
-.extract-form label,
-.field label {
-  font-weight: 600;
-}
-
-.extract-form textarea,
-.field input,
-.field select {
-  width: 100%;
-  min-height: var(--tap);
-  padding: 10px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--ink);
-  font: inherit;
-}
-
-.extract-form textarea {
-  resize: vertical;
+/* En rejillas con gap el margen de .field y .alert se sumaría. */
+:is(.extract-form, .review-form, .line-card, .line-measures) > :is(.field, .alert) {
+  margin-bottom: 0;
 }
 
 #review:not(:empty) {
@@ -49,11 +32,6 @@
 .line-card legend {
   padding: 0 6px;
   font-weight: 600;
-}
-
-.field {
-  display: grid;
-  gap: 4px;
 }
 
 .line-measures {
@@ -84,15 +62,7 @@ li.flag-missing {
 
 .flag-uncertain input,
 .flag-uncertain select {
-  border: 2px solid oklch(0.55 0.12 70); /* --sun no llega a 3:1 sobre la tarjeta */
-}
-
-.alert {
-  margin: 0;
-  padding: 12px 14px;
-  border-left: 4px solid var(--danger);
-  border-radius: var(--radius-sm);
-  background: var(--surface-strong);
+  border: 2px solid var(--warn);
 }
 
 .review-actions {

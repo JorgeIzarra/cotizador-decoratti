@@ -414,3 +414,13 @@
 - **Decisión pendiente:** el logo se lee de `$PRIVATE_DATA_DIR` en el servidor; en Render no existe esa carpeta, así que allí el PDF sale sin logo hasta que se decida cómo llevar la imagen (p. ej. guardarla en `settings`). P-08 sigue abierto (falta el archivo del logo).
 - **Intervención humana:** pendiente de revisión.
 - **Tiempo aprox.:** 40 minutos
+
+### 2026-12-11 — Auditoría UX, PR 1: formularios y avisos compartidos
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** implementación
+- **Qué se pidió:** el PR 1 del plan de `docs/ux/auditoria-front.md` (PR #72): P0-1, P1-1, P1-5, P1-6 y P2-1, con los estilos compartidos en `app.css` para que los PR 3 y 4 construyan encima.
+- **Qué produjo:** `app.css` con `.field` (input/select/textarea), `.pair` (una columna bajo 360 px), `.alert`/`.notice` con borde completo e icono, tokens `--line-strong`, `--danger-wash` y `--warn`, y `.auth-form`; se borraron las copias de `extract.css`, `quotes.css` y `catalog.css`. Detalle con `.pair`, textarea del pedido dentro de `.field`, login con `PageHeader` y error en `.alert`. E2E nuevo `e2e/layout.e2e.ts` (escrito primero, en rojo en el teléfono: fecha sobre visitas 228 > 145 px y catálogo 515 > 390 px). Capturas antes/después a 390 y 1440 px en `docs/ux/capturas-pr1/`.
+- **Skills / MCP usados:** impeccable (DESIGN.md), Superpowers test-driven-development y verification-before-completion, ponytail, git-agent-workflow, ai-dev-log; orchestration (Orca).
+- **Problemas de la IA:** la primera versión de la prueba medía `window.innerWidth`, que en la emulación de iPhone crece con el desborde, y daba verde con el catálogo roto; se cambió a `documentElement.clientWidth`. Las capturas de página completa mostraban «Saltar al contenido» (foco tras el swap de htmx, igual antes y después); se ocultó solo para la foto.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 1 hora
