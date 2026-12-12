@@ -23,7 +23,7 @@ import { formatCents, formatPercent, parsePercent } from "./catalog-admin";
 import { PageHeader } from "./components";
 import { Layout } from "./layout";
 import { notFoundPage } from "./pages/not-found";
-import { QuotesPage, statusLabels } from "./pages/quotes";
+import { DateText, QuotesPage, statusLabels } from "./pages/quotes";
 
 type Db = typeof defaultDb;
 type Quote = Awaited<ReturnType<typeof getQuote>>;
@@ -54,6 +54,19 @@ const errorText = (e: QuoteError) => {
   return `${line}${codeText[e.code] ?? e.message}.`;
 };
 
+/** Error junto al campo de descuento de la línea que falló, con el dato concreto. */
+const lineError = (e: QuoteError, discounts: string[]) => {
+  const line = e.details?.line;
+  if (typeof line !== "number") return {};
+  const max = e.details?.maxAllowedBp;
+  const error =
+    e.code === "DISCOUNT_ABOVE_MAX" && typeof max === "number"
+      ? `Máximo ${formatPercent(max)} %: escribiste ${discounts[line]} %.`
+      : `${upperFirst(codeText[e.code] ?? e.message)}.`;
+  return { line, error };
+};
+const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 const Alert = ({ children }: { children: Child }) => (
   <p class="alert" role="alert">
     {children}
@@ -83,7 +96,12 @@ const LineHead = ({ line }: { line: Quote["lines"][number] }) => (
   </>
 );
 
-const Editor = ({ quote, today }: { quote: Quote; today: string }) => (
+/** Lo que la dueña escribió en cada descuento y el error de una línea, para no perderlo al fallar. */
+type Typed = { discounts: string[]; line?: number; error?: string };
+
+type EditorProps = { quote: Quote; today: string; typed?: Typed; open: boolean };
+
+const Editor = ({ quote, today, typed, open }: EditorProps) => (
   <form
     class="quote-editor"
     hx-post={`/quotes/${quote.id}`}
@@ -91,8 +109,8 @@ const Editor = ({ quote, today }: { quote: Quote; today: string }) => (
     hx-swap="outerHTML"
     hx-disabled-elt="find button[type=submit]"
   >
-    <fieldset class="line-card">
-      <legend>Cliente y vigencia</legend>
+    <details class="line-card quote-customer" open={open}>
+      <summary>Datos del cliente</summary>
       <div class="field">
         <label for="customer-name">Nombre</label>
         <input
@@ -147,10 +165,11 @@ const Editor = ({ quote, today }: { quote: Quote; today: string }) => (
           />
         </div>
       </div>
-    </fieldset>
+    </details>
     {quote.lines.map((line, i) => {
       const max = (line.priceSnapshot as Snapshot).priced.maxExtraDiscountBp;
       const id = `discount-${i}`;
+      const invalid = typed?.line === i;
       return (
         <fieldset class="line-card">
           <legend>Línea {i + 1}</legend>
@@ -160,10 +179,17 @@ const Editor = ({ quote, today }: { quote: Quote; today: string }) => (
             <input
               id={id}
               name="discount"
-              value={formatPercent(line.extraDiscountBp)}
+              value={typed?.discounts[i] ?? formatPercent(line.extraDiscountBp)}
               inputmode="decimal"
-              aria-describedby={`${id}-max`}
+              aria-invalid={invalid ? "true" : undefined}
+              aria-describedby={invalid ? `${id}-error ${id}-max` : `${id}-max`}
+              autofocus={invalid}
             />
+            {invalid ? (
+              <p class="field-error" id={`${id}-error`}>
+                {typed?.error}
+              </p>
+            ) : null}
             <p class="quote-hint" id={`${id}-max`}>
               Máximo {formatPercent(max)} %
             </p>
@@ -215,46 +241,76 @@ const Totals = ({ quote }: { quote: Quote }) => (
     <dd>{formatCents(quote.subtotalCents)}</dd>
     <dt>ITBMS</dt>
     <dd>{formatCents(quote.itbmsCents)}</dd>
-    <dt class="quote-total">Total</dt>
-    <dd class="quote-total">{formatCents(quote.totalCents)}</dd>
   </dl>
 );
 
-type DetailProps = { quote: Quote; today: string; alert?: string; notice?: string };
+type DetailProps = { quote: Quote; today: string; alert?: string; notice?: string; typed?: Typed };
 
-/** Fragmento que htmx reemplaza al recalcular o cambiar de estado. */
-const QuoteDetail = ({ quote, today, alert, notice }: DetailProps) => {
+/**
+ * Fragmento que htmx reemplaza al recalcular o cambiar de estado. El resumen (estado, total,
+ * acciones) va primero: arriba en el teléfono, columna fija a la derecha en ≥ 1024 px.
+ */
+const QuoteDetail = ({ quote, today, alert, notice, typed }: DetailProps) => {
   const next = actions.filter((a) => canTransition(quote.status, a.to));
+  const draft = quote.status === "draft";
   return (
     <section id="quote" class="quote" aria-live="polite">
-      {alert ? <Alert>{alert}</Alert> : null}
-      {notice ? (
-        <p class="notice" role="status">
-          {notice}
-        </p>
-      ) : null}
-      <p class="quote-meta">
-        <span class={`status status-${quote.status}`}>{statusLabels[quote.status]}</span>
-        <span>
-          {quote.customer.name} · emitida {quote.issuedAt} · vigente hasta {quote.validUntil}
-        </span>
-      </p>
-      {quote.status === "draft" ? <Editor quote={quote} today={today} /> : <Lines quote={quote} />}
-      <Totals quote={quote} />
-      <div class="review-actions">
-        {next.length ? (
-          <form hx-post={`/quotes/${quote.id}/status`} hx-target="#quote" hx-swap="outerHTML">
-            {next.map((a) => (
-              <button type="submit" class="button button-secondary" name="status" value={a.to}>
-                {a.label}
-              </button>
-            ))}
-          </form>
+      <aside class="quote-summary" aria-label="Resumen">
+        {alert ? <Alert>{alert}</Alert> : null}
+        {notice ? (
+          <p class="notice" role="status">
+            {notice}
+          </p>
         ) : null}
-        {/* El PDF lo implementa #24; aquí solo el enlace. */}
-        <a class="button button-secondary" href={`/quotes/${quote.id}/pdf`} hx-boost="false">
-          Descargar PDF
-        </a>
+        <p class="quote-meta">
+          <span class={`status status-${quote.status}`}>{statusLabels[quote.status]}</span>
+          <span>{quote.customer.name}</span>
+        </p>
+        <p class="quote-grand">
+          <span>Total</span>
+          <strong>{formatCents(quote.totalCents)}</strong>
+        </p>
+        <Totals quote={quote} />
+        <p class="quote-dates">
+          <span>
+            Emitida <DateText iso={quote.issuedAt} />
+          </span>
+          <span>
+            Vigente hasta <DateText iso={quote.validUntil} />
+          </span>
+        </p>
+        <div class="review-actions">
+          {/* Fuera del borrador, el PDF es lo que cierra la visita: acción primaria (UX P2-6). */}
+          <a
+            class={`button ${draft ? "button-secondary" : "button-primary"}`}
+            href={`/quotes/${quote.id}/pdf`}
+            hx-boost="false"
+          >
+            Descargar PDF
+          </a>
+          {next.length ? (
+            <form hx-post={`/quotes/${quote.id}/status`} hx-target="#quote" hx-swap="outerHTML">
+              {next.map((a) => (
+                <button type="submit" class="button button-secondary" name="status" value={a.to}>
+                  {a.label}
+                </button>
+              ))}
+            </form>
+          ) : null}
+        </div>
+      </aside>
+      <div class="quote-body">
+        {draft ? (
+          // Abierto solo si el error no es de una línea (p. ej. falta el nombre).
+          <Editor
+            quote={quote}
+            today={today}
+            typed={typed}
+            open={!!alert && typed?.line === undefined}
+          />
+        ) : (
+          <Lines quote={quote} />
+        )}
       </div>
     </section>
   );
@@ -300,18 +356,33 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
       if (e instanceof QuoteError && e.code === "NOT_FOUND") return null;
       throw e;
     });
-  const detail = async (c: Context, id: string, run: () => Promise<string | undefined>) => {
+  /** `discounts`: lo escrito en el formulario, que se vuelve a pintar si algo falla (UX P1-3). */
+  const detail = async (
+    c: Context,
+    id: string,
+    run: () => Promise<string | undefined>,
+    discounts?: string[],
+  ) => {
     let alert: string | undefined;
     let notice: string | undefined;
+    let failed: QuoteError | undefined;
     try {
       notice = await run();
     } catch (e) {
       if (!(e instanceof QuoteError)) throw e;
+      failed = e;
       alert = errorText(e);
     }
     const quote = await load(id);
     if (!quote) return c.html(notFoundPage(true), 404);
-    return c.html(<QuoteDetail quote={quote} today={today()} alert={alert} notice={notice} />);
+    // Si las líneas cambiaron, lo escrito ya no corresponde a ellas: se descarta.
+    const typed =
+      failed && discounts?.length === quote.lines.length
+        ? { discounts, ...lineError(failed, discounts) }
+        : undefined;
+    return c.html(
+      <QuoteDetail quote={quote} today={today()} alert={alert} notice={notice} typed={typed} />,
+    );
   };
 
   route.get("/", async (c) => {
@@ -330,7 +401,7 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
         <>
           <PageHeader
             title={`Cotización N.º ${quote.number}`}
-            lead="Revisa las líneas, ajusta el descuento y cambia el estado cuando avance."
+            lead="El total, las líneas y el estado."
           />
           <QuoteDetail quote={quote} today={today()} />
         </>,
@@ -342,56 +413,61 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
     const id = c.req.param("id");
     const body = await c.req.parseBody({ all: true });
     const discounts = [body.discount ?? []].flat().map(text);
-    return detail(c, id, async () => {
-      const current = await load(id);
-      if (!current) return;
-      if (current.status !== "draft")
-        throw new QuoteError("INVALID_STATE", 409, "Ya no es un borrador");
-      if (discounts.length !== current.lines.length)
-        throw new QuoteError("VALIDATION_ERROR", 400, "Recarga la página: las líneas cambiaron");
-      const bps = discounts.map((d) => (d === "" ? 0 : parsePercent(d)));
-      const bad = bps.findIndex((bp) => bp === null || bp < 0 || bp > 10_000);
-      if (bad >= 0)
-        throw new QuoteError(
-          "VALIDATION_ERROR",
-          400,
-          "el descuento va de 0 % a 100 %, con hasta 2 decimales",
+    return detail(
+      c,
+      id,
+      async () => {
+        const current = await load(id);
+        if (!current) return;
+        if (current.status !== "draft")
+          throw new QuoteError("INVALID_STATE", 409, "Ya no es un borrador");
+        if (discounts.length !== current.lines.length)
+          throw new QuoteError("VALIDATION_ERROR", 400, "Recarga la página: las líneas cambiaron");
+        const bps = discounts.map((d) => (d === "" ? 0 : parsePercent(d)));
+        const bad = bps.findIndex((bp) => bp === null || bp < 0 || bp > 10_000);
+        if (bad >= 0)
+          throw new QuoteError(
+            "VALIDATION_ERROR",
+            400,
+            "el descuento va de 0 % a 100 %, con hasta 2 decimales",
+            {
+              line: bad,
+            },
+          );
+        const name = text(body.customerName);
+        if (!name) throw new QuoteError("VALIDATION_ERROR", 400, "Escribe el nombre del cliente");
+        const visits = z.coerce
+          .number()
+          .int()
+          .min(0)
+          .max(100)
+          .safeParse(text(body.extraVisits) || "0");
+        if (!visits.success)
+          throw new QuoteError("VALIDATION_ERROR", 400, "Las visitas extra van de 0 a 100");
+        // Mismas entradas al motor que el borrador guardado; solo cambia el descuento adicional.
+        const lines = current.lines.map((l, i) => ({
+          ...(l.priceSnapshot as Snapshot).input,
+          extraDiscountBp: bps[i] as number,
+        }));
+        await updateQuote(
+          db,
+          id,
           {
-            line: bad,
+            customer: {
+              name,
+              phone: text(body.customerPhone) || null,
+              address: text(body.customerAddress) || null,
+            },
+            lines,
+            extraVisits: visits.data,
+            validUntil: text(body.validUntil) || undefined,
           },
+          today(),
         );
-      const name = text(body.customerName);
-      if (!name) throw new QuoteError("VALIDATION_ERROR", 400, "Escribe el nombre del cliente");
-      const visits = z.coerce
-        .number()
-        .int()
-        .min(0)
-        .max(100)
-        .safeParse(text(body.extraVisits) || "0");
-      if (!visits.success)
-        throw new QuoteError("VALIDATION_ERROR", 400, "Las visitas extra van de 0 a 100");
-      // Mismas entradas al motor que el borrador guardado; solo cambia el descuento adicional.
-      const lines = current.lines.map((l, i) => ({
-        ...(l.priceSnapshot as Snapshot).input,
-        extraDiscountBp: bps[i] as number,
-      }));
-      await updateQuote(
-        db,
-        id,
-        {
-          customer: {
-            name,
-            phone: text(body.customerPhone) || null,
-            address: text(body.customerAddress) || null,
-          },
-          lines,
-          extraVisits: visits.data,
-          validUntil: text(body.validUntil) || undefined,
-        },
-        today(),
-      );
-      return "Cotización recalculada y guardada.";
-    });
+        return "Cotización recalculada y guardada.";
+      },
+      discounts,
+    );
   });
 
   route.post(`/quotes/:id${uuid}/status`, async (c) => {

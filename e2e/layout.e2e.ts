@@ -40,6 +40,11 @@ test("login, catálogo y detalle sin desborde; «Vigente hasta» y «Visitas ext
   await page.waitForURL(/\/quotes\/[0-9a-f-]{36}$/);
   await noHorizontalOverflow(page);
 
+  // UX P1-4: los datos del cliente van plegados; se abren para medir los campos.
+  await expect(page.getByLabel("Vigente hasta")).toBeHidden();
+  await page.getByText("Datos del cliente").click();
+  await expect(page.getByLabel("Vigente hasta")).toBeVisible();
+  await noHorizontalOverflow(page);
   const date = await page.getByLabel("Vigente hasta").boundingBox();
   const visits = await page.getByLabel("Visitas extra").boundingBox();
   expect(date && visits).toBeTruthy();
