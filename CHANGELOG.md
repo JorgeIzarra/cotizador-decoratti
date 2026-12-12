@@ -37,4 +37,5 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - Módulo IA: `notes` con precios o descuentos se descarta y se marca; el prompt (v2) ya no supone cantidad 1; el flag de producto incierto va siempre en `productId` (#43).
 - `jsonb` ya no se guarda doblemente codificado con Drizzle + `Bun.SQL`; CHECK `>= 0` en todos los montos de `quotes` y en `quote_lines.extra_discount_cents` (migración `0001`); la prueba de integración usa una BD con nombre único y solo borra la que creó (#6).
 ### Cambiado
+- PDF sin marcador «LOGO» (auditoría UX P0-2): sin logo configurado, el nombre del negocio encabeza a la izquierda; con `logo` en `$PRIVATE_DATA_DIR/company.json` (nombre de un PNG/JPEG en esa carpeta) se dibuja la imagen. Un archivo ausente o inválido deja el PDF sin logo en vez de fallar. Capturas antes/después en `docs/ux/` (P-08).
 - Contexto v2: modelo de precios real (tablas, m², fijos, descuentos con tope), montos al centavo, repo público con datos sensibles fuera del repo (ADR-0002, ADR-0003).

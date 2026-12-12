@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { inArray } from "drizzle-orm";
 import { Hono } from "hono";
 import type { AuthEnv } from "../api/auth";
@@ -8,6 +9,17 @@ import { todayInPanama } from "../domain/quotes";
 import { notFoundPage } from "../web/pages/not-found";
 import { companyHeaderSchema, quoteDocument } from "./document";
 import { renderPdf } from "./render";
+
+/** Logo del encabezado (P-08) desde la carpeta privada; si no está, el PDF sale sin logo. */
+export async function readLogo(name: string | undefined, dir: string | undefined) {
+  if (!name || !dir) return undefined;
+  try {
+    return new Uint8Array(await Bun.file(join(dir, name)).arrayBuffer());
+  } catch {
+    console.warn(`No se pudo leer el logo ${name} en PRIVATE_DATA_DIR: el PDF sale sin logo`);
+    return undefined;
+  }
+}
 
 /** PDF de una cotización con sus montos congelados (BR-14); `NOT_FOUND` si no existe. */
 export async function quotePdf(db: typeof defaultDb, id: string, today: string) {
@@ -24,6 +36,7 @@ export async function quotePdf(db: typeof defaultDb, id: string, today: string) 
   const seller = typeof get("seller_name") === "string" ? (get("seller_name") as string) : "";
   const pdf = await renderPdf(
     quoteDocument(quote, { header: header.data, seller, itbmsBp: itbmsBp as number }),
+    await readLogo(header.data.logo, Bun.env.PRIVATE_DATA_DIR),
   );
   return { number: quote.number, pdf };
 }

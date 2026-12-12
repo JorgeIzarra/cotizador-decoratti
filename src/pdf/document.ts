@@ -10,6 +10,11 @@ export const companyHeaderSchema = z.strictObject({
   taxId: field,
   // Texto exacto de los términos de sus cotizaciones (privado); si falta, TERMS.
   terms: z.array(z.string().trim().min(1).max(2000)).min(1).max(30).optional(),
+  // Archivo del logo dentro de $PRIVATE_DATA_DIR (P-08): solo el nombre, para no leer fuera de ahí.
+  logo: z
+    .string()
+    .regex(/^\w[\w.-]*\.(png|jpe?g)$/i)
+    .optional(),
 });
 export type CompanyHeader = z.infer<typeof companyHeaderSchema>;
 
