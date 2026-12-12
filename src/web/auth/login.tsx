@@ -1,16 +1,17 @@
 import { html } from "hono/html";
+import { PageHeader } from "../components";
 import { Layout } from "../layout";
 
 export const loginPage = (error?: string) =>
   html`<!DOCTYPE html>${(
     <Layout title="Iniciar sesión" nav={false}>
-      <h1>Iniciar sesión</h1>
-      {error ? (
-        <p class="form-error" role="alert">
-          {error}
-        </p>
-      ) : null}
-      <form method="post" action="/login">
+      <PageHeader title="Iniciar sesión" lead="Cotizador de persianas y cortinas." />
+      <form class="auth-form" method="post" action="/login">
+        {error ? (
+          <p class="alert" role="alert">
+            {error}
+          </p>
+        ) : null}
         <div class="field">
           <label for="email">Correo</label>
           <input id="email" name="email" type="email" autocomplete="username" required />

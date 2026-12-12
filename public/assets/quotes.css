@@ -1,4 +1,4 @@
-/* Historial y detalle de cotización (#20). Usa los tokens de app.css; .field/.alert vienen de extract.css. */
+/* Historial y detalle de cotización (#20). Usa los tokens y .field/.pair/.alert/.notice de app.css. */
 .quote-filters {
   display: flex;
   gap: 8px;
@@ -85,6 +85,10 @@
   gap: 16px;
 }
 
+.quote > :is(.alert, .notice) {
+  margin: 0;
+}
+
 .quote-meta {
   display: flex;
   flex-wrap: wrap;
@@ -137,15 +141,6 @@
 .quote-total {
   font-size: 1.25rem;
   font-weight: 700;
-}
-
-.notice {
-  margin: 0;
-  padding: 12px 14px;
-  border-left: 4px solid var(--primary);
-  border-radius: var(--radius-sm);
-  background: var(--primary-wash);
-  color: var(--primary-deep);
 }
 
 .review-actions form {

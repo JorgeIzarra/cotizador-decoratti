@@ -1,4 +1,4 @@
-/* Administración del catálogo (#18). Usa los tokens de app.css. */
+/* Administración del catálogo (#18). Usa los tokens y .field/.pair/.alert/.notice de app.css. */
 .catalog-section {
   margin-bottom: 32px;
 }
@@ -66,29 +66,6 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-md);
   background: var(--surface);
-}
-
-.pair {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
-
-.alert,
-.notice {
-  margin: 0 0 16px;
-  padding: 12px 14px;
-  border: 1px solid var(--danger);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
-  color: var(--danger);
-  font-weight: 600;
-}
-
-.notice {
-  border-color: var(--primary);
-  background: var(--primary-wash);
-  color: var(--primary-deep);
 }
 
 .grid-scroll {
