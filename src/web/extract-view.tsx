@@ -99,10 +99,10 @@ const toDraft = (line: ResolvedLine): Draft => {
 
 const extraSummary = (e: Extra) =>
   [
-    e.rail && `Riel ${e.rail.replace("_", " ")}`,
-    e.motorized === true && `Motorizada${e.motorHint ? ` (${e.motorHint})` : ""}`,
-    e.motorized === false && "Manual",
-    e.valance && "Con cenefa",
+    e.rail && `Riel: ${e.rail.replaceAll("_", " ")}`,
+    e.motorized === true && `Accionamiento: motorizado${e.motorHint ? ` (${e.motorHint})` : ""}`,
+    e.motorized === false && "Accionamiento: manual",
+    e.valance && "Cenefa: sí",
     e.twoWay && "Dos vías",
   ]
     .filter(Boolean)
@@ -110,21 +110,35 @@ const extraSummary = (e: Extra) =>
 
 const flagText = { missing: "Falta", uncertain: "Revisar" } as const;
 
+/** Flags de esos campos y el más grave: `missing` manda sobre `uncertain`. */
+const flagsOf = (draft: Draft, fields: string[]) => {
+  const flags = draft.flags.filter((f) => fields.includes(f.field));
+  const kind = flags.some((f) => f.kind === "missing") ? "missing" : flags[0]?.kind;
+  return { flags, kind };
+};
+
 type FieldProps = {
   id: string;
   name: (typeof draftFields)[number];
   label: string;
   draft: Draft;
   unit?: string;
+  numeric?: boolean;
   /** Flags que se muestran en este campo (el de producto también recibe los de `productId`). */
   flagFields?: string[];
 };
 
-const Field = ({ id, name, label, draft, unit, flagFields = [name] }: FieldProps) => {
-  const flags = draft.flags.filter((f) => flagFields.includes(f.field));
-  const kind = flags.some((f) => f.kind === "missing") ? "missing" : flags[0]?.kind;
+const Field = ({
+  id,
+  name,
+  label,
+  draft,
+  unit,
+  numeric = unit !== undefined,
+  flagFields = [name],
+}: FieldProps) => {
+  const { flags, kind } = flagsOf(draft, flagFields);
   const inputId = `${id}-${name}`;
-  const numeric = unit !== undefined;
   return (
     <div class={kind ? `field flag-${kind}` : "field"}>
       <label for={inputId}>
@@ -173,17 +187,21 @@ const Field = ({ id, name, label, draft, unit, flagFields = [name] }: FieldProps
   );
 };
 
-/** Varias coincidencias en el catálogo: la dueña elige una (#53). El motivo es el flag del producto. */
+/**
+ * Varias coincidencias en el catálogo: la dueña elige una (#53). El flag de `productId` se marca
+ * aquí y no en Producto, que ya está bien escrito (auditoría UX P1-2).
+ */
 const ProductChoice = ({ id, draft }: { id: string; draft: Draft }) => {
-  const flags = draft.flags.filter((f) => f.field === "productId");
+  const { flags, kind } = flagsOf(draft, ["productId"]);
+  const selectId = `${id}-productId`;
   return (
-    <div class="field">
-      <label for={`${id}-productId`}>Modelo del catálogo</label>
+    <div class={kind ? `field flag-${kind}` : "field"}>
+      <label for={selectId}>Modelo del catálogo</label>
       <select
-        id={`${id}-productId`}
+        id={selectId}
         name="productId"
-        aria-invalid={flags.some((f) => f.kind === "missing") ? "true" : undefined}
-        aria-describedby={flags.length ? `${id}-productQuery-flag` : undefined}
+        aria-invalid={kind === "missing" ? "true" : undefined}
+        aria-describedby={kind ? `${selectId}-flag` : undefined}
       >
         <option value="">Elige uno</option>
         {draft.candidates.map((c) => (
@@ -192,6 +210,11 @@ const ProductChoice = ({ id, draft }: { id: string; draft: Draft }) => {
           </option>
         ))}
       </select>
+      {kind ? (
+        <p class="flag" id={`${selectId}-flag`}>
+          <strong>{flagText[kind]}:</strong> {flags.map((f) => f.reason).join(" ")}
+        </p>
+      ) : null}
     </div>
   );
 };
@@ -215,14 +238,14 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
         name="productQuery"
         label="Producto"
         draft={draft}
-        flagFields={["productQuery", "productId"]}
+        flagFields={draft.candidates.length ? ["productQuery"] : ["productQuery", "productId"]}
       />
       {draft.candidates.length ? <ProductChoice id={id} draft={draft} /> : null}
       <Field id={id} name="category" label="Categoría" draft={draft} />
       <Field id={id} name="room" label="Ambiente" draft={draft} />
       <Field id={id} name="fabric" label="Tela o color" draft={draft} />
       <div class="line-measures">
-        <Field id={id} name="quantity" label="Cantidad" draft={draft} unit="u" />
+        <Field id={id} name="quantity" label="Cantidad" draft={draft} numeric />
         <Field id={id} name="widthCm" label="Ancho" draft={draft} unit="cm" />
         <Field id={id} name="heightCm" label="Alto" draft={draft} unit="cm" />
       </div>
@@ -256,7 +279,12 @@ const Alert = ({ children }: { children: string }) => (
 );
 
 const ReviewForm = ({ drafts, alert }: { drafts: Draft[]; alert?: string }) => (
-  <form class="review-form" hx-post="/quotes/new/review" hx-target="#review">
+  <form
+    class="review-form"
+    hx-post="/quotes/new/review"
+    hx-target="#review"
+    hx-swap="innerHTML show:#review:top"
+  >
     {alert ? <Alert>{alert}</Alert> : null}
     <h2>Líneas propuestas</h2>
     <p class="review-lead">
@@ -330,7 +358,7 @@ const missing = (field: string, reason: string): Flag => ({ field, kind: "missin
 const missingToApprove = (d: Draft): Flag[] => [
   ...(d.productQuery.trim() ? [] : [missing("productQuery", "Indica el producto.")]),
   ...(d.candidates.length && !d.productId
-    ? [missing("productId", "Elige el modelo del catálogo.")]
+    ? [missing("productId", `Elige uno de los ${d.candidates.length} modelos.`)]
     : []),
   ...Object.entries(textMax)
     .filter(([f, max]) => d[f as keyof typeof textMax].length > max)
