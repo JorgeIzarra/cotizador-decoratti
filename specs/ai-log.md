@@ -403,6 +403,18 @@
 - **Intervención humana:** pendiente de revisión.
 - **Tiempo aprox.:** 60 minutos
 
+### 2026-12-11 — Auditoría UX PR 2: el PDF sin marcador (P0-2)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** implementación
+- **Qué se pidió:** que el PDF deje de dibujar siempre el recuadro punteado «LOGO» (`src/pdf/render.ts`): sin logo, encabezado sin marcador y bien compuesto; con logo en `company.json`, dibujarlo. Prueba, capturas antes/después a 390 y 1440 px.
+- **Qué produjo:** `company_header.logo` opcional (solo un nombre de archivo PNG/JPEG, sin rutas, para no leer fuera de `$PRIVATE_DATA_DIR`); `readLogo` en `src/pdf/route.ts` lee el archivo al generar el PDF (también para `obtener_pdf` del MCP); `renderPdf(model, logo?)` dibuja la imagen o, sin ella, el nombre del negocio en 18 pt a la izquierda. Archivo ausente o imagen inválida → PDF sin logo con aviso en el log, no un 500. 6 pruebas nuevas (render sin logo sin el texto «LOGO» y sin imagen, con logo con `/Subtype /Image`, imagen inválida, lectura del logo, esquema). Capturas en `docs/ux/pdf-sin-marcador.md`.
+- **Skills / MCP usados:** Superpowers test-driven-development, impeccable (identidad de DESIGN.md/PRODUCT.md: el PDF imita sus cotizaciones), ponytail, git-agent-workflow, ai-dev-log; orchestration (Orca).
+- **Problemas de la IA:** PDFKit comprime los streams y parte el texto por kerning, así que la prueba descomprime cada stream y une los `<hex>` de cada `TJ` antes de buscar «LOGO». La prueba de imagen inválida pasaba antes de implementar (el render viejo ignoraba el argumento): protege que no se rompa el PDF, no fue un rojo real.
+- **Correcciones de la segunda revisión (coordinador):** un PNG con cabecera válida y datos corruptos colgaba la petición (PDFKit reserva el objeto de la imagen antes de decodificar y el documento nunca terminaba): ahora el render se rehace sin logo; prueba en rojo por timeout y luego verde. `readLogo` ya no usa `exists()`: cualquier error de lectura (permisos, archivo borrado, carpeta) → sin logo, nunca 500 (la prueba con una carpeta pasaba antes porque `exists()` da falso; cubre el nuevo `catch`).
+- **Decisión pendiente:** el logo se lee de `$PRIVATE_DATA_DIR` en el servidor; en Render no existe esa carpeta, así que allí el PDF sale sin logo hasta que se decida cómo llevar la imagen (p. ej. guardarla en `settings`). P-08 sigue abierto (falta el archivo del logo).
+- **Intervención humana:** pendiente de revisión.
+- **Tiempo aprox.:** 40 minutos
+
 ### 2026-12-11 — Auditoría UX, PR 1: formularios y avisos compartidos
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
 - **Fase:** implementación
