@@ -75,6 +75,8 @@ type ExtractedLine = {
   productQuery: string;              // texto tal como lo dijo la dueña ("roller blackout paris")
   category: "roller" | "roller_volume" | "curtain" | "awning" | "film" | "mesh" | null;
   productId: string | null;          // resuelto contra el catálogo (buscar_producto)
+  candidates: { id: string; name: string }[]; // varias coincidencias en el catálogo (#53); [] si no.
+                                     // Los pone el código con el ProductResolver, nunca el LLM
   fabric: string | null;             // tela / color / tonalidad mencionada
   rail: "grabber" | "hotelero" | "ripple_fold" | null;   // cortinas
   quantity: number | null;          // entero > 0
@@ -115,9 +117,11 @@ type QuoteTotals = {
 ## Servidor MCP (`/mcp`, transporte HTTP streamable)
 | Herramienta | Entrada | Salida |
 |---|---|---|
-| `buscar_producto` | `{ query }` | productos/variantes que coinciden |
-| `calcular_cotizacion` | `{ lines: LineInput[] sin descuentos ni precios, zoneId?, extraVisits? }` | `QuoteTotals` |
-| `crear_borrador` | `{ customer, lines, zoneId? }` | `{ quoteId, code, totals }` |
-| `listar_cotizaciones` | `{ status? }` | resumen |
-| `obtener_pdf` | `{ quoteId }` | URL de descarga |
-Las herramientas **nunca** aceptan precios ni descuentos como entrada (los descuentos adicionales solo los aplica la dueña en la interfaz).
+| `buscar_producto` | `{ query }` (1–200 caracteres) | `{ products: { id, name, category }[] }`: productos **activos** cuyo nombre aparece completo en `query` (mismo resolver que `/api/extract`) |
+| `calcular_cotizacion` | `{ lines: QuoteLineInput[] sin extraDiscountBp, zoneId?, extraVisits? }` | `QuoteTotals` (no guarda) |
+| `crear_borrador` | `{ customer, lines: QuoteLineInput[] sin extraDiscountBp, zoneId? }` | `{ quoteId, code, totals }`: `code` = número correlativo; `totals` = montos de la cotización (sin líneas); el usuario sale de la sesión. No acepta `extraVisits`: las visitas extra se agregan al editar el borrador en la app |
+| `listar_cotizaciones` | `{ status? }` | `{ quotes: QuoteSummary[] }` (las 50 más recientes) |
+| `obtener_pdf` | `{ quoteId }` | `content`: texto JSON `{ quoteId, code, url }` + recurso `{ uri: "/quotes/:id/pdf", mimeType: "application/pdf", blob }` (PDF en base64, el mismo de `GET /quotes/:id/pdf`); inexistente → `NOT_FOUND` |
+Las herramientas **nunca** aceptan precios ni descuentos como entrada (los descuentos adicionales solo los aplica la dueña en la interfaz): los esquemas son estrictos y una clave desconocida (`extraDiscountBp`, `unitPriceCents`…) se rechaza con un error de validación MCP.
+- Transporte sin estado (un servidor por petición, respuestas JSON): solo `POST /mcp`; `GET` y `DELETE` → 405 (no hay stream SSE ni sesión MCP). Misma sesión que `/api/*` (cookie `session`): sin sesión 401 `UNAUTHORIZED`. Ningún rol se restringe hoy en `/mcp`.
+- Resultado: JSON en `content[0].text`. Un error del dominio vuelve con `isError: true` y `{ error: { code, message, details? } }` (mismos códigos que la API); un error inesperado → `INTERNAL` genérico (el detalle solo va al log del servidor).

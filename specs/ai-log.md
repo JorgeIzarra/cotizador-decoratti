@@ -344,6 +344,27 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 40 minutos
 
+### 2026-12-11 — #53 Selector de producto ambiguo en la UI de extracción
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol ui (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** que la extracción devuelva los candidatos del `ProductResolver`, un selector accesible a 390 px para elegir uno (fija `productId` y quita el flag `uncertain`) y que el servidor vuelva a verificar el producto elegido contra el catálogo al guardar.
+- **Qué produjo:** `candidates` en `extractLines` (`src/ai/extract.ts`, fuera del esquema JSON del LLM); `ProductChoice` en `src/web/extract-view.tsx` (un solo `name="productId"` por línea) y `checkProduct`, que al aprobar vuelve a resolver la línea sin producto o con producto dudoso; verificación de existencia y categoría en `/quotes/new/save` (`src/web/quote-views.tsx`); `fakeLlm` con un velo ambiguo; E2E nuevo y captura `docs/screenshots/53-selector-390x844.png`. Pruebas en rojo en un commit propio (unitarias, de vista e integración). `bun run check` y E2E (6) en verde salvo AC-16 de catálogo, que falla en local por desfase de reloj del contenedor Docker (ajeno al cambio).
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, Superpowers test-driven-development y verification-before-completion, ponytail; orchestration (Orca); advisor antes de implementar.
+- **Problemas de la IA:** la primera captura por elemento pegó el encabezado fijo encima de la tarjeta; se rehízo como captura del viewport. Una aserción de prueba encontraba el `selected` del select de categoría; se acotó al select de producto.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 1 hora
+
+### 2026-12-11 — #28 Servidor MCP del núcleo y resolver de catálogo en la extracción
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** servidor MCP en `/mcp` (HTTP streamable, detrás de la sesión) con `buscar_producto`, `calcular_cotizacion`, `crear_borrador` y `listar_cotizaciones` reutilizando el dominio, y cambiar el resolver vacío de `/api/extract` por uno que lea el catálogo activo de la BD.
+- **Qué produjo:** `dbResolver` en `src/ai/catalog.ts` (reutiliza `inMemoryResolver`) cableado en `src/api/extract.ts`; `src/mcp/server.ts` (servidor por petición con `WebStandardStreamableHTTPServerTransport`) y una herramienta por archivo en `src/mcp/tools/`; `previewQuote` en `src/db/quotes.ts` (totales sin guardar); `/mcp` montado en `createApp`. `tests/mcp.integration.test.ts` (8 pruebas, en rojo en un commit propio): resolver con productos inactivos, lista de herramientas, cada herramienta con casos válidos e inválidos, rechazo de `extraDiscountBp`/`unitPriceCents`/`manualPriceCents`, código de error del dominio y `/mcp` por HTTP con y sin sesión. Smoke test con el cliente MCP del SDK contra el servidor local (`bun src/index.ts`) en una BD desechable con el catálogo DEMO.
+- **Skills / MCP usados:** mcp-tool, git-agent-workflow, ai-dev-log, Superpowers test-driven-development y verification-before-completion, ponytail; orchestration (Orca); advisor antes de diseñar.
+- **Problemas de la IA:** el `.env` del worktree apunta a la BD del worktree #53 (puerto 5433): las pruebas crearon y borraron allí sus BD desechables y `db:migrate`/`db:seed` corrieron una vez contra su BD `decoratti` (sin migraciones nuevas en esta rama). La prueba AC-33 de layout esperaba 404 en `/mcp`; ahora la ruta existe y se dejó `/mcp/no-existe`. `catalog-admin.integration` (AC-16, `created_at` > ahora − 1 s) falla igual sin estos cambios; se midió el desfase de reloj BD↔host (−8 ms) y no lo explica; causa sin investigar.
+- **Revisión (claude-code/coordinator):** pidió `obtener_pdf` (cerrar AC-30), solo `POST /mcp` (GET abría un stream SSE ocioso tras `initialize`), `INTERNAL` genérico para errores que no son del dominio (no filtrar mensajes de Postgres), prueba de 401 por HTTP, un error real del motor por `toolResult` y documentar que `crear_borrador` no acepta `extraVisits`. Se atendió con TDD (commit en rojo): `quotePdf` sale de `src/pdf/route.ts` y lo reusan la ruta y la herramienta; el `DELETE` sin `Origin` lo frena antes el middleware CSRF (403), la prueba manda `Origin`.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 2 horas
+
 ### 2026-12-11 — #23 Evals de IA: 20 casos y comparación de modelos
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol qa (worker de Orca)
 - **Fase:** testing

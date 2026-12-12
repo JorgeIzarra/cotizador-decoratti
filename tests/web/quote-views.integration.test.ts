@@ -190,7 +190,13 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
 
   test("guardar las líneas aprobadas crea el borrador y lleva a su detalle", async () => {
     const lines = JSON.stringify([
-      { ...rollerLine, productQuery: "roller", fabric: "Blackout DEMO", notes: null },
+      {
+        ...rollerLine,
+        productQuery: "roller",
+        category: "roller",
+        fabric: "Blackout DEMO",
+        notes: null,
+      },
     ]);
     const res = await post("/quotes/new/save", [
       ["customerName", "Nuevo DEMO"],
@@ -237,5 +243,54 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
     ).text();
     expect(b).toContain('role="alert"');
     expect((await client.sql`SELECT count(*)::int AS n FROM quotes`)[0].n).toBe(0);
+  });
+  test("AC-34: al guardar, el productId elegido se verifica contra el catálogo y su categoría", async () => {
+    const save = async (l: object) =>
+      (
+        await post("/quotes/new/save", [
+          ["customerName", "Nuevo DEMO"],
+          ["lines", JSON.stringify([l])],
+        ])
+      ).text();
+    // Existe pero no es de la categoría de la línea.
+    const wrongCategory = await save({ ...rollerLine, category: "curtain" });
+    expect(wrongCategory).toContain('role="alert"');
+    expect(wrongCategory).toContain("Línea 1");
+    // Sin categoría no hay con qué comparar: se rechaza (la aprobación siempre la pone).
+    for (const category of [null, undefined]) {
+      const html = await save({ ...rollerLine, category });
+      expect(html).toContain('role="alert"');
+    }
+    // No existe en el catálogo (uuid válido) o ni siquiera es un uuid.
+    for (const productId of [crypto.randomUUID(), "p-ajeno"]) {
+      const html = await save({ ...rollerLine, productId });
+      expect(html).toContain('role="alert"');
+      expect(html).toContain("Línea 1");
+    }
+    expect((await client.sql`SELECT count(*)::int AS n FROM quotes`)[0].n).toBe(0);
+    // Misma categoría → se guarda.
+    const ok = await post("/quotes/new/save", [
+      ["customerName", "Nuevo DEMO"],
+      ["lines", JSON.stringify([{ ...rollerLine, category: "roller" }])],
+    ]);
+    expect(ok.headers.get("HX-Redirect")).toMatch(/^\/quotes\//);
+  });
+
+  test("AC-34: un producto inactivo al guardar se rechaza", async () => {
+    const FILM = catalogId("film-demo");
+    await client.sql`UPDATE products SET active = false WHERE id = ${FILM}`;
+    try {
+      const html = await (
+        await post("/quotes/new/save", [
+          ["customerName", "Nuevo DEMO"],
+          ["lines", JSON.stringify([{ ...rollerLine, productId: FILM, category: "film" }])],
+        ])
+      ).text();
+      expect(html).toContain('role="alert"');
+      expect(html).toContain("Línea 1");
+      expect((await client.sql`SELECT count(*)::int AS n FROM quotes`)[0].n).toBe(0);
+    } finally {
+      await client.sql`UPDATE products SET active = true WHERE id = ${FILM}`;
+    }
   });
 });

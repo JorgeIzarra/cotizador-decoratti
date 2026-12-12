@@ -94,3 +94,38 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
   await page.getByRole("link", { name: "Descargar PDF" }).click();
   expect((await download).suggestedFilename()).toBe(`cotizacion-${quoteNumber}.pdf`);
 });
+
+test("AC-34: producto ambiguo → la dueña elige el modelo del catálogo y se guarda (#53)", async ({
+  page,
+}, testInfo) => {
+  const { email, password } = loadCredentials();
+  const customer = `Cliente E2E velo ${testInfo.project.name} ${Date.now()}`;
+  await page.goto("/login");
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Cotizaciones", level: 1 })).toBeVisible();
+
+  // El LLM falso devuelve un velo que coincide con los dos velos del catálogo DEMO.
+  await page.goto("/quotes/new");
+  await page.getByLabel("Pedido").fill("1 velo demo de 1.52 x 2.44 para el cuarto");
+  await page.getByRole("button", { name: "Interpretar pedido" }).click();
+  await expect(page.getByText("Varios productos coinciden.")).toBeVisible();
+  const choice = page.getByLabel("Modelo del catálogo");
+  await expect(choice.getByRole("option")).toHaveText([
+    "Elige uno",
+    "Velo Demo – Hotelero",
+    "Velo Demo – Ripple Fold",
+  ]);
+  await choice.selectOption({ label: "Velo Demo – Ripple Fold" });
+
+  await page.getByRole("button", { name: "Aprobar líneas" }).click();
+  await expect(page.getByRole("heading", { name: "1 línea aprobada" })).toBeVisible();
+  await page.getByLabel("Cliente").fill(customer);
+  await page.getByRole("button", { name: "Guardar borrador" }).click();
+
+  // El servidor verificó el producto elegido: el borrador lo lleva en su descripción.
+  await page.waitForURL(/\/quotes\/[0-9a-f-]{36}$/);
+  await expect(page.getByText(customer)).toBeVisible();
+  await expect(page.getByText(/Ripple Fold/).first()).toBeVisible();
+});

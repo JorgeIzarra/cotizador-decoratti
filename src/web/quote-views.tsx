@@ -1,7 +1,9 @@
+import { inArray } from "drizzle-orm";
 import { type Context, Hono } from "hono";
 import { html } from "hono/html";
 import type { Child } from "hono/jsx";
 import { z } from "zod";
+import { categories } from "../ai/schema";
 import type { AuthEnv } from "../api/auth";
 import type { db as defaultDb } from "../db/client";
 import {
@@ -14,6 +16,7 @@ import {
   statusSchema,
   updateQuote,
 } from "../db/quotes";
+import { products } from "../db/schema";
 import type { LineInput, PricedLine } from "../domain/pricing";
 import { canTransition, todayInPanama } from "../domain/quotes";
 import { formatCents, formatPercent, parsePercent } from "./catalog-admin";
@@ -264,6 +267,7 @@ const approvedLines = z
   .array(
     z.object({
       productId: z.string().nullable(),
+      category: z.enum(categories).nullable().optional(),
       quantity: z.number(),
       widthCm: z.number(),
       heightCm: z.number(),
@@ -411,6 +415,27 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
       return c.html(
         <Alert>
           La línea {missing + 1} no tiene un producto del catálogo; corrígela antes de guardar.
+        </Alert>,
+      );
+    // #53: producto y categoría vienen del cliente; la categoría debe ser la del producto.
+    // Existencia y activo los vuelve a comprobar createQuote (priceLines).
+    const ids = parsed.data.flatMap((l) =>
+      z.uuid().safeParse(l.productId).success ? [l.productId as string] : [],
+    );
+    const found = ids.length
+      ? await db
+          .select({ id: products.id, category: products.category })
+          .from(products)
+          .where(inArray(products.id, ids))
+      : [];
+    const bad = parsed.data.findIndex((l) => {
+      const product = found.find((p) => p.id === l.productId);
+      return !product || product.category !== l.category;
+    });
+    if (bad >= 0)
+      return c.html(
+        <Alert>
+          Línea {bad + 1}: el producto no está en el catálogo o no es de su categoría; corrígela.
         </Alert>,
       );
     const lines = parsed.data.map((l) => ({
