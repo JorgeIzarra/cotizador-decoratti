@@ -8,6 +8,7 @@ import { changeStatus, createQuote, getQuote } from "../../src/db/quotes";
 import { users } from "../../src/db/schema";
 import { seedDemo } from "../../src/db/seed";
 import { todayInPanama } from "../../src/domain/quotes";
+import { dateEs } from "../../src/pdf/document";
 
 // Se salta sin PostgreSQL; BD desechable con nombre único (mismo patrón que catalog-admin).
 const reachable = await dbReachable();
@@ -172,6 +173,41 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
       ])
     ).text();
     expect(bad).toContain('role="alert"');
+  });
+
+  test("UX P1-3: el descuento sobre el tope se marca en su campo y conserva lo escrito", async () => {
+    const q = await draft();
+    const html = await (
+      await post(`/quotes/${q.id}`, [
+        ["customerName", "Cliente DEMO"],
+        ["validUntil", q.validUntil],
+        ["extraVisits", "0"],
+        ["discount", "20"],
+      ])
+    ).text();
+    expect(html).toMatch(/<input[^>]*name="discount"[^>]*value="20"[^>]*aria-invalid="true"/);
+    expect(html).toContain("Máximo 16.66 %: escribiste 20 %");
+    const bad = await (
+      await post(`/quotes/${q.id}`, [
+        ["customerName", "Cliente DEMO"],
+        ["discount", "abc"],
+      ])
+    ).text();
+    expect(bad).toMatch(/<input[^>]*name="discount"[^>]*value="abc"[^>]*aria-invalid="true"/);
+  });
+
+  test("UX P1-4/P1-7/P2-6: total una vez arriba, fechas legibles y PDF primario fuera del borrador", async () => {
+    const q = await draft();
+    const html = await (await get(`/quotes/${q.id}`)).text();
+    expect(html.split("$124.55").length - 1).toBe(1);
+    expect(html.indexOf("$124.55")).toBeLessThan(html.indexOf("Datos del cliente"));
+    expect(html).toContain(`<time datetime="${q.validUntil}">${dateEs(q.validUntil)}</time>`);
+    expect(html).toMatch(/<a[^>]*class="button button-secondary"[^>]*\/pdf"/);
+    await changeStatus(client.db, q.id, "sent", today);
+    const sent = await (await get(`/quotes/${q.id}`)).text();
+    expect(sent).toMatch(/<a[^>]*class="button button-primary"[^>]*\/pdf"/);
+    const list = await (await get("/")).text();
+    expect(list).toContain(`<time datetime="${q.validUntil}">${dateEs(q.validUntil)}</time>`);
   });
 
   test("cambiar estado sigue las transiciones permitidas (BR-12)", async () => {

@@ -60,7 +60,14 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
   // El catálogo [DEMO] es fijo: el total con ITBMS es determinista antes y después del 5 %.
   await expect(page.getByText(/^Máximo \d+(\.\d+)? %$/)).toBeVisible();
   await expect(page.getByText("$62.27", { exact: true })).toBeVisible();
-  await page.getByLabel("Descuento adicional (%)").fill("5");
+  // UX P1-3: sobre el máximo, el error sale junto al campo y lo escrito se conserva.
+  const discount = page.getByLabel("Descuento adicional (%)");
+  await discount.fill("90");
+  await page.getByRole("button", { name: "Recalcular y guardar" }).click();
+  await expect(page.getByText(/escribiste 90 %/)).toBeVisible();
+  await expect(discount).toHaveValue("90");
+  await expect(discount).toHaveAttribute("aria-invalid", "true");
+  await discount.fill("5");
   await page.getByRole("button", { name: "Recalcular y guardar" }).click();
   await expect(page.getByText("Cotización recalculada y guardada.")).toBeVisible();
   await expect(page.getByLabel("Descuento adicional (%)")).toHaveValue("5");

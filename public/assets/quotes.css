@@ -66,12 +66,15 @@
   font-variant-numeric: tabular-nums;
 }
 
+/* Un tono por estado; el texto siempre dice cuál es (el color no es la única señal). */
 .status {
   padding: 2px 10px;
   border-radius: 999px;
   background: var(--surface-strong);
+  color: var(--ink);
   font-size: 0.875rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 .status-draft {
@@ -79,13 +82,32 @@
   color: var(--primary-deep);
 }
 
+.status-sent {
+  background: var(--sun-wash);
+}
+
+.status-accepted {
+  background: var(--ok);
+  color: var(--bg);
+}
+
+.status-rejected,
+.status-expired {
+  background: var(--danger-wash);
+}
+
+time {
+  white-space: nowrap;
+}
+
 .quote,
-.quote-editor {
+.quote-editor,
+.quote-summary {
   display: grid;
   gap: 16px;
 }
 
-.quote > :is(.alert, .notice) {
+.quote-summary > :is(.alert, .notice) {
   margin: 0;
 }
 
@@ -95,7 +117,58 @@
   align-items: center;
   gap: 8px;
   margin: 0;
+  font-weight: 600;
+}
+
+/* El total es el número de la pantalla; la línea de latón es la cinta métrica (auditoría UX). */
+.quote-grand {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 8px;
+  border-bottom: 2px solid var(--sun);
+}
+
+.quote-grand strong {
+  font-size: 2rem;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.quote-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
   color: var(--ink-muted);
+}
+
+.review-actions {
+  display: grid;
+  gap: 8px;
+}
+
+.quote-customer summary {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.field input[aria-invalid="true"] {
+  border: 2px solid var(--danger);
+}
+
+.field-error {
+  margin: 0;
+  font-weight: 600;
+}
+
+.field-error::before {
+  content: "! " / "";
+  color: var(--danger);
 }
 
 .quote-lines li {
@@ -126,11 +199,9 @@
 .quote-totals {
   display: grid;
   grid-template-columns: 1fr auto;
-  gap: 6px 16px;
+  gap: 2px 16px;
   margin: 0;
-  padding: 16px;
-  border-radius: var(--radius-lg);
-  background: var(--surface);
+  color: var(--ink-muted);
 }
 
 .quote-totals dd {
@@ -138,11 +209,34 @@
   text-align: right;
 }
 
-.quote-total {
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
 .review-actions form {
   display: contents;
+}
+
+/* Escritorio: formulario a la izquierda, resumen y total fijos a la derecha (UX P2-7). */
+@media (min-width: 1024px) {
+  .app-main:has(#quote) {
+    max-width: 72rem;
+  }
+
+  .quote {
+    grid-template-columns: minmax(0, 1fr) 22rem;
+    align-items: start;
+    gap: 32px;
+  }
+
+  .quote-summary {
+    position: sticky;
+    top: 96px;
+    grid-column: 2;
+    grid-row: 1;
+    padding: 20px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+  }
+
+  .quote-body {
+    grid-column: 1;
+    grid-row: 1;
+  }
 }
