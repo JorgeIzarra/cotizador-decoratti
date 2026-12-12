@@ -46,7 +46,7 @@ const invalidState = (status: string) =>
 
 const cm = z.number().int().min(1).max(2000); // CHECK de quote_lines.width_cm
 const text = (max: number) => z.string().trim().min(1).max(max);
-const lineSchema = z.strictObject({
+export const lineSchema = z.strictObject({
   productId: z.uuid(),
   quantity: z.number().int().min(1).max(1000).optional(),
   widthCm: cm.optional(),
@@ -64,13 +64,13 @@ const lineSchema = z.strictObject({
   room: text(100).optional(),
   fabric: text(100).optional(), // tela/color (BR-14); varchar(100) en quote_lines
 });
-const customerSchema = z.strictObject({
+export const customerSchema = z.strictObject({
   name: text(200),
   phone: text(50).optional(),
   address: text(300).optional(),
   taxId: text(50).optional(),
 });
-const editable = {
+export const editable = {
   lines: z.array(lineSchema).min(1).max(50),
   sourceText: text(2000).optional(),
   zoneId: z.uuid().nullable().optional(), // null = sin zona (Ciudad de Panamá, BR-09)
@@ -287,6 +287,31 @@ async function insertDraft(
     return quoteId;
   });
   return getQuote(database, id, today);
+}
+
+const previewSchema = z.strictObject({
+  lines: editable.lines,
+  zoneId: editable.zoneId,
+  extraVisits: editable.extraVisits,
+});
+
+/** QuoteTotals sin guardar nada: líneas con el catálogo vigente y montos con zona y ajustes de la BD. */
+export async function previewQuote(database: Db, input: unknown) {
+  const data = parse(previewSchema, input);
+  const lines = priceLines(await loadCatalog(database), data.lines);
+  const totals = await amounts(database, lines, data.zoneId ?? null, data.extraVisits ?? 0);
+  return {
+    lines: lines.map((l) => ({
+      description: l.description,
+      unit: l.unit,
+      quantity: l.quantity,
+      unitPriceCents: l.unitPriceCents,
+      extraDiscountCents: l.extraDiscountCents,
+      lineTotalCents: l.lineTotalCents,
+      components: l.priceSnapshot.priced.components,
+    })),
+    ...totals,
+  };
 }
 
 /** Crea un borrador con número correlativo (BR-13) y vigencia por defecto (BR-11). */
