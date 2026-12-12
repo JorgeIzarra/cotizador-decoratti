@@ -25,7 +25,7 @@ La dueña **entrega la cotización durante la misma visita**, desde su teléfono
 | Cotizaciones registradas | Sin historial | **100 %** consultables | Historial con estados |
 | Actualizar un precio (o una línea completa ±X %) | N/A | **< 1 min**, reflejado en cotizaciones nuevas | `AC-15`, `AC-16` + prueba con la dueña |
 | Descuentos fuera de política | Posibles | **0** (el sistema no deja superar el máximo) | `AC-09`, `AC-12` |
-| Extracción correcta por IA | N/A | [[META: % tras las evals]] | `ai-evals.yml` |
+| Extracción correcta por IA | N/A | **≥ 95 %** de verificaciones por campo (`deepseek/deepseek-v4.1-flash`: 99.0 % en 20 casos × 2 pasadas, 2026-12-11) | `ai-evals.yml` (`scripts/evals/run.ts`) |
 
 ## Alcance
 **Incluye:** catálogo administrable con la lista de precios real (tablas por medida, m², accesorios, política de descuentos), cotizaciones con vigencia y estados, generación con IA desde texto libre, PDF, web responsiva, despliegue, servidor MCP del núcleo.

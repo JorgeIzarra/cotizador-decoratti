@@ -43,7 +43,7 @@ Las migraciones se aplican al arrancar (`docker-entrypoint.sh` ejecuta `bun src/
 | `DATABASE_URL` | automática desde el Blueprint (`fromDatabase`) |
 | `SESSION_SECRET` | generada por Render (`generateValue`), 256 bits |
 | `OPENROUTER_API_KEY` | secreto; se pega en el dashboard (`sync: false`), nunca en el repo |
-| `OPENROUTER_MODEL` | se pega en el dashboard (`sync: false`); [[PENDIENTE: evals]] |
+| `OPENROUTER_MODEL` | se pega en el dashboard (`sync: false`); `deepseek/deepseek-v4.1-flash` según las evals de #23 (`docs/evals/2026-12-11.md`) |
 | `NODE_ENV` | `production` (Blueprint) |
 | `PORT` | `3000` (Blueprint) |
 | `APP_ORIGIN` | opcional; vacía usa `RENDER_EXTERNAL_URL` |
