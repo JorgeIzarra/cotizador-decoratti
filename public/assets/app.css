@@ -406,7 +406,7 @@ a {
 
 .alert::before,
 .notice::before {
-  content: "!";
+  content: "!" / "";
   display: inline-grid;
   flex: none;
   place-items: center;
@@ -426,7 +426,7 @@ a {
 }
 
 .notice::before {
-  content: "i";
+  content: "i" / "";
   background: var(--primary);
 }
 

@@ -11,8 +11,11 @@ colors:
   surface: "oklch(0.965 0.008 340)"
   surface-strong: "oklch(0.935 0.012 340)"
   line: "oklch(0.88 0.01 340)"
+  line-strong: "oklch(0.55 0.02 340)"
   sun: "oklch(0.72 0.13 80)"
   danger: "oklch(0.50 0.17 27)"
+  danger-wash: "oklch(0.96 0.02 27)"
+  warn: "oklch(0.55 0.12 70)"
 typography:
   display:
     fontFamily: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
@@ -113,7 +116,9 @@ Paleta restringida: neutros fríos con un ciruela de muestrario y un latón mín
 - **Latón de mediodía** (`oklch(0.72 0.13 80)`): destello de sol en puntos de estado ("en preparación") y detalles del muestrario. Nunca como texto sobre blanco ni como fondo de texto.
 
 ### Tertiary
-- **Óxido de alerta** (`oklch(0.50 0.17 27)`): errores y acciones destructivas futuras. No se usa todavía en el layout base.
+- **Óxido de alerta** (`oklch(0.50 0.17 27)`): errores (borde e icono de `.alert`, campos «Falta») y acciones destructivas futuras.
+- **Óxido lavado** (`oklch(0.96 0.02 27)`): fondo de `.alert`; el texto encima va en tinta.
+- **Latón oscurecido** (`oklch(0.55 0.12 70)`): borde de los campos «Revisar». El latón de mediodía no llega a 3:1 sobre el lino.
 
 ### Neutral
 - **Blanco muro** (`oklch(1 0 0)`): fondo de la aplicación, encabezado y barra inferior.
@@ -122,6 +127,7 @@ Paleta restringida: neutros fríos con un ciruela de muestrario y un latón mín
 - **Tinta de plano** (`oklch(0.20 0.015 340)`): texto principal; contraste 18.2:1 sobre blanco.
 - **Tinta suave** (`oklch(0.43 0.02 340)`): texto secundario; contraste 8.2:1 sobre blanco.
 - **Línea de plano** (`oklch(0.88 0.01 340)`): bordes y separadores de 1 px.
+- **Línea de control** (`oklch(0.55 0.02 340)`): contorno de campos (input, select, textarea); ≥ 3:1 sobre blanco y lino (WCAG 1.4.11).
 
 ### Named Rules
 **The One Voice Rule.** El ciruela solo aparece en la acción primaria y en la sección activa. Si el ciruela cubre más del 10 % de una pantalla, sobra color: el resto es tinta y blanco.
