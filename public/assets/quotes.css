@@ -149,6 +149,11 @@ time {
   gap: 8px;
 }
 
+/* Cerrado, sin el hueco de la rejilla de .line-card bajo el título. */
+.quote-customer:not([open]) {
+  display: block;
+}
+
 .quote-customer summary {
   min-height: var(--tap);
   display: flex;
