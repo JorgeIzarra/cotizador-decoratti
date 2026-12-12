@@ -424,3 +424,13 @@
 - **Problemas de la IA:** la primera versión de la prueba medía `window.innerWidth`, que en la emulación de iPhone crece con el desborde, y daba verde con el catálogo roto; se cambió a `documentElement.clientWidth`. Las capturas de página completa mostraban «Saltar al contenido» (foco tras el swap de htmx, igual antes y después); se ocultó solo para la foto.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 1 hora
+
+### 2026-12-11 — Auditoría UX, PR 3: detalle, el total manda
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** implementación
+- **Qué se pidió:** el PR 3 de `docs/ux/auditoria-front.md`: P1-3, P1-4, P1-7, P2-5, P2-6 y P2-7 en el detalle y el historial, sin tocar los archivos del PR 4 (`extract-view.tsx`, `extract.css`, catálogo).
+- **Qué produjo:** `quote-views.tsx` con un resumen (`aside`) primero (avisos, estado, cliente, total de 2 rem con línea de latón, desglose, fechas, acciones) y el formulario o las líneas después; datos del cliente en `<details>` (se abre solo si el error no es de una línea); el descuento que falla vuelve con lo escrito, `aria-invalid`, `autofocus` y el mensaje «Máximo X %: escribiste Y %» (lo escrito se descarta si las líneas cambiaron). `DateText` en `pages/quotes.tsx` reutiliza `dateEs` del PDF dentro de `<time>`. `quotes.css`: tono por estado, `time { white-space: nowrap }`, dos columnas con el resumen `sticky` en ≥ 1024 px. Tokens `--ok` y `--sun-wash` en `app.css` y `DESIGN.md`. Pruebas primero: 2 de integración (en rojo antes de implementar) y un paso E2E con descuento 90 %. Capturas antes/después a 390 y 1440 px en `docs/ux/capturas-pr3/`.
+- **Skills / MCP usados:** impeccable (DESIGN.md), Superpowers test-driven-development y verification-before-completion, ponytail, git-agent-workflow, ai-dev-log; orchestration (Orca).
+- **Problemas de la IA:** al plegar los datos del cliente, la E2E de `layout.e2e.ts` seguía en verde pero en vacío (dos cajas de 0 px «lado a lado»); se cambió para abrir «Datos del cliente» antes de medir. El `<details>` cerrado heredaba el `gap` de la rejilla de `.line-card` y dejaba un hueco bajo el título; se vio en la captura y se corrigió.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 1 hora
