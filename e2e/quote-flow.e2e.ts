@@ -36,7 +36,7 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
   // 3. Revisar las líneas propuestas: medidas en cm y producto resuelto del catálogo DEMO.
   await expect(page.getByRole("heading", { name: "Líneas propuestas" })).toBeVisible();
   await expect(page.getByLabel("Producto")).toHaveValue("Roller Línea Demo");
-  await expect(page.getByLabel("Cantidad (u)")).toHaveValue("1");
+  await expect(page.getByLabel("Cantidad", { exact: true })).toHaveValue("1");
   await expect(page.getByLabel("Ancho (cm)")).toHaveValue("127");
   await expect(page.getByLabel("Alto (cm)")).toHaveValue("152");
   await page.getByLabel("Ambiente").fill("Sala E2E");
@@ -112,6 +112,9 @@ test("AC-34: producto ambiguo → la dueña elige el modelo del catálogo y se g
   await page.getByRole("button", { name: "Interpretar pedido" }).click();
   await expect(page.getByText("Varios productos coinciden.")).toBeVisible();
   const choice = page.getByLabel("Modelo del catálogo");
+  // P1-2: la marca de la ambigüedad está en el modelo, no en el producto ya escrito.
+  await expect(choice).toHaveAccessibleDescription(/Varios productos coinciden/);
+  await expect(page.getByLabel("Producto")).not.toHaveAttribute("aria-describedby");
   await expect(choice.getByRole("option")).toHaveText([
     "Elige uno",
     "Velo Demo – Hotelero",
