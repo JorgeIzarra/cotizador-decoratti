@@ -21,8 +21,11 @@ jobs:
           if [ -n "$bad" ]; then echo "::error::Archivos privados en el repo:"; echo "$bad"; exit 1; fi
           # Los patrones (teléfonos, correo, RUC reales) viven en el secreto PRIVATE_PATTERNS, no en el repo
           if [ -z "$PRIVATE_PATTERNS" ]; then echo "::warning::Secreto PRIVATE_PATTERNS no configurado"; exit 0; fi
-          if git grep -qEi "$PRIVATE_PATTERNS" -- .; then
-            echo "::error::Datos de contacto reales del negocio en el repo (archivos):"; git grep -lEi "$PRIVATE_PATTERNS" -- .; exit 1; fi
+          # Única excepción: el encabezado público de la empresa (Jorge, 2026-12-12; ADR-0003).
+          # Este paso solo busca PRIVATE_PATTERNS; las claves de ese archivo las fija tests/pdf/document.test.ts.
+          public=':(exclude)src/pdf/company.json'
+          if git grep -qEi "$PRIVATE_PATTERNS" -- . "$public"; then
+            echo "::error::Datos de contacto reales del negocio en el repo (archivos):"; git grep -lEi "$PRIVATE_PATTERNS" -- . "$public"; exit 1; fi
         env:
           PRIVATE_PATTERNS: ${{ secrets.PRIVATE_PATTERNS }}
   secrets:

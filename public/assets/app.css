@@ -1,28 +1,37 @@
 :root {
   color-scheme: light;
+  /* Paleta del logo (PR 5): tinta #4a463b, beige #d0cdbc y celeste #b2dce8, en OKLCH. */
   --bg: oklch(1 0 0);
-  --surface: oklch(0.965 0.008 340);
-  --surface-strong: oklch(0.935 0.012 340);
-  --ink: oklch(0.20 0.015 340);
-  --ink-muted: oklch(0.43 0.02 340);
-  --line: oklch(0.88 0.01 340);
-  /* Contorno de controles: ≥ 3:1 sobre blanco y lino (WCAG 1.4.11). --line queda para separadores. */
-  --line-strong: oklch(0.55 0.02 340);
-  --primary: oklch(0.40 0.11 340);
-  --primary-deep: oklch(0.33 0.09 340);
-  --primary-wash: oklch(0.95 0.025 340);
-  --sun: oklch(0.72 0.13 80);
-  --sun-wash: oklch(0.95 0.04 85);
-  /* Verde de obra: solo el estado «Aceptada», con texto blanco (≥ 7:1). */
-  --ok: oklch(0.42 0.1 150);
-  --danger: oklch(0.50 0.17 27);
-  --danger-wash: oklch(0.96 0.02 27);
-  /* Latón oscurecido: --sun no llega a 3:1 sobre la tarjeta de lino. */
-  --warn: oklch(0.55 0.12 70);
+  /* Neutros con el matiz de la tinta del logo (h 90), croma bajo: grises oliva, no crema. */
+  --surface: oklch(0.97 0.005 90);
+  --surface-strong: oklch(0.94 0.008 90);
+  --ink: oklch(0.395 0.019 90);
+  --ink-muted: oklch(0.5 0.018 90);
+  --line: oklch(0.89 0.01 90);
+  /* Contorno de controles: ≥ 3:1 sobre blanco y superficie (WCAG 1.4.11). --line queda para separadores. */
+  --line-strong: oklch(0.6 0.017 90);
+  /* Celeste del logo (h 217) oscurecido hasta que el texto blanco del botón pase de 7:1. */
+  --primary: oklch(0.45 0.075 217);
+  --primary-deep: oklch(0.38 0.065 217);
+  --primary-wash: oklch(0.955 0.02 217);
+  /* Colores del logo tal cual: solo acentos puntuales, nunca fondo ni texto. */
+  --celeste: oklch(0.8685 0.047 217);
+  --beige: oklch(0.846 0.023 99);
+  /* Beige del logo con más croma y menos luz: punto de estado ≥ 3:1 sobre --surface-strong. */
+  --sun: oklch(0.62 0.09 92);
+  /* Lavado del beige del logo: fondo de la píldora «Enviada» (texto en tinta). */
+  --sun-wash: oklch(0.95 0.03 95);
+  /* Verde de obra: solo el estado «Aceptada», con texto blanco (≥ 7:1); croma contenido como la tinta. */
+  --ok: oklch(0.42 0.08 150);
+  /* Alerta y aviso: misma luz y croma contenido que la tinta; el matiz rojo/latón es semántico. */
+  --danger: oklch(0.5 0.15 32);
+  --danger-wash: oklch(0.965 0.015 32);
+  /* Latón del beige del logo: borde de «Revisar», ≥ 3:1 sobre la superficie. */
+  --warn: oklch(0.55 0.1 85);
   --radius-sm: 10px;
   --radius-md: 14px;
   --radius-lg: 18px;
-  --shadow-bar: 0 -10px 24px oklch(0.20 0.015 340 / 0.07);
+  --shadow-bar: 0 -10px 24px oklch(0.395 0.019 90 / 0.08);
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial,
     sans-serif;
   --safe-top: env(safe-area-inset-top, 0px);
@@ -89,7 +98,7 @@ a {
 }
 
 ::selection {
-  background: var(--primary-wash);
+  background: var(--celeste);
   color: var(--ink);
 }
 
@@ -146,7 +155,8 @@ a {
   gap: 16px;
   padding: max(10px, var(--safe-top)) 20px 10px;
   background: var(--bg);
-  border-bottom: 1px solid var(--line);
+  /* Beige del logo: la única franja de marca, como la barra junto a la casa. */
+  border-bottom: 2px solid var(--beige);
 }
 
 .brand {
@@ -161,19 +171,10 @@ a {
   text-decoration: none;
 }
 
-.brand-mark {
-  flex: none;
-  color: var(--primary);
-}
-
-.brand-mark-line {
-  stroke: var(--bg);
-}
-
-.brand-name {
-  font-size: 0.9375rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
+.brand-logo {
+  display: block;
+  width: auto;
+  height: 30px;
 }
 
 .top-nav {
@@ -525,6 +526,10 @@ a {
 @media (min-width: 768px) {
   .app-header {
     padding: 12px 32px;
+  }
+
+  .brand-logo {
+    height: 34px;
   }
 
   .top-nav {

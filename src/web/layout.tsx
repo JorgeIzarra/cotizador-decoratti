@@ -60,7 +60,7 @@ export const Layout = ({ title, current, nav = true, children }: LayoutProps) =>
       <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
       <meta name="color-scheme" content="light" />
       {/* hex: varios navegadores no aceptan oklch en theme-color */}
-      <meta name="theme-color" content="#6d2c5a" />
+      <meta name="theme-color" content="#115f70" />
       <meta
         name="description"
         content="Cotizador DECORATTI: cotiza persianas, cortinas, papel solar y toldos durante la visita."
@@ -94,9 +94,8 @@ export const Layout = ({ title, current, nav = true, children }: LayoutProps) =>
       </a>
       <div class="app">
         <header class="app-header">
-          <a class="brand" href="/" aria-label="DECORATTI, ir a Cotizaciones">
+          <a class="brand" href="/" aria-label="Decoratti, ir a Cotizaciones">
             <BrandMark />
-            <span class="brand-name">DECORATTI</span>
           </a>
           {nav ? (
             <nav class="top-nav" aria-label="Navegación principal">

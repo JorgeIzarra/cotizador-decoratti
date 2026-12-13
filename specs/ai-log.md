@@ -425,6 +425,16 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 1 hora
 
+### 2026-12-12 — Auditoría UX, PR 5: identidad Decoratti
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** implementación
+- **Qué se pidió:** re-tintar la app a los colores del logo real (tinta, beige, celeste) con impeccable `colorize` + `polish`, llevar la marca al encabezado y al PDF, y medir el contraste de cada par. A mitad de tarea Jorge amplió el alcance: toda la gama debe salir del logo, y el logo y el encabezado de la empresa pasan a ser públicos para que el PDF de Render salga con ellos.
+- **Qué produjo:** tokens de `app.css` y frontmatter de `DESIGN.md` derivados del logo (tabla token → OKLCH → hex → color de origen); logo real en el encabezado (`BrandMark` es ahora un `<img>`); favicon y `theme-color` en la nueva primaria; PDF con la paleta; `src/pdf/company.json` con el encabezado público, `headerOrPublic` (sustituye el [DEMO] ya guardado en la BD de Render sin re-seed) y `readLogo` con respaldo en `public/assets/`; excepción estrecha en `security.yml`, addendum de ADR-0003, AGENTS.md 3b y BR-14. 6 pruebas nuevas (logo en el layout y servido, encabezado público, sustitución del [DEMO], logo de respaldo en `public/assets/` y logo público cuando el configurado no existe) escritas en rojo primero. Pase de `polish`: detector de impeccable sin hallazgos, encabezado revisado a 390 y 1440 px y par `--ink`/`--celeste` de la selección medido (6.4:1). Capturas en `docs/ux/capturas-pr5/`.
+- **Skills / MCP usados:** impeccable (colorize, polish), Superpowers test-driven-development y verification-before-completion, ponytail, git-agent-workflow, ai-dev-log; orchestration (Orca).
+- **Problemas de la IA:** el primer plan actualizaba el [DEMO] en `db:seed`, pero en Render el seed no corre al desplegar (el entrypoint solo migra); lo marcó el advisor y la sustitución pasó al momento de generar el PDF. `data/` está fuera de la imagen Docker (`.dockerignore`), por eso el encabezado vive en `src/pdf/`. Las ediciones con Python en Windows convirtieron finales de línea a CRLF; se detectó en el diff y se revirtió.
+- **Revisión del advisor atendida:** si la BD de Render ya tenía el encabezado privado (con `logo: "Logo.jpeg"`, que no existe sin `PRIVATE_DATA_DIR`), el PDF habría salido sin logo; ahora cae al logo público (prueba en rojo primero). Después, a pedido del coordinador: el PDF omite la vendedora si `seller_name` está vacío o es el [DEMO] (2 pruebas en rojo primero); P-22 sigue pendiente.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 1.5 horas
 ### 2026-12-11 — Auditoría UX, PR 3: detalle, el total manda
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
 - **Fase:** implementación
@@ -465,3 +475,13 @@
 - **Problemas de la IA:** `docker compose up -d db` desde el worktree levantó un segundo PostgreSQL (proyecto `demo-quotes`, puerto 5432) en vez de usar el del checkout principal en 5433; se bajó y se borró su volumen. `expect(...).rejects` se colgó otra vez con Bun.SQL y se cambió a try/catch. La prueba se escribió antes del script, pero pasó al primer intento: no se vio en rojo.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 50 minutos
+
+### 2026-12-13 — Auditoría UX, PR 5b: seguimiento de la revisión de #77
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** feedback
+- **Qué se pidió:** los menores de las dos revisiones de #77: aviso al caer al encabezado público, prueba de las claves de `src/pdf/company.json`, texto del comentario de `security.yml`, no leer dos veces el logo, addendum de ADR-0003 sobre las capturas del PDF y comentario huérfano de `app.css`.
+- **Qué produjo:** `console.warn` en `headerOrPublic` solo si hay un encabezado guardado e inválido; prueba que fija las claves name/phones/email/taxId/logo; en `route.ts` el respaldo del logo se salta si es el mismo archivo ya buscado; textos de `security.yml`, ADR-0003 y `app.css` corregidos. 1 prueba nueva en rojo primero (el aviso); la de claves es una guarda que ya pasa.
+- **Skills / MCP usados:** Superpowers test-driven-development, ponytail, git-agent-workflow, ai-dev-log; orchestration (Orca).
+- **Problemas de la IA:** ninguno; no se cambió `--sun` (3.05:1 cumple el 3:1 de elementos no textuales y la tarea no lo pedía).
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 15 minutos
