@@ -300,6 +300,11 @@ describe("UI de extracción en la app", () => {
     expect(html).toContain("Interpretando");
     // P2-2: la vista baja a las líneas propuestas al llegar.
     expect(html).toContain('hx-swap="innerHTML show:#review:top"');
+    // Revisión #76: el estado ocupado se anuncia desde una región presente desde la carga.
+    const status = html.match(/<p[^>]*role="status"[^>]*>[\s\S]*?<\/p>/)?.[0] ?? "";
+    expect(status).toContain("Interpretando…");
+    const statusId = status.match(/id="([^"]+)"/)?.[1] ?? "";
+    expect(html).toMatch(new RegExp(`hx-indicator="[^"]*#${statusId}`));
   });
 
   test("AC-34: extraer sin sesión redirige a /login", async () => {
