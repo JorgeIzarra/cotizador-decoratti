@@ -98,8 +98,16 @@ const LineHead = ({ line }: { line: Quote["lines"][number] }) => (
   </>
 );
 
-/** Lo que la dueña escribió en cada descuento y el error de una línea, para no perderlo al fallar. */
-type Typed = { discounts: string[]; line?: number; error?: string };
+const formFields = [
+  "customerName",
+  "customerPhone",
+  "customerAddress",
+  "validUntil",
+  "extraVisits",
+] as const;
+type Fields = Partial<Record<(typeof formFields)[number], string>>;
+/** Lo que la dueña escribió (cliente, vigencia, descuentos) y el error de una línea: no se pierde al fallar. */
+type Typed = { fields: Fields; discounts?: string[]; line?: number; error?: string };
 
 type EditorProps = { quote: Quote; today: string; typed?: Typed; open: boolean };
 
@@ -118,7 +126,7 @@ const Editor = ({ quote, today, typed, open }: EditorProps) => (
         <input
           id="customer-name"
           name="customerName"
-          value={quote.customer.name}
+          value={typed?.fields.customerName ?? quote.customer.name}
           maxlength={200}
           required
         />
@@ -129,7 +137,7 @@ const Editor = ({ quote, today, typed, open }: EditorProps) => (
           id="customer-phone"
           name="customerPhone"
           type="tel"
-          value={quote.customer.phone ?? ""}
+          value={typed?.fields.customerPhone ?? quote.customer.phone ?? ""}
           maxlength={50}
         />
       </div>
@@ -138,7 +146,7 @@ const Editor = ({ quote, today, typed, open }: EditorProps) => (
         <input
           id="customer-address"
           name="customerAddress"
-          value={quote.customer.address ?? ""}
+          value={typed?.fields.customerAddress ?? quote.customer.address ?? ""}
           maxlength={300}
         />
       </div>
@@ -149,7 +157,7 @@ const Editor = ({ quote, today, typed, open }: EditorProps) => (
             id="valid-until"
             name="validUntil"
             type="date"
-            value={quote.validUntil}
+            value={typed?.fields.validUntil ?? quote.validUntil}
             min={today}
           />
         </div>
@@ -163,7 +171,7 @@ const Editor = ({ quote, today, typed, open }: EditorProps) => (
             min="0"
             max="100"
             step="1"
-            value={String(quote.extraVisits)}
+            value={typed?.fields.extraVisits ?? String(quote.extraVisits)}
           />
         </div>
       </div>
@@ -181,7 +189,7 @@ const Editor = ({ quote, today, typed, open }: EditorProps) => (
             <input
               id={id}
               name="discount"
-              value={typed?.discounts[i] ?? formatPercent(line.extraDiscountBp)}
+              value={typed?.discounts?.[i] ?? formatPercent(line.extraDiscountBp)}
               inputmode="decimal"
               aria-invalid={invalid ? "true" : undefined}
               aria-describedby={invalid ? `${id}-error ${id}-max` : `${id}-max`}
@@ -358,12 +366,12 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
       if (e instanceof QuoteError && e.code === "NOT_FOUND") return null;
       throw e;
     });
-  /** `discounts`: lo escrito en el formulario, que se vuelve a pintar si algo falla (UX P1-3). */
+  /** `form`: lo escrito en el formulario, que se vuelve a pintar si algo falla (UX P1-3). */
   const detail = async (
     c: Context,
     id: string,
     run: () => Promise<string | undefined>,
-    discounts?: string[],
+    form?: { fields: Fields; discounts: string[] },
   ) => {
     let alert: string | undefined;
     let notice: string | undefined;
@@ -377,10 +385,11 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
     }
     const quote = await load(id);
     if (!quote) return c.html(notFoundPage(true), 404);
-    // Si las líneas cambiaron, lo escrito ya no corresponde a ellas: se descarta.
-    const typed =
-      failed && discounts?.length === quote.lines.length
-        ? { discounts, ...lineError(failed, discounts) }
+    // Si las líneas cambiaron, los descuentos escritos ya no corresponden a ellas: se descartan.
+    const discounts = form?.discounts.length === quote.lines.length ? form.discounts : undefined;
+    const typed: Typed | undefined =
+      failed && form
+        ? { fields: form.fields, discounts, ...(discounts ? lineError(failed, discounts) : {}) }
         : undefined;
     return c.html(
       <QuoteDetail quote={quote} today={today()} alert={alert} notice={notice} typed={typed} />,
@@ -415,6 +424,9 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
     const id = c.req.param("id");
     const body = await c.req.parseBody({ all: true });
     const discounts = [body.discount ?? []].flat().map(text);
+    const fields: Fields = Object.fromEntries(
+      formFields.flatMap((k) => (typeof body[k] === "string" ? [[k, body[k]]] : [])),
+    );
     return detail(
       c,
       id,
@@ -466,7 +478,7 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
         );
         return "Cotización recalculada y guardada.";
       },
-      discounts,
+      { fields, discounts },
     );
   });
 

@@ -196,6 +196,28 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
     expect(bad).toMatch(/<input[^>]*name="discount"[^>]*value="abc"[^>]*aria-invalid="true"/);
   });
 
+  test("UX P1-3: si el guardado falla, se conservan todos los datos del cliente escritos", async () => {
+    const q = await draft();
+    const html = await (
+      await post(`/quotes/${q.id}`, [
+        ["customerName", "Nombre Nuevo DEMO"],
+        ["customerPhone", "6000-0000"],
+        ["customerAddress", "Calle DEMO"],
+        ["validUntil", today],
+        ["extraVisits", "2"],
+        ["discount", "20"],
+      ])
+    ).text();
+    expect(html).toContain('role="alert"');
+    expect(html).toMatch(/name="customerName"[^>]*value="Nombre Nuevo DEMO"/);
+    expect(html).toMatch(/name="customerPhone"[^>]*value="6000-0000"/);
+    expect(html).toMatch(/name="customerAddress"[^>]*value="Calle DEMO"/);
+    expect(html).toMatch(new RegExp(`name="validUntil"[^>]*value="${today}"`));
+    expect(html).toMatch(/name="extraVisits"[^>]*value="2"/);
+    const saved = await getQuote(client.db, q.id, today);
+    expect(saved.customer.phone).toBeNull(); // no se guardó nada
+  });
+
   test("UX P1-3: un error de catálogo en la línea va solo en el aviso, no en el campo de descuento", async () => {
     const q = await draft();
     await client.sql`UPDATE products SET active = false WHERE id = ${ROLLER}`;
