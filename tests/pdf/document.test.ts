@@ -6,9 +6,11 @@ import {
   headerOrPublic,
   money,
   PUBLIC_HEADER,
+  PUBLIC_SELLER,
   pdfSafe,
   type QuoteForPdf,
   quoteDocument,
+  sellerOrPublic,
 } from "../../src/pdf/document";
 
 // Todo [DEMO]: ningún dato real del negocio ni de clientes (ADR-0003).
@@ -196,7 +198,14 @@ describe("AC-27: modelo del documento", () => {
   });
 
   test("AC-27: company.json solo trae las claves públicas (el CI no escanea ese archivo)", () => {
-    expect(Object.keys(publicCompany).sort()).toEqual(["email", "logo", "name", "phones", "taxId"]);
+    expect(Object.keys(publicCompany).sort()).toEqual([
+      "email",
+      "logo",
+      "name",
+      "phones",
+      "seller",
+      "taxId",
+    ]);
   });
 
   test("AC-27: un encabezado guardado inválido avisa por consola antes de caer al público", () => {
@@ -223,9 +232,17 @@ describe("AC-27: modelo del documento", () => {
     });
   });
 
-  test("AC-27: vendedora [DEMO] del seed o vacía → sin línea de vendedora (P-22 pendiente)", () => {
-    for (const seller of ["Vendedor DEMO", "", "  "])
-      expect(quoteDocument(quote, { ...ctx, seller }).header.seller).toBe("");
+  test("AC-27: vendedora guardada vacía, ausente o el [DEMO] del seed → la pública (P-22)", () => {
+    // El nombre vive solo en company.json (el CI exceptúa ese archivo del escaneo de datos privados).
+    expect(PUBLIC_SELLER).toBe(publicCompany.seller);
+    expect(PUBLIC_SELLER).not.toBe("");
+    for (const stored of [undefined, 42, "", "  ", "Vendedor DEMO"])
+      expect(sellerOrPublic(stored)).toBe(PUBLIC_SELLER);
+    expect(sellerOrPublic(" Ana DEMO ")).toBe("Ana DEMO");
+  });
+
+  test("AC-27: vendedora vacía → sin línea de vendedora", () => {
+    expect(quoteDocument(quote, { ...ctx, seller: "  " }).header.seller).toBe("");
   });
 
   test("AC-27: el texto del cliente pasa por pdfSafe", () => {

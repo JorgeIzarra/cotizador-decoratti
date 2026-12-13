@@ -131,7 +131,7 @@ Detalle en `.claude/skills/git-agent-workflow/SKILL.md`. Resumen:
 | P-17 | Explicar 2–3 cotizaciones (ejemplos concretos en `privado/`: ¿qué línea, descuento, cenefa, instalación?) → base de los **casos dorados** con la lista de diciembre | Dueña | Día 3 |
 | P-18 | ¿El descuento máximo se mide sobre el precio de lista? ¿El descuento adicional de la cotización se acumula sobre el estándar hasta ese máximo? *(Resuelto 2026-12-06 por Jorge: la instalación no lleva descuento adicional. También 2026-12-06: el máximo limita solo el descuento adicional; el neto estándar se redondea half-up (BR-06.1) aunque con estándar = máximo quede por redondeo bajo lista × (1 − máximo), ver BR-10. Sigue abierto: confirmar la fórmula del tope y los porcentajes reales.)* | Dueña | Día 2 |
 | P-20 | Telas Unica, Daytona, Fresno, Quebec, Rokku…: ¿a qué línea de roller de la tabla pertenece cada una? ¿O solo se usan con el precio por m²? | Dueña | Día 2 |
-| P-22 | Número inicial de cotización (¿#3056?) y nombre de la vendedora | Dueña | Día 4 |
+| P-22 | Número inicial de cotización (¿#3056?) *(la vendedora: resuelta 2026-12-13 por Jorge, pública en `src/pdf/company.json`)* | Dueña | Día 4 |
 | P-23 | Toldos: ¿tienen descuento estándar o solo máximo? *(mallas: resuelto, ver D-06)* | Dueña | Día 3 |
 | P-25 | Línea de m² con varias piezas: ¿el área mínima se aplica sobre la **suma** de las áreas o a **cada pieza**? (provisional: sobre la suma) | Dueña | Día 3 |
 
