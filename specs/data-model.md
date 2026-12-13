@@ -78,7 +78,7 @@ erDiagram
     int surcharge_cents
   }
   settings {
-    text key PK "itbms_bp=700, validity_days=15, visit_price_cents, next_quote_number, seller_name, company_header {name,phones,email,taxId} (privado en producción, BR-14)..."
+    text key PK "itbms_bp=700, validity_days=15, visit_price_cents, next_quote_number, seller_name (vacío o [DEMO] → la pública de src/pdf/company.json, P-22), company_header {name,phones,email,taxId} (privado en producción, BR-14)..."
     jsonb value
   }
   users {

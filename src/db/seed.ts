@@ -2,7 +2,7 @@
 import { join } from "node:path";
 import { z } from "zod";
 import { normalizeEmail } from "../api/auth";
-import { companyHeaderSchema, DEMO_SELLER, PUBLIC_HEADER } from "../pdf/document";
+import { companyFileSchema, PUBLIC_HEADER, PUBLIC_SELLER } from "../pdf/document";
 import { DEMO_CATALOG_DIR, importCatalog, readCatalogDir } from "./catalog";
 import { db, sql } from "./client";
 import { products, settings, users } from "./schema";
@@ -12,14 +12,10 @@ const DEMO_SETTINGS = [
   { key: "validity_days", value: 15 },
   { key: "visit_price_cents", value: 1500 }, // BR-09 [DEMO] hasta P-06
   { key: "next_quote_number", value: 3056 }, // correlativo de data-model.md / AC-21
-  { key: "seller_name", value: DEMO_SELLER },
+  { key: "seller_name", value: PUBLIC_SELLER }, // P-22
   // BR-14: encabezado público de Decoratti; $PRIVATE_DATA_DIR/company.json lo sobrescribe.
   { key: "company_header", value: PUBLIC_HEADER },
 ];
-
-const companyFileSchema = companyHeaderSchema.extend({
-  seller: z.string().trim().min(1).max(200).optional(),
-});
 
 /** Encabezado real del PDF (y vendedora) desde la carpeta privada, si existe; siempre lo actualiza. */
 async function seedCompanyHeader(database: typeof db, dir: string) {
