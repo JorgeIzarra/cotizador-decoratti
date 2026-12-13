@@ -516,3 +516,13 @@
 - **Problemas de la IA:** ninguno; cada ruta se verificó con grep sobre `src/` antes de editar el spec.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 25 minutos
+
+### 2026-12-13 — Diagrama de arquitectura final (parte de #30)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol docs (worker de Orca)
+- **Fase:** documentación
+- **Qué se pidió:** el diagrama final en draw.io + PNG con el mismo estilo que el original, el PNG del original y una comparación original vs. final con el ADR o PR que decidió cada cambio.
+- **Qué produjo:** `docs/arquitectura-final.drawio` (mismos estilos y colores que el original, componentes tomados de `specs/architecture.md` y del Mermaid del README; Telegram en gris punteado), los dos PNG exportados con la CLI de draw.io Desktop y revisados a la vista, y `docs/arquitectura-comparacion.md`; enlaces desde el README y `specs/architecture.md`, que cierra su `[[PENDIENTE]]`.
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, ponytail; orchestration (Orca).
+- **Problemas de la IA:** el primer render cruzaba la flecha de Telegram sobre la caja del cliente MCP; se reacomodaron las cajas y se volvió a exportar.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 30 minutos

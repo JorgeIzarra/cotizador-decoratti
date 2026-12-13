@@ -65,6 +65,7 @@ flowchart LR
 - **Servidor MCP** (`POST /mcp`, HTTP streamable sin estado, detrás de la misma sesión): `buscar_producto`, `calcular_cotizacion`, `crear_borrador`, `listar_cotizaciones` y `obtener_pdf`. Llaman al mismo dominio que la web y rechazan precios y descuentos en la entrada (AC-30).
 - La extracción de la web usa el mismo resolver de catálogo que `buscar_producto`, directamente, sin pasar por MCP.
 - Detalle en [specs/architecture.md](specs/architecture.md) y [specs/api.md](specs/api.md).
+- Diagrama final en draw.io y comparación con la arquitectura original: [docs/arquitectura-comparacion.md](docs/arquitectura-comparacion.md).
 
 ## Funcionalidades
 - **Pedido en lenguaje natural → líneas estructuradas**, con campos faltantes o dudosos marcados y selector cuando el producto es ambiguo.

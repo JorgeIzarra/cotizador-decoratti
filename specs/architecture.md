@@ -8,7 +8,7 @@
 - **Final** (esta): TypeScript/Bun — ver [ADR-0001](adr/0001-typescript-en-lugar-de-rust.md). El núcleo se expone además como **servidor MCP** para clientes externos.
   - Cambió en #21/#28: la idea inicial era que la IA de la app y el bot de Telegram llamaran al núcleo a través de MCP. En el código, la extracción web usa el resolver de catálogo (`src/ai/catalog.ts`) directamente, sin pasar por MCP; MCP (`POST /mcp`, con sesión) queda para clientes externos (otros agentes).
   - Cambió en #24: el PDF se genera con PDFKit, no con Typst ([ADR-0004](adr/0004-pdf-con-pdfkit.md)).
-- [[PENDIENTE día 10: exportar el diagrama final a `docs/arquitectura-final.drawio` + PNG]]
+- Diagrama final en draw.io: [`docs/arquitectura-final.drawio`](../docs/arquitectura-final.drawio) ([PNG](../docs/arquitectura-final.png)); comparación con el original en [docs/arquitectura-comparacion.md](../docs/arquitectura-comparacion.md).
 
 ## Diagrama (final, igual al del README)
 ```mermaid
