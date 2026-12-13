@@ -445,3 +445,13 @@
 - **Problemas de la IA:** el primer script de capturas usó una ruta relativa al directorio del config y dejó los PNG fuera del worktree; se movieron y se borró esa carpeta. Se descartaron los radios del selector (opcionales en la auditoría) y un solo botón para todos los grupos: pedía endpoint nuevo y cambio de spec; el `<details>` no toca el backend. AC-16 del catálogo falla en local por el reloj del contenedor Docker (~2 s atrás).
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 60 minutos
+
+### 2026-12-12 — Auditoría UX, PR 4b: seguimiento de la revisión de #76
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** feedback
+- **Qué se pidió:** los 5 menores de la segunda revisión de #76: anunciar el estado ocupado, botón en una línea a 390 px, `content` de respaldo de la flecha, foco al `<summary>` tras guardar y `align-items: end` en las medidas.
+- **Qué produjo:** `<p id="extract-status" role="status" class="visually-hidden">` desde la carga, incluido en `hx-indicator`; botón con «Interpretando…»; `autofocus` en el `<summary>` del grupo devuelto (htmx 2 enfoca el `autofocus` del swap); CSS en `extract.css` y `catalog.css`. 2 aserciones nuevas en rojo primero (región de estado + `hx-indicator`, `autofocus`). Comprobado en Playwright a 390 y 1440: alto del botón 52 px en reposo y ocupado, foco en `SUMMARY` tras guardar.
+- **Skills / MCP usados:** Superpowers test-driven-development, ponytail, git-agent-workflow, ai-dev-log; orchestration (Orca).
+- **Problemas de la IA:** la comprobación en el navegador usó al principio `toHaveText`, que lee `textContent` e incluye el texto oculto con `display:none`; se cambió a `innerText`, que refleja lo que llega al árbol accesible.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 25 minutos

@@ -179,6 +179,7 @@
 
 /* Flecha propia: con display:flex el marcador nativo desaparece. */
 .group summary::before {
+  content: "▸";
   content: "▸" / "";
   color: var(--ink-muted);
   transition: transform 160ms ease-out;

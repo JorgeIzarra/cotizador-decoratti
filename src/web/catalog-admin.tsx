@@ -102,7 +102,8 @@ type GroupFormProps = {
 /** Un grupo cerrado muestra sus valores; abierto, el formulario (auditoría UX P2-8). */
 const GroupForm = ({ group, alert, done, values }: GroupFormProps) => (
   <details class="group" open={!!(alert || done)}>
-    <summary>
+    {/* Tras guardar, htmx enfoca el autofocus del swap: el foco no cae al <body>. */}
+    <summary autofocus={!!(alert || done)}>
       <span class="group-name">{group.name}</span>
       <span class="group-values">
         estándar {formatPercent(group.standardBp)} % · máximo {formatPercent(group.maxBp)} %
