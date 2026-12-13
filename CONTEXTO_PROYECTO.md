@@ -22,13 +22,14 @@
 | Fuentes originales | `docs/original/` (guía, problema/outcome, arquitectura original) |
 
 ## 2. Checklist de entregables (guía del curso)
-- [ ] Repositorio Git público con uso real de ramas
-- [ ] Issues · [ ] Commits identificables (humano vs. agente) · [ ] PRs (humano y/o agente)
-- [ ] Pruebas automatizadas + unitarias (CI) · [ ] Historial de cambios (CHANGELOG)
-- [ ] Modelo de datos · [ ] Diagrama de arquitectura final (+ original) · [ ] README · [ ] AI Development Log
-- [ ] Specs: outcome, architecture, business-rules, api, acceptance-criteria, ai-log (+ data-model, ADRs)
-- [ ] Multiagentes con roles (Jorge = director) · [ ] MCP · [ ] Skills / Markdowns
-- [ ] Presentación de 5 láminas + demo
+> Evidencia de cada punto en [`docs/entregables.md`](docs/entregables.md) (a 2026-12-13).
+- [x] Repositorio Git público con uso real de ramas
+- [x] Issues · [x] Commits identificables (humano vs. agente) · [x] PRs (humano y/o agente)
+- [x] Pruebas automatizadas + unitarias (CI) · [x] Historial de cambios (CHANGELOG)
+- [x] Modelo de datos · [x] Diagrama de arquitectura final (+ original) · [x] README · [x] AI Development Log
+- [x] Specs: outcome, architecture, business-rules, api, acceptance-criteria, ai-log (+ data-model, ADRs)
+- [x] Multiagentes con roles (Jorge = director) · [x] MCP (en el producto; en desarrollo parcial, #7) · [x] Skills / Markdowns
+- [ ] Presentación de 5 láminas + demo (#31, pendiente humano; app desplegada y `db:demo-quotes` listos)
 
 ---
 
