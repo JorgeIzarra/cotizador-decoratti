@@ -238,6 +238,8 @@ describe.skipIf(!reachable)("administración del catálogo (BD real)", () => {
     ).text();
     // Auditoría UX P2-8: cada grupo es un <details>; tras guardar vuelve abierto y su resumen al día.
     expect(saved).toMatch(/^<details[^>]*open/);
+    // Revisión #76: tras el swap el foco vuelve al grupo, no al <body>.
+    expect(saved).toMatch(/<summary[^>]*autofocus/);
     expect(saved).toMatch(/<summary[\s\S]*estándar 35 %[\s\S]*máximo 45.5 %[\s\S]*<\/summary>/);
     expect(await (await get("/catalog")).text()).toMatch(
       /<details class="group"><summary>[\s\S]*?Rollers \[DEMO\]/,
