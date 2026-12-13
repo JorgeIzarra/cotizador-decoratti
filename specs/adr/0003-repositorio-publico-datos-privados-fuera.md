@@ -22,5 +22,5 @@ La lista de precios es de uso interno (precios de lista, descuentos, márgenes, 
 ## Addendum 2026-12-12 — encabezado y logo públicos
 - **Decide:** Jorge Izarra ("sube lo necesario al repo, es data pública").
 - El **logo** (`public/assets/logo-decoratti.png`) y el **encabezado de la empresa** (nombre, teléfonos, correo y RUC en `src/pdf/company.json`) son públicos: ya van impresos en cada cotización que recibe un cliente. Entran al repo para que el PDF de producción (Render, sin `PRIVATE_DATA_DIR`) salga con ellos.
-- Los datos de contacto viven **solo** en `src/pdf/company.json`; el job `datos-privados` del CI excluye exactamente ese archivo y sigue bloqueando esos datos en cualquier otro.
+- Los datos de contacto viven **solo** en `src/pdf/company.json` (y, como imagen, en las capturas del PDF de `docs/ux/`, p. ej. `docs/ux/capturas-pr5/pdf-despues.png`, que el CI no escanea); el job `datos-privados` del CI excluye exactamente ese archivo y sigue bloqueando esos datos en cualquier otro.
 - Siguen **fuera del repo**: precios de lista, descuentos estándar/máximos, costos de instalación, márgenes, los términos exactos, cotizaciones reales y datos de clientes. `$PRIVATE_DATA_DIR/company.json` puede seguir sobrescribiendo el encabezado.

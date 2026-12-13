@@ -19,11 +19,11 @@
   --beige: oklch(0.846 0.023 99);
   /* Beige del logo con más croma y menos luz: punto de estado ≥ 3:1 sobre --surface-strong. */
   --sun: oklch(0.62 0.09 92);
-  /* Alerta y aviso: misma luz y croma contenido que la tinta; el matiz rojo/latón es semántico. */
   /* Lavado del beige del logo: fondo de la píldora «Enviada» (texto en tinta). */
   --sun-wash: oklch(0.95 0.03 95);
   /* Verde de obra: solo el estado «Aceptada», con texto blanco (≥ 7:1); croma contenido como la tinta. */
   --ok: oklch(0.42 0.08 150);
+  /* Alerta y aviso: misma luz y croma contenido que la tinta; el matiz rojo/latón es semántico. */
   --danger: oklch(0.5 0.15 32);
   --danger-wash: oklch(0.965 0.015 32);
   /* Latón del beige del logo: borde de «Revisar», ≥ 3:1 sobre la superficie. */
