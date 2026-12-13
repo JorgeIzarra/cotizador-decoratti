@@ -43,7 +43,7 @@ const quote: QuoteForPdf = {
   itbmsCents: 815,
   totalCents: 12455,
 };
-const ctx = { header, seller: "Vendedor DEMO", itbmsBp: 700 };
+const ctx = { header, seller: "Ana DEMO", itbmsBp: 700 };
 
 describe("formatos del PDF", () => {
   test("money: centavos → '1.234,56 $'", () => {
@@ -65,7 +65,7 @@ describe("formatos del PDF", () => {
 describe("AC-27: modelo del documento", () => {
   test("AC-27: encabezado, cliente, número, fecha y vigencia", () => {
     const doc = quoteDocument(quote, ctx);
-    expect(doc.header).toEqual({ ...header, seller: "Vendedor DEMO" });
+    expect(doc.header).toEqual({ ...header, seller: "Ana DEMO" });
     expect(doc.customer).toEqual(["Cliente DEMO", "PH Demo"]);
     expect(doc.number).toBe("3056");
     expect(doc.issuedAt).toBe("23 nov. 2026");
@@ -203,6 +203,11 @@ describe("AC-27: modelo del documento", () => {
       ...header,
       name: "Otro DEMO",
     });
+  });
+
+  test("AC-27: vendedora [DEMO] del seed o vacía → sin línea de vendedora (P-22 pendiente)", () => {
+    for (const seller of ["Vendedor DEMO", "", "  "])
+      expect(quoteDocument(quote, { ...ctx, seller }).header.seller).toBe("");
   });
 
   test("AC-27: el texto del cliente pasa por pdfSafe", () => {

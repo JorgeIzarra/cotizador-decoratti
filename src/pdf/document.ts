@@ -21,6 +21,8 @@ export const companyHeaderSchema = z.strictObject({
 });
 export type CompanyHeader = z.infer<typeof companyHeaderSchema>;
 
+export const DEMO_SELLER = "Vendedor DEMO";
+
 export const PUBLIC_HEADER: CompanyHeader = companyHeaderSchema.parse(publicCompany);
 
 /** El seed anterior al PR 5 guardó un encabezado [DEMO] (también en Render): se sustituye por el público. */
@@ -130,7 +132,8 @@ export function quoteDocument(
       phones: pdfSafe(ctx.header.phones),
       email: pdfSafe(ctx.header.email),
       taxId: pdfSafe(ctx.header.taxId),
-      seller: pdfSafe(ctx.seller),
+      // El valor [DEMO] del seed no se imprime hasta que Jorge confirme la vendedora (P-22).
+      seller: ctx.seller.trim() === DEMO_SELLER ? "" : pdfSafe(ctx.seller.trim()),
     },
     customer: [customer.name, customer.address, customer.phone, customer.taxId]
       .filter((v): v is string => !!v)

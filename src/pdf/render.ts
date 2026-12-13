@@ -49,7 +49,7 @@ export function renderPdf(
   doc.fontSize(9);
   if (logo) doc.font("Helvetica-Bold").text(header.name, { width: W, align: "right" });
   doc.font("Helvetica");
-  for (const value of [header.phones, header.email, header.taxId, header.seller])
+  for (const value of [header.phones, header.email, header.taxId, header.seller].filter(Boolean))
     doc.text(value, { width: W, align: "right" });
   let y = Math.max(doc.y, leftBottom) + 10;
   doc
