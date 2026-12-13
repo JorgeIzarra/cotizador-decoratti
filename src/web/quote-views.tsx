@@ -57,12 +57,14 @@ const errorText = (e: QuoteError) => {
 /** Error junto al campo de descuento de la línea que falló, con el dato concreto. */
 const lineError = (e: QuoteError, discounts: string[]) => {
   const line = e.details?.line;
-  if (typeof line !== "number") return {};
+  // Solo errores del descuento; los de catálogo o medida de la línea quedan en el aviso general.
+  const discountError = e.code === "DISCOUNT_ABOVE_MAX" || e.details?.field === "discount";
+  if (typeof line !== "number" || !discountError) return {};
   const max = e.details?.maxAllowedBp;
   const error =
-    e.code === "DISCOUNT_ABOVE_MAX" && typeof max === "number"
+    typeof max === "number"
       ? `Máximo ${formatPercent(max)} %: escribiste ${discounts[line]} %.`
-      : `${upperFirst(codeText[e.code] ?? e.message)}.`;
+      : `${upperFirst(e.message)}.`;
   return { line, error };
 };
 const upperFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
@@ -430,9 +432,7 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
             "VALIDATION_ERROR",
             400,
             "el descuento va de 0 % a 100 %, con hasta 2 decimales",
-            {
-              line: bad,
-            },
+            { line: bad, field: "discount" },
           );
         const name = text(body.customerName);
         if (!name) throw new QuoteError("VALIDATION_ERROR", 400, "Escribe el nombre del cliente");

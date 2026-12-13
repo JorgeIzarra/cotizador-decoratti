@@ -196,6 +196,25 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
     expect(bad).toMatch(/<input[^>]*name="discount"[^>]*value="abc"[^>]*aria-invalid="true"/);
   });
 
+  test("UX P1-3: un error de catálogo en la línea va solo en el aviso, no en el campo de descuento", async () => {
+    const q = await draft();
+    await client.sql`UPDATE products SET active = false WHERE id = ${ROLLER}`;
+    try {
+      const html = await (
+        await post(`/quotes/${q.id}`, [
+          ["customerName", "Cliente DEMO"],
+          ["discount", "5"],
+        ])
+      ).text();
+      expect(html).toContain('role="alert"');
+      expect(html).toContain("Línea 1");
+      expect(html).not.toContain('aria-invalid="true"');
+      expect(html).toMatch(/<input[^>]*name="discount"[^>]*value="5"/); // lo escrito se conserva
+    } finally {
+      await client.sql`UPDATE products SET active = true WHERE id = ${ROLLER}`;
+    }
+  });
+
   test("UX P1-4/P1-7/P2-6: total una vez arriba, fechas legibles y PDF primario fuera del borrador", async () => {
     const q = await draft();
     const html = await (await get(`/quotes/${q.id}`)).text();
