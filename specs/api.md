@@ -60,7 +60,7 @@ Cambió en #15/#18: la importación de la lista digitalizada no tiene ruta web (
 | POST | `/api/quotes/:id/status` | `{ status: "sent" \| "accepted" \| "rejected" }` → `Quote`; transición inválida → 409 `INVALID_STATE` |
 | POST | `/api/quotes/:id/requote` | solo `expired` → 201 `Quote` nueva con precios vigentes |
 
-No implementadas (estaban en el borrador): `POST /api/quotes/preview` (la vista previa sin guardar existe solo como herramienta MCP `calcular_cotizacion`, #28) y `GET /api/catalog` (los productos activos se consultan con `buscar_producto` o en `/catalog`). [[PENDIENTE: agregarlas solo si las pide el bot de Telegram (#29)]]
+No implementadas (estaban en el borrador): `POST /api/quotes/preview` (la vista previa sin guardar existe solo como herramienta MCP `calcular_cotizacion`, #28) y `GET /api/catalog` (los productos activos se consultan con `buscar_producto` o en `/catalog`, solo admin). [[PENDIENTE: agregarlas solo si las pide el bot de Telegram (#29)]]
 
 ## Cotizaciones (#19)
 - **El servidor nunca confía en el cliente:** los esquemas Zod son estrictos (un campo desconocido como `unitPriceCents`, `description` o `manualPriceCents` → 400 `VALIDATION_ERROR`); cada `productId` y `accessoryIds` se vuelve a buscar en el catálogo **activo** (`loadCatalog`) y todo monto sale de `priceLine`. Un id inexistente o inactivo → 400 `VALIDATION_ERROR` con `details.line`. La descripción la arma el servidor. El usuario sale de la sesión.

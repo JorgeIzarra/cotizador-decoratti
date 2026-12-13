@@ -22,6 +22,7 @@ flowchart LR
     WEB["Vistas JSX + htmx"] --> EXT["Módulo IA<br/>texto → líneas (Zod)"]
     WEB --> Q["Cotizaciones<br/>estados, vigencia, snapshot"]
     API["API REST /api/*"] --> Q
+    API --> EXT
     MCP["Servidor MCP<br/>5 herramientas"] --> Q
     MCP --> CAT
     EXT --> CAT["Catálogo<br/>resolver de productos"]
