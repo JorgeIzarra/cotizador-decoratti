@@ -7,7 +7,7 @@ import { getQuote, QuoteError } from "../db/quotes";
 import { settings } from "../db/schema";
 import { todayInPanama } from "../domain/quotes";
 import { notFoundPage } from "../web/pages/not-found";
-import { headerOrPublic, quoteDocument } from "./document";
+import { headerOrPublic, PUBLIC_HEADER, quoteDocument } from "./document";
 import { renderPdf } from "./render";
 
 const PUBLIC_ASSETS = join(import.meta.dir, "../../public/assets");
@@ -40,7 +40,9 @@ export async function quotePdf(db: typeof defaultDb, id: string, today: string) 
   const seller = typeof get("seller_name") === "string" ? (get("seller_name") as string) : "";
   const pdf = await renderPdf(
     quoteDocument(quote, { header, seller, itbmsBp: itbmsBp as number }),
-    await readLogo(header.logo, Bun.env.PRIVATE_DATA_DIR),
+    // Si el logo configurado no está (p. ej. el privado en Render), el público.
+    (await readLogo(header.logo, Bun.env.PRIVATE_DATA_DIR)) ??
+      (await readLogo(PUBLIC_HEADER.logo, undefined)),
   );
   return { number: quote.number, pdf };
 }

@@ -197,6 +197,7 @@ La app usaba un ciruela provisional (`oklch(0.40 0.11 340)`) que no era de la ma
 | `--line-strong` / `--surface` | 3.62:1 | 3:1 |
 | `--warn` / `--surface` (borde «Revisar») | 4.48:1 | 3:1 |
 | `--sun` / `--surface-strong` (punto de estado) | 3.05:1 | 3:1 |
+| `--ink` / `--celeste` (selección de texto) | 6.40:1 | 4.5:1 |
 
 Capturas antes/después (catálogo [DEMO]) en [`capturas-pr5/`](capturas-pr5/): inicio (`inicio-*`, lo que se ve sin desplazarse), nueva cotización (`nueva-*`), detalle (`detalle-*`) a 390 y 1440 px, y el PDF (`pdf-antes.png`, `pdf-despues.png`).
 
