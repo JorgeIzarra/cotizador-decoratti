@@ -54,11 +54,11 @@ PRs con más rondas de revisión: #46, #47, #75 y #80 (tres comentarios cada uno
 - OpenCode hizo la primera revisión hasta #78 (último PR que revisó, ya sin entorno local). El 2026-12-13 se quedó sin cuota y la primera revisión de **#77, #79, #80, #81, #82 y #83** la hizo `claude-code/reviewer`, un revisor de Claude distinto del autor («en lugar de OpenCode», PR #77). En esos 6 PRs las dos revisiones vinieron de instancias de Claude (revisor QA + coordinador), sin contexto compartido con el autor.
 - Ese relevo encontró problemas reales: conflictos con `main` y CI sin correr en #80, y una arista faltante en el diagrama de `specs/architecture.md` en #83.
 
-### Incidente: un agente leyó el `.env` (2026-12-13)
+### Incidente: un agente leyó el `.env` (2026-12-12)
 
-- OpenCode leyó el `.env` local de un worktree, que contiene la clave del proveedor de IA. No llegó al repositorio, a un commit ni a un PR, pero la clave se **rotó** igualmente.
-- Desde entonces los revisores trabajan **sin entorno local**: solo `gh pr diff/view/checks` y `git show`, sin `.env`, sin correr el servidor ni la BD; la evidencia de CI la da GitHub Actions. Lo declaran al inicio de cada revisión (#78 y #77, #79–#83).
-- Pendiente: esta práctica todavía no está escrita como regla en la skill `git-agent-workflow` ni en `AGENTS.md`. `.claude/settings.json` ya negaba `Read(./.env)` a Claude Code desde el día 0; la lección es que cada agente necesita su propia barrera.
+- Un revisor de OpenCode imprimió el `.env` local de un worktree, que contiene la clave del proveedor de IA. No llegó al repositorio, a un commit ni a un PR, pero la clave se **rotó**.
+- Desde entonces los revisores de modelos de terceros y los de relevo trabajan **sin entorno local**: solo `gh pr diff/view/checks` y `git show`, sin `.env`, sin setup, Docker ni pruebas; la evidencia la da el CI. Lo declaran al inicio de cada revisión (#78 y #77, #79–#83). Regla escrita en [`AGENTS.md`, regla 7b](../AGENTS.md#reglas-de-oro-no-negociables) y en la skill [`git-agent-workflow`](../.claude/skills/git-agent-workflow/SKILL.md#pull-requests).
+- `.claude/settings.json` ya negaba `Read(./.env)` a Claude Code desde el día 0; la lección es que cada agente necesita su propia barrera.
 
 ## TDD: prueba en rojo antes del código
 
@@ -133,7 +133,7 @@ Agrupado por la etiqueta `fase:*` del issue de cada PR. «Correcciones» cuenta 
 | Al fallar un descuento se perdían las ediciones del cliente sin aviso | Coordinador (2.ª revisión) | se re-pintan los campos enviados, con prueba de integración | PR #75 |
 | PR en conflicto con `main` y CI sin correr, aprobado solo con pruebas locales | Claude QA (relevo) | merge de `main` y CI en verde antes de aprobar | PR #80 |
 | El diagrama de `specs/architecture.md` omitía que la API usa el módulo IA | Claude QA (relevo) | arista `API --> EXT`, igual al README | PR #83 |
-| Un agente (OpenCode) leyó el `.env` local | Coordinador / Jorge | clave rotada; revisores sin entorno local | revisiones de #77–#83 |
+| Un revisor de OpenCode imprimió el `.env` local (2026-12-12) | Coordinador / Jorge | clave rotada; regla 7b de `AGENTS.md`: revisores sin entorno local | revisiones de #77–#83 |
 | Prueba de BD que excedió el timeout de 5 s en CI | CI de `main` (`67436dd`) | la siguiente corrida pasó; queda como prueba inestable | 39 de 40 corridas en verde |
 
 ## Lecciones
@@ -141,7 +141,7 @@ Agrupado por la etiqueta `fase:*` del issue de cada PR. «Correcciones» cuenta 
 1. **La prueba en rojo primero no fue trámite.** 51 commits `test(...)` y 32 con «rojo» en el asunto dejan la secuencia TDD en el historial; los pares de #11, #18 y #22 muestran el fallo antes de la corrección.
 2. **La segunda revisión con otro enfoque encuentra bugs reales.** Copilot bloqueó #39 y #40; la revisión de Claude, #50, #51, #52, #55, #57, #62, #70, #80 y #83; el subagente, #46 y #59; el coordinador, #75. En total, 17 PRs pidieron correcciones antes del merge.
 3. **El relevo mantuvo el proceso cuando faltó un agente.** Cuando OpenCode se quedó sin tokens, Claude terminó 4 de sus tareas (#13, #18, #20 y #22); cuando se quedó sin cuota el 2026-12-13, un revisor de Claude sin el contexto del autor hizo la primera revisión de 6 PRs y bloqueó dos (#80 y #83).
-4. **Los agentes necesitan barreras, no solo reglas.** Un revisor leyó el `.env`: se rotó la clave y ahora revisan sin entorno. Ninguna regla escrita lo había impedido para ese agente.
+4. **Los agentes necesitan barreras, no solo reglas.** Un revisor imprimió el `.env`: se rotó la clave y la regla 7b de `AGENTS.md` obliga a revisar sin entorno local. Ninguna regla escrita lo había impedido para ese agente.
 5. **El spec y los datos reales van antes del código.** El descubrimiento del día 0 cambió el modelo de precios completo, y #9 digitalizó unas 4 400 celdas en 2 horas frente a la jornada estimada a mano (PR #66).
 6. **La revisión no sustituye a las pruebas.** El `jsonb` doblemente codificado (#6, PR #40) salió de una prueba del seed que ningún revisor vio. Revisión y prueba atrapan clases distintas de error.
 7. **Registrar cada tarea hizo medible el proceso.** Las 45 entradas del AI log permiten reconstruir estas métricas y sostener la lámina 5 de la presentación.
