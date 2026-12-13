@@ -14,7 +14,7 @@ export const NewQuotePage = () => (
       hx-target="#review"
       hx-swap="innerHTML show:#review:top"
       hx-disabled-elt="find button"
-      hx-indicator="#extract-submit"
+      hx-indicator="#extract-submit, #extract-status"
     >
       <div class="field">
         <label for="order-text">Pedido</label>
@@ -30,8 +30,12 @@ export const NewQuotePage = () => (
       {/* El aviso vive en el botón: no deja hueco mientras no actúa (auditoría UX P2-2). */}
       <button id="extract-submit" type="submit" class="button button-primary">
         <span class="idle-label">Interpretar pedido</span>
-        <span class="busy-label">Interpretando… puede tardar unos segundos</span>
+        <span class="busy-label">Interpretando…</span>
       </button>
+      {/* Región viva presente desde la carga: el lector de pantalla anuncia cuando se llena. */}
+      <p id="extract-status" class="visually-hidden" role="status">
+        <span class="busy-label">Interpretando… puede tardar unos segundos.</span>
+      </p>
     </form>
     <div id="review" />
   </>

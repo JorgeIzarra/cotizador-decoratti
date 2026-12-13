@@ -38,6 +38,8 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
+  /* Un aviso bajo un campo no sube los demás inputs fuera de línea. */
+  align-items: end;
 }
 
 .flag,
@@ -80,12 +82,12 @@ li.flag-missing {
   scroll-margin-top: 96px;
 }
 
-/* htmx marca el botón con .htmx-request mientras la IA trabaja (auditoría UX P2-2). */
-#extract-submit .busy-label,
+/* htmx marca el botón y la región de estado con .htmx-request mientras la IA trabaja (P2-2). */
+.extract-form .busy-label,
 #extract-submit.htmx-request .idle-label {
   display: none;
 }
 
-#extract-submit.htmx-request .busy-label {
+.extract-form .htmx-request .busy-label {
   display: inline;
 }
