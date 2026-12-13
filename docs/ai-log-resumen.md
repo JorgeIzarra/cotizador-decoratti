@@ -160,7 +160,7 @@ git log origin/main --merges --format=%s | grep -c '^Merge pull request'
 git log origin/main --merges --format=%B | grep -c 'ejecutado por claude-code/coordinator'
 
 # trailers de agente (157 claude-code, 11 opencode, 10 sin trailer: 4 Dependabot, 5 scaffolding de OpenCode y dbb1a6b)
-git log origin/main --no-merges --format='%(trailers:key=Agent,valueonly)' | sed 's#/.*##' | sort | uniq -c
+git log origin/main --no-merges --format='%(trailers:key=Agent,valueonly)' | sed 's#/.*##' | grep . | sort | uniq -c
 
 # PRs mergeados (48), issues (36) y entradas del AI log (45)
 gh pr list --state merged --limit 300 --json number,headRefName,author --jq 'length'
@@ -183,4 +183,4 @@ gh run list --branch main --workflow ci.yml --limit 40 --json conclusion --jq 'g
 gh run view <id> --log | grep -E ' (pass|skip|fail)$|index.ts'
 ```
 
-Los números son una foto de `origin/main` en `4dec459` (2026-12-13, después del merge de #84) y crecerán con los PRs que se mergeen después (por ejemplo, este, el diagrama comparado y #31).
+Los números son una foto de `origin/main` en `4dec459` (2026-12-13, después del merge de #84) y crecerán con los PRs que se mergeen después (por ejemplo, #85 con el diagrama comparado, #86 con este resumen, el PR de la v1.0.0 y la presentación #31).
