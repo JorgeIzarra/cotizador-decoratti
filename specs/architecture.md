@@ -34,7 +34,7 @@ flowchart LR
   Q -->|Drizzle| DB[("PostgreSQL 16")]
   CAT -->|Drizzle| DB
 ```
-El bot de Telegram (#29, AC-31) sigue en la visión del producto, pero **no está implementado** y queda fuera de la entrega; por eso no aparece en el diagrama.
+El bot de Telegram (#29, AC-31) sigue en la visión del producto, pero **no está implementado** y queda fuera de la entrega; por eso no aparece en este Mermaid. El draw.io final ([`docs/arquitectura-final.drawio`](../docs/arquitectura-final.drawio)) lo muestra en gris punteado como pendiente.
 
 ## Componentes
 | Componente | Responsabilidad | Notas |

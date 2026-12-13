@@ -20,6 +20,7 @@ Comparación entre la arquitectura que se entregó en la propuesta y la que qued
 | Aspecto | Original | Final | Por qué / dónde se decidió |
 |---|---|---|---|
 | Lenguaje y servidor | Rust (Axum + Tokio) | Bun + TypeScript estricto + Hono | Plazo de 11 días, experiencia del director y SDKs maduros de MCP y Telegram en TypeScript: [ADR-0001](../specs/adr/0001-typescript-en-lugar-de-rust.md) |
+| Cliente | App web (PWA) | Web responsiva móvil primero en el navegador, sin PWA (no hay manifiesto ni service worker en `src/` ni `public/`) | No se implementó la PWA; el layout móvil primero es de #17 |
 | Plantillas | Askama + htmx | Vistas Hono JSX + htmx | Consecuencia de ADR-0001 |
 | Acceso a datos | sqlx | Drizzle ORM con el driver `Bun.SQL`, PostgreSQL 16 | ADR-0001; implementado en #6 |
 | PDF | Typst | PDFKit | [ADR-0004](../specs/adr/0004-pdf-con-pdfkit.md); implementado en #24 |
@@ -30,7 +31,7 @@ Comparación entre la arquitectura que se entregó en la propuesta y la que qued
 | API | API de cotizaciones | API REST `/api/*` con sesión, CSRF y Zod | #16, #19 |
 | Bot de Telegram | Extra «si da el tiempo» (teloxide) | Pendiente (grammY), fuera de la entrega; en gris punteado | #29, AC-31 |
 | Nube | PaaS o VPS sin definir | Render: imagen Docker + PostgreSQL 16, deploy de `main` solo con el CI en verde | #25 |
-| CI | «Pruebas (CI)» | GitHub Actions: `ci.yml`, `e2e.yml`, `security.yml`, `ai-evals.yml` | #26, #23 |
+| CI | «Pruebas (CI)» | GitHub Actions: `ci.yml`, `e2e.yml`, `security.yml`, `ai-evals.yml` | Los cuatro workflows vienen del commit inicial de planificación (`1ea8176`); el job E2E se activó en #26 |
 | Desarrollo | Desarrollador + Claude Code | Jorge con Claude Code, OpenCode y Copilot coordinados en Orca; cada PR con dos revisiones | [AGENTS.md](../AGENTS.md), [docs/ai-log-resumen.md](ai-log-resumen.md) |
 | Datos privados | No contemplado | Repo público; precios reales fuera del repo (`PRIVATE_DATA_DIR`) | [ADR-0003](../specs/adr/0003-repositorio-publico-datos-privados-fuera.md) |
 
