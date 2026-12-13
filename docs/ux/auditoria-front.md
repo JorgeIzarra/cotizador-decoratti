@@ -170,7 +170,7 @@ Cada PR se puede revisar y fusionar por separado; el orden recomendado es 1 → 
 
 ### PR 5 · «Identidad Decoratti» (fuera del plan original)
 La app usaba un ciruela provisional (`oklch(0.40 0.11 340)`) que no era de la marca. Con el logo real de la dueña (público por decisión de Jorge, 2026-12-12; addendum de ADR-0003) toda la paleta se deriva de sus tres colores: tinta `#4a463b`, beige `#d0cdbc` y celeste `#b2dce8`. No queda ningún matiz 340.
-- `public/assets/app.css`: neutros con el matiz de la tinta (h 90, croma ≤ 0.019, gris oliva y no crema); `--ink` = la tinta del logo tal cual (9.4:1 sobre blanco, ≥ 7.9:1 sobre cualquier superficie); `--primary` = celeste oscurecido a L 0.45 (texto blanco 7.2:1); el celeste puro solo en la selección de texto y el beige solo en la franja de 2 px bajo el encabezado; `--sun`, `--warn` y `--danger` con la luz y el croma de la tinta; sombra de la barra con la tinta. Tabla completa y contrastes en `DESIGN.md` § Colors.
+- `public/assets/app.css`: neutros con el matiz de la tinta (h 90, croma ≤ 0.019, gris oliva y no crema); `--ink` = la tinta del logo tal cual (9.4:1 sobre blanco, ≥ 7.9:1 sobre cualquier superficie); `--primary` = celeste oscurecido a L 0.45 (texto blanco 7.2:1); el celeste puro solo en la selección de texto y el beige solo en la franja de 2 px bajo el encabezado; `--sun`, `--warn`, `--danger` y, tras el merge de #75, `--ok` (verde de «Aceptada») y `--sun-wash` (beige lavado de «Enviada») con la luz y el croma de la tinta; sombra de la barra con la tinta. Tabla completa y contrastes en `DESIGN.md` § Colors.
 - Encabezado: el logo real (`public/assets/logo-decoratti.png`, 640 × 134 px, 12 KB, sin metadatos) a 30 px de alto en el teléfono y 34 px en escritorio, `alt="Decoratti"`; se borró el glifo SVG y el texto «DECORATTI». Favicon y `theme-color` en `#115f70`.
 - PDF: cabecera de la tabla y total general en `--primary`, cebra y caja del total en las superficies, líneas y texto secundario con los neutros de la tinta. Con el encabezado público (`src/pdf/company.json`) y el logo de `public/assets/` el PDF de Render sale con la marca sin `PRIVATE_DATA_DIR`.
 
@@ -198,6 +198,10 @@ La app usaba un ciruela provisional (`oklch(0.40 0.11 340)`) que no era de la ma
 | `--warn` / `--surface` (borde «Revisar») | 4.48:1 | 3:1 |
 | `--sun` / `--surface-strong` (punto de estado) | 3.05:1 | 3:1 |
 | `--ink` / `--celeste` (selección de texto) | 6.40:1 | 4.5:1 |
+| `--ink` / `--sun-wash` (píldora «Enviada») | 8.14:1 | 4.5:1 |
+| blanco / `--ok` (píldora «Aceptada») | 8.15:1 | 4.5:1 |
+| `--ink` / `--danger-wash` (píldora «Rechazada»/«Vencida») | 8.45:1 | 4.5:1 |
+| `--sun` / `--bg` (línea bajo el total) | 3.64:1 | 3:1 |
 
 Capturas antes/después (catálogo [DEMO]) en [`capturas-pr5/`](capturas-pr5/): inicio (`inicio-*`, lo que se ve sin desplazarse), nueva cotización (`nueva-*`), detalle (`detalle-*`) a 390 y 1440 px, y el PDF (`pdf-antes.png`, `pdf-despues.png`).
 

@@ -233,7 +233,15 @@ describe.skipIf(!reachable)("administración del catálogo (BD real)", () => {
   });
 
   test("BR-06: editar el descuento estándar y el máximo de un grupo; estándar > máximo se rechaza", async () => {
-    await post(`/catalog/groups/${ROLLERS_GROUP}`, { standard: "35", max: "45.5" });
+    const saved = await (
+      await post(`/catalog/groups/${ROLLERS_GROUP}`, { standard: "35", max: "45.5" })
+    ).text();
+    // Auditoría UX P2-8: cada grupo es un <details>; tras guardar vuelve abierto y su resumen al día.
+    expect(saved).toMatch(/^<details[^>]*open/);
+    expect(saved).toMatch(/<summary[\s\S]*estándar 35 %[\s\S]*máximo 45.5 %[\s\S]*<\/summary>/);
+    expect(await (await get("/catalog")).text()).toMatch(
+      /<details class="group"><summary>[\s\S]*?Rollers \[DEMO\]/,
+    );
     let group = (await catalog()).discountGroups.find((g) => g.id === ROLLERS_GROUP);
     expect(group).toMatchObject({ standardBp: 3500, maxBp: 4550 });
 

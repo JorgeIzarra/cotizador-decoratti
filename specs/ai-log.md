@@ -435,3 +435,23 @@
 - **Revisión del advisor atendida:** si la BD de Render ya tenía el encabezado privado (con `logo: "Logo.jpeg"`, que no existe sin `PRIVATE_DATA_DIR`), el PDF habría salido sin logo; ahora cae al logo público (prueba en rojo primero). Después, a pedido del coordinador: el PDF omite la vendedora si `seller_name` está vacío o es el [DEMO] (2 pruebas en rojo primero); P-22 sigue pendiente.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 1.5 horas
+### 2026-12-11 — Auditoría UX, PR 3: detalle, el total manda
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** implementación
+- **Qué se pidió:** el PR 3 de `docs/ux/auditoria-front.md`: P1-3, P1-4, P1-7, P2-5, P2-6 y P2-7 en el detalle y el historial, sin tocar los archivos del PR 4 (`extract-view.tsx`, `extract.css`, catálogo).
+- **Qué produjo:** `quote-views.tsx` con un resumen (`aside`) primero (avisos, estado, cliente, total de 2 rem con línea de latón, desglose, fechas, acciones) y el formulario o las líneas después; datos del cliente en `<details>` (se abre solo si el error no es de una línea); el descuento que falla vuelve con lo escrito, `aria-invalid`, `autofocus` y el mensaje «Máximo X %: escribiste Y %» (lo escrito se descarta si las líneas cambiaron). `DateText` en `pages/quotes.tsx` reutiliza `dateEs` del PDF dentro de `<time>`. `quotes.css`: tono por estado, `time { white-space: nowrap }`, dos columnas con el resumen `sticky` en ≥ 1024 px. Tokens `--ok` y `--sun-wash` en `app.css` y `DESIGN.md`. Pruebas primero: 2 de integración (en rojo antes de implementar) y un paso E2E con descuento 90 %. Capturas antes/después a 390 y 1440 px en `docs/ux/capturas-pr3/`.
+- **Skills / MCP usados:** impeccable (DESIGN.md), Superpowers test-driven-development y verification-before-completion, ponytail, git-agent-workflow, ai-dev-log; orchestration (Orca).
+- **Problemas de la IA:** al plegar los datos del cliente, la E2E de `layout.e2e.ts` seguía en verde pero en vacío (dos cajas de 0 px «lado a lado»); se cambió para abrir «Datos del cliente» antes de medir. El `<details>` cerrado heredaba el `gap` de la rejilla de `.line-card` y dejaba un hueco bajo el título; se vio en la captura y se corrigió.
+- **Revisiones:** Codex (P2) vio que cualquier error de línea, incluso de catálogo o medida, se pintaba en el campo de descuento: ahora solo el descuento sobre el máximo o mal escrito (`details.field = "discount"`) se marca ahí; los demás van al aviso (prueba: producto desactivado). Segunda revisión (coordinador, requiere cambios): al fallar el guardado se perdían sin aviso los datos del cliente editados, porque «Datos del cliente» queda plegado; ahora se vuelven a pintar todos los campos enviados (nombre, teléfono, dirección, vigencia, visitas extra), con prueba de integración en rojo primero. `dateEs` pasó a `src/domain/quotes.ts`, compartido por el PDF y la web.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 1 hora y 30 minutos
+
+### 2026-12-11 — Auditoría UX, PR 4: revisión de líneas
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** el PR 4 del plan de `docs/ux/auditoria-front.md`: P1-2, P2-2, P2-3, P2-4 y P2-8.
+- **Qué produjo:** `ProductChoice` con su propio flag (`flag-*`, `aria-invalid`, `aria-describedby` a su mensaje) y Producto sin marca cuando hay candidatos; motivo del servidor «Elige uno de los N modelos.»; indicador dentro del botón (`#extract-submit.htmx-request`) y `hx-swap="innerHTML show:#review:top"` con `scroll-margin-top`; «Cantidad» sin unidad (prop `numeric` explícita); `extraSummary` con «Accionamiento:», «Riel:», «Cenefa:»; `GroupForm` como `<details>` que se reemplaza entero (resumen al día tras guardar, abierto con aviso). 3 pruebas nuevas en rojo primero (P1-2, P2-4, swap) + aserción P2-8 en la integración del catálogo y en el E2E del velo. Capturas antes/después a 390 y 1440 px en `docs/ux/capturas-pr4/`.
+- **Skills / MCP usados:** Superpowers test-driven-development, impeccable (DESIGN.md), ponytail, ai-dev-log, git-agent-workflow; orchestration (Orca).
+- **Problemas de la IA:** el primer script de capturas usó una ruta relativa al directorio del config y dejó los PNG fuera del worktree; se movieron y se borró esa carpeta. Se descartaron los radios del selector (opcionales en la auditoría) y un solo botón para todos los grupos: pedía endpoint nuevo y cambio de spec; el `<details>` no toca el backend. AC-16 del catálogo falla en local por el reloj del contenedor Docker (~2 s atrás).
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 60 minutos

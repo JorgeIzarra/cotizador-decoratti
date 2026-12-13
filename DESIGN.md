@@ -15,6 +15,8 @@ colors:
   celeste: "oklch(0.8685 0.047 217)"
   beige: "oklch(0.846 0.023 99)"
   sun: "oklch(0.62 0.09 92)"
+  sun-wash: "oklch(0.95 0.03 95)"
+  ok: "oklch(0.42 0.08 150)"
   danger: "oklch(0.5 0.15 32)"
   danger-wash: "oklch(0.965 0.015 32)"
   warn: "oklch(0.55 0.1 85)"
@@ -124,7 +126,9 @@ Paleta restringida derivada del logo (PR 5): neutros con el matiz de la tinta (h
 | `--celeste` | `oklch(0.8685 0.047 217)` | `#b2dce8` | celeste del logo, tal cual |
 | `--beige` | `oklch(0.846 0.023 99)` | `#d0cdbc` | beige del logo, tal cual |
 | `--sun` | `oklch(0.62 0.09 92)` | `#9a8442` | beige, con más croma |
+| `--sun-wash` | `oklch(0.95 0.03 95)` | `#f5efd8` | beige, lavado (píldora «Enviada») |
 | `--warn` | `oklch(0.55 0.1 85)` | `#8c6c1f` | beige/tinta, latón semántico |
+| `--ok` | `oklch(0.42 0.08 150)` | `#295935` | verde semántico con la luz y el croma de la tinta |
 | `--danger` | `oklch(0.5 0.15 32)` | `#a83825` | rojo semántico con la luz de la tinta |
 | `--danger-wash` | `oklch(0.965 0.015 32)` | `#fdf0ed` | rojo semántico, lavado |
 
@@ -137,6 +141,10 @@ Paleta restringida derivada del logo (PR 5): neutros con el matiz de la tinta (h
 - **Beige del logo** (`--beige`): única franja de marca, el borde inferior de 2 px del encabezado. Nunca fondo ni texto.
 - **Celeste del logo** (`--celeste`): selección de texto. No llega a 3:1 sobre blanco: nunca texto, foco ni borde de control.
 - **Beige soleado** (`--sun`): punto de estado de las píldoras («en preparación»); 3:1 sobre `--surface-strong`.
+- **Beige lavado** (`--sun-wash`): fondo de la píldora «Enviada»; el texto encima va en tinta. `--sun` también dibuja la línea de 2 px bajo el total del detalle (la cinta métrica).
+
+### Estados de cotización
+Un tono por estado y el nombre del estado siempre escrito (el color nunca es la única señal): Borrador en celeste lavado con texto celeste profundo oscuro, Enviada en beige lavado, Aceptada en **verde de obra** (`--ok`, texto blanco, 8.2:1) y Rechazada/Vencida en rojo lavado, con texto en tinta. El verde de obra solo se usa en «Aceptada».
 
 ### Tertiary
 - **Rojo de alerta** (`--danger`): errores (borde e icono de `.alert`, campos «Falta»).
