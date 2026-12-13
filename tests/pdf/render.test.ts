@@ -40,7 +40,7 @@ const model = (lines: number, overrides: Partial<typeof line> = {}): PdfDocument
         email: "demo@example.com",
         taxId: "RUC DEMO",
       },
-      seller: "Vendedor DEMO",
+      seller: "",
       itbmsBp: 700,
     },
   );
@@ -104,7 +104,7 @@ describe("AC-27: render del PDF", () => {
     expect(drawnText(pdf)).toContain("Negocio DEMO");
   }, 3000);
 
-  test("AC-27: la vendedora [DEMO] del seed no se imprime", async () => {
+  test("AC-27: sin vendedora no se imprime esa línea", async () => {
     const text = drawnText(await renderPdf(model(1)));
     expect(text).toContain("RUC DEMO");
     expect(text.join(" ")).not.toContain("Vendedor");

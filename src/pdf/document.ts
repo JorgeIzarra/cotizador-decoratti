@@ -25,9 +25,21 @@ export const companyHeaderSchema = z.strictObject({
 });
 export type CompanyHeader = z.infer<typeof companyHeaderSchema>;
 
+/** company.json: el encabezado más la vendedora (`seller`, guardada aparte en settings.seller_name). */
+export const companyFileSchema = companyHeaderSchema.extend({ seller: field.optional() });
+
 export const DEMO_SELLER = "Vendedor DEMO";
 
-export const PUBLIC_HEADER: CompanyHeader = companyHeaderSchema.parse(publicCompany);
+const { seller: publicSeller = "", ...publicHeader } = companyFileSchema.parse(publicCompany);
+export const PUBLIC_HEADER: CompanyHeader = publicHeader;
+/** Vendedora pública (P-22, confirmada por Jorge el 2026-12-13). */
+export const PUBLIC_SELLER = publicSeller;
+
+/** La BD de Render quedó con el [DEMO] del seed: vacía, ausente o «Vendedor DEMO» → la pública. */
+export function sellerOrPublic(stored: unknown): string {
+  const seller = typeof stored === "string" ? stored.trim() : "";
+  return seller && seller !== DEMO_SELLER ? seller : PUBLIC_SELLER;
+}
 
 /** El seed anterior al PR 5 guardó un encabezado [DEMO] (también en Render): se sustituye por el público. */
 export function headerOrPublic(stored: unknown): CompanyHeader {
@@ -130,8 +142,7 @@ export function quoteDocument(
       phones: pdfSafe(ctx.header.phones),
       email: pdfSafe(ctx.header.email),
       taxId: pdfSafe(ctx.header.taxId),
-      // El valor [DEMO] del seed no se imprime hasta que Jorge confirme la vendedora (P-22).
-      seller: ctx.seller.trim() === DEMO_SELLER ? "" : pdfSafe(ctx.seller.trim()),
+      seller: pdfSafe(ctx.seller.trim()),
     },
     customer: [customer.name, customer.address, customer.phone, customer.taxId]
       .filter((v): v is string => !!v)

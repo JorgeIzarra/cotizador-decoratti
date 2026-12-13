@@ -2,6 +2,8 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
 ## [Unreleased]
+### Cambiado
+- Vendedora pública en el PDF (P-22, confirmada por Jorge): `src/pdf/company.json` trae `seller`; si `settings.seller_name` está vacío o es el [DEMO] del seed anterior (como en la BD de Render), el PDF usa esa vendedora, y el seed DEMO la guarda. Una vendedora de `$PRIVATE_DATA_DIR/company.json` sigue mandando.
 ### Añadido
 - README reescrito para la entrega (#30): qué es y enlace a la app en Render, badges de CI, 4 capturas a 390 px con el catálogo [DEMO] (`docs/readme/`), flujo y diagrama de arquitectura en Mermaid verificados contra el código, funcionalidades y reglas de negocio, arranque local con admin y variables, pruebas (check, E2E, evals), despliegue y cómo se construyó con agentes. El detalle de la carga de datos en Render pasa a `docs/despliegue.md`.
 - `bun run db:demo-quotes`: 8 cotizaciones de ejemplo en la BD local (clientes «(ejemplo)», roller, cortina, papel solar, toldo, con motor, cenefa, riel de dos vías y descuento adicional dentro del máximo; borrador, enviada, aceptada, rechazada y vencida). Se crean con `createQuote`/`changeStatus` y el catálogo activo, sin montos a mano; se niega con `NODE_ENV=production` o una `DATABASE_URL` que no sea localhost, 127.0.0.1 o ::1 (o que traiga `?host=`/`?hostaddr=`) y no duplica al repetirse.

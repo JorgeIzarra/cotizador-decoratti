@@ -487,6 +487,16 @@
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 15 minutos
 
+### 2026-12-13 — Vendedora pública en el PDF (P-22)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** que el PDF muestre la vendedora confirmada por Jorge en local y en Render (sin `PRIVATE_DATA_DIR` y con `seller_name` = [DEMO] en la BD), siguiendo el patrón de `headerOrPublic`.
+- **Qué produjo:** clave `seller` en `src/pdf/company.json`; `companyFileSchema` pasa de `seed.ts` a `document.ts` y separa `PUBLIC_HEADER` de `PUBLIC_SELLER`; `sellerOrPublic` (vacía, ausente o «Vendedor DEMO» → la pública) en `route.ts`; el seed DEMO guarda la pública. `quoteDocument` ya no filtra el [DEMO] (lo resuelve la ruta). 2 pruebas en rojo primero (claves de `company.json`, `sellerOrPublic`); se comprobó que el PDF dibuja el nombre.
+- **Skills / MCP usados:** Superpowers test-driven-development y verification-before-completion, ponytail, git-agent-workflow, ai-dev-log; orchestration (Orca).
+- **Problemas de la IA:** el nombre se dejó solo en `company.json` (las pruebas lo leen de ahí) para no chocar con el escaneo `PRIVATE_PATTERNS` del CI, que exceptúa únicamente ese archivo.
+- **Intervención humana:** Jorge confirmó el nombre y autorizó subirlo; pendiente de revisión
+- **Tiempo aprox.:** 25 minutos
+
 ### 2026-12-13 — README final (#30)
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol docs (worker de Orca)
 - **Fase:** documentación
