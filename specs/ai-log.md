@@ -526,3 +526,14 @@
 - **Problemas de la IA:** el primer render cruzaba la flecha de Telegram sobre la caja del cliente MCP; se reacomodaron las cajas y se volvió a exportar.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 30 minutos
+
+### 2026-12-13 — Métricas y entregables al día (parte de #30)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol docs (worker de Orca)
+- **Fase:** requerimientos
+- **Qué se pidió:** rehacer `docs/ai-log-resumen.md` al corte actual (#68–#84) y documentar cada entregable de `CONTEXTO_PROYECTO.md` §2 con su evidencia.
+- **Qué produjo:** `docs/ai-log-resumen.md` al corte `4dec459` (48 PRs, 265 commits, 81 comentarios de revisión, 51 commits `test(...)`, 429 pruebas en CI) con el relevo de OpenCode, el incidente del `.env`, las skills usadas y los PRs de UX 1–5; `docs/entregables.md` con estado y evidencia por punto; casillas de §2 marcadas; regla 7b en `AGENTS.md` y `git-agent-workflow`.
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, ponytail; `gh` y `git` para las cifras.
+- **Problemas de la IA:** el primer clasificador de revisiones contaba respuestas del autor como revisiones y atribuía a Claude las de OpenCode que empiezan por «Veredicto»; se corrigió y se comprobó que con PRs ≤ #67 reproduce el corte anterior (52 = 21/12/10/7/2). Las pruebas locales saltan 141 sin BD; las cifras de pruebas salen del CI de `main`. El incidente del `.env` no tenía registro en el repo: se documenta sin la clave, con la fecha que dio el coordinador (2026-12-12), y a su pedido la regla de revisores sin entorno local quedó escrita en `AGENTS.md` (7b) y en `git-agent-workflow`.
+- **Intervención humana:** pendiente de revisión.
+- **Tiempo aprox.:** 60 min
+

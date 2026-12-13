@@ -26,6 +26,7 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 5. **TDD**: primero la prueba que falla, luego el código. El motor de precios necesita ≥ 95 % de cobertura.
 6. Toda prueba ligada a un criterio de aceptación lleva su ID en el nombre: `test("AC-07: ...")`.
 7. **Nunca** escribas secretos en el código, en logs ni en commits. Las keys van en `.env` (ignorado por Git).
+7b. **Revisores sin entorno local.** Los revisores de PR de modelos de terceros (OpenCode) y los revisores en relevo **no** leen ni editan `.env` ni archivos de secretos, y **no** corren setup, Docker ni pruebas: revisan con `gh pr diff/view/checks` y la lectura de la rama (`git show`); la evidencia de pruebas la da el CI. Motivo: el 2026-12-12 un revisor de OpenCode imprimió el `.env` y se rotó la clave.
 8. Mínimo código posible (Ponytail), **pero nunca** a costa de pruebas, validación, reglas de negocio o seguridad.
 9. Idioma: código e identificadores en **inglés**; textos de la interfaz, specs, commits y PRs en **español**.
 
