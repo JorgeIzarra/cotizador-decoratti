@@ -56,3 +56,6 @@ Entrega del proyecto final (Tópicos Especiales II): cotizador web con extracci�
 - Layout (#48): rutas inexistentes responden 404 dentro del shell (JSON bajo `/api` y `/mcp`); la sección activa se subraya además del color; htmx 2.0.11 se sirve desde `/assets/` con `integrity` verificado por prueba; con `hx-boost` el foco pasa al `main` y se anuncia el título (también al volver con "atrás"), y los 403/404 se muestran en el shell (`htmx-config`); `serveStatic` usa ruta absoluta; login y "sin permiso" usan el shell (sin navegación) con campos de 48 px.
 - Módulo IA: `notes` con precios o descuentos se descarta y se marca; el prompt (v2) ya no supone cantidad 1; el flag de producto incierto va siempre en `productId` (#43).
 - `jsonb` ya no se guarda doblemente codificado con Drizzle + `Bun.SQL`; CHECK `>= 0` en todos los montos de `quotes` y en `quote_lines.extra_discount_cents` (migración `0001`); la prueba de integración usa una BD con nombre único y solo borra la que creó (#6).
+
+[Unreleased]: https://github.com/JorgeIzarra/cotizador-decoratti/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/JorgeIzarra/cotizador-decoratti/releases/tag/v1.0.0
