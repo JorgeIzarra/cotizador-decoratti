@@ -1,4 +1,5 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
+import publicCompany from "../../src/pdf/company.json";
 import {
   companyHeaderSchema,
   dateEs,
@@ -192,6 +193,23 @@ describe("AC-27: modelo del documento", () => {
     expect(companyHeaderSchema.parse(PUBLIC_HEADER)).toEqual(PUBLIC_HEADER);
     expect(PUBLIC_HEADER.name).toBe("Decoratti");
     expect(PUBLIC_HEADER.logo).toBe("logo-decoratti.png");
+  });
+
+  test("AC-27: company.json solo trae las claves públicas (el CI no escanea ese archivo)", () => {
+    expect(Object.keys(publicCompany).sort()).toEqual(["email", "logo", "name", "phones", "taxId"]);
+  });
+
+  test("AC-27: un encabezado guardado inválido avisa por consola antes de caer al público", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => {});
+    try {
+      expect(headerOrPublic({ nombre: "x" })).toEqual(PUBLIC_HEADER);
+      expect(warn).toHaveBeenCalledTimes(1);
+      headerOrPublic(undefined);
+      headerOrPublic({ ...header, name: "Negocio DEMO" });
+      expect(warn).toHaveBeenCalledTimes(1);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   test("AC-27: sin encabezado o con el [DEMO] del seed anterior → el público; otro se respeta", () => {

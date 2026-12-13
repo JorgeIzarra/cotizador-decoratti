@@ -465,3 +465,13 @@
 - **Problemas de la IA:** la comprobación en el navegador usó al principio `toHaveText`, que lee `textContent` e incluye el texto oculto con `display:none`; se cambió a `innerText`, que refleja lo que llega al árbol accesible.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 25 minutos
+
+### 2026-12-13 — Auditoría UX, PR 5b: seguimiento de la revisión de #77
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** feedback
+- **Qué se pidió:** los menores de las dos revisiones de #77: aviso al caer al encabezado público, prueba de las claves de `src/pdf/company.json`, texto del comentario de `security.yml`, no leer dos veces el logo, addendum de ADR-0003 sobre las capturas del PDF y comentario huérfano de `app.css`.
+- **Qué produjo:** `console.warn` en `headerOrPublic` solo si hay un encabezado guardado e inválido; prueba que fija las claves name/phones/email/taxId/logo; en `route.ts` el respaldo del logo se salta si es el mismo archivo ya buscado; textos de `security.yml`, ADR-0003 y `app.css` corregidos. 1 prueba nueva en rojo primero (el aviso); la de claves es una guarda que ya pasa.
+- **Skills / MCP usados:** Superpowers test-driven-development, ponytail, git-agent-workflow, ai-dev-log; orchestration (Orca).
+- **Problemas de la IA:** ninguno; no se cambió `--sun` (3.05:1 cumple el 3:1 de elementos no textuales y la tarea no lo pedía).
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 15 minutos

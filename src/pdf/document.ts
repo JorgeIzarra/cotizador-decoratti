@@ -32,6 +32,8 @@ export const PUBLIC_HEADER: CompanyHeader = companyHeaderSchema.parse(publicComp
 /** El seed anterior al PR 5 guardó un encabezado [DEMO] (también en Render): se sustituye por el público. */
 export function headerOrPublic(stored: unknown): CompanyHeader {
   const parsed = companyHeaderSchema.safeParse(stored);
+  if (stored !== undefined && !parsed.success)
+    console.warn("settings.company_header inválido: el PDF usa el encabezado público");
   return parsed.success && parsed.data.name !== "Negocio DEMO" ? parsed.data : PUBLIC_HEADER;
 }
 
