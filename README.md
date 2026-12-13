@@ -50,6 +50,7 @@ flowchart LR
     WEB["Vistas JSX + htmx"] --> EXT["Módulo IA<br/>texto → líneas (Zod)"]
     WEB --> Q["Cotizaciones<br/>estados, vigencia, snapshot"]
     API["API REST /api/*"] --> Q
+    API --> EXT
     MCP["Servidor MCP<br/>5 herramientas"] --> Q
     MCP --> CAT
     EXT --> CAT["Catálogo<br/>resolver de productos"]
@@ -94,19 +95,20 @@ bun install
 cp .env.example .env          # completa los valores (nunca subas .env)
 docker compose up -d db       # PostgreSQL 16 (DB_PORT=5433 si 5432 está ocupado; ajusta DATABASE_URL)
 bun run db:migrate            # aplica las migraciones de drizzle/
-bun run db:seed               # ajustes, catálogo [DEMO] y admin inicial
+bun run db:seed               # ajustes, admin inicial y catálogo [DEMO] (si PRIVATE_DATA_DIR está vacío)
 bun run db:demo-quotes        # opcional: 8 cotizaciones de ejemplo (solo BD local; no duplica)
 bun run dev                   # http://localhost:3000
 ```
+Otros comandos de BD: `bun run db:generate` genera una migración tras cambiar `src/db/schema.ts`, y `bun run catalog:import [carpeta]` importa un catálogo JSON (por defecto `$PRIVATE_DATA_DIR/catalog/`) y desactiva los productos que ya no vienen.
 
 Variables que lee la app (`.env`):
 | Variable | Para qué |
 |---|---|
 | `DATABASE_URL` | PostgreSQL local (credenciales en `docker-compose.yml`) |
-| `SESSION_SECRET` | firma de la cookie de sesión; obligatoria en producción |
+| `SESSION_SECRET` | firma de la cookie de sesión: 32+ caracteres; obligatoria en producción |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD` | admin que crea `db:seed` (contraseña de 12+ caracteres); sin ellas no hay con quién entrar |
 | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | la extracción con IA; recomendado `deepseek/deepseek-v4.1-flash` ([evals](docs/evals/2026-12-11.md)) |
-| `PRIVATE_DATA_DIR` | opcional: carpeta **fuera del repo** con el catálogo real; las pruebas que la usan se saltan si no existe |
+| `PRIVATE_DATA_DIR` | opcional: carpeta **fuera del repo** con el catálogo real; si está definida, `db:seed` no carga el catálogo DEMO. Las pruebas que la usan se saltan si no existe |
 | `LLM_MODE=fake` | solo para pruebas E2E: IA simulada sin OpenRouter; la app no arranca con ella en producción |
 
 ### Pruebas
