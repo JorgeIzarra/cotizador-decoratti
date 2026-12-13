@@ -473,8 +473,9 @@
 - **Qué produjo:** `src/db/demo-quotes.ts`: elige productos del catálogo activo (DEMO o real), toma medidas de una celda fabricable de la tabla, prueba cada línea con `previewQuote` y cae a una variante más simple si el catálogo no tiene el accesorio o el descuento no cabe; crea con `createQuote` y mueve el estado con `changeStatus` fechando atrás solo las finales. Guardia `assertLocalTarget` (producción o host remoto → error) e idempotencia por nombre de cliente «(ejemplo)». Prueba de integración con BD desechable (variedad, montos = motor, segunda corrida crea 0, error sin productos) y de la guardia. Capturas DEMO a 390 px en `docs/ux/capturas-demo-quotes/`.
 - **Skills / MCP usados:** Superpowers test-driven-development y verification-before-completion, ponytail, git-agent-workflow, ai-dev-log; orchestration (Orca).
 - **Problemas de la IA:** `docker compose up -d db` desde el worktree levantó un segundo PostgreSQL (proyecto `demo-quotes`, puerto 5432) en vez de usar el del checkout principal en 5433; se bajó y se borró su volumen. `expect(...).rejects` se colgó otra vez con Bun.SQL y se cambió a try/catch. La prueba se escribió antes del script, pero pasó al primer intento: no se vio en rojo.
+- **Revisiones:** QA (requiere cambios): el PR tenía conflictos con `main` y el CI nunca había corrido; se trajo `main` conservando ambas entradas. La guardia aceptaba `?host=`/`?hostaddr=` en la URL (en libpq redirigen la conexión) y rechazaba `::1`: 7 pruebas nuevas de la guardia (4 en rojo primero) y la guardia ahora rechaza esos parámetros y admite `[::1]`.
 - **Intervención humana:** pendiente de revisión
-- **Tiempo aprox.:** 50 minutos
+- **Tiempo aprox.:** 50 minutos + 20 de la revisión
 
 ### 2026-12-13 — Auditoría UX, PR 5b: seguimiento de la revisión de #77
 - **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)

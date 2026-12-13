@@ -21,6 +21,20 @@ describe("assertLocalTarget", () => {
     ).toThrow();
     expect(() => assertLocalTarget({})).toThrow();
   });
+  test("acepta ::1", () => {
+    expect(() => assertLocalTarget({ DATABASE_URL: "postgres://u:p@[::1]:5433/x" })).not.toThrow();
+  });
+  test.each([
+    "postgres://u:p@localhost.evil.com/db",
+    "postgres://localhost@evil.com/db",
+    "postgres://u:localhost@evil.com/db",
+    "postgres://u:p@localhost:5432,evil.com:5432/db",
+    "postgres://u:p@localhost/db?host=evil.com",
+    "postgres://u:p@localhost/db?sslmode=disable&hostaddr=203.0.113.7",
+    "postgres://u:p@localhost/db?HOST=evil.com",
+  ])("rechaza el host disfrazado %s", (url) => {
+    expect(() => assertLocalTarget({ DATABASE_URL: url })).toThrow();
+  });
 });
 
 // Se salta sin PostgreSQL; BD desechable con nombre único (mismo patrón que quotes.integration.test.ts).

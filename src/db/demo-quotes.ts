@@ -11,16 +11,19 @@ import { customers, users } from "./schema";
 type Db = typeof defaultDb;
 type Env = Record<string, string | undefined>;
 
-/** Nunca en producción ni contra una BD remota (Render): solo localhost/127.0.0.1. */
+/** Nunca en producción ni contra una BD remota (Render): solo localhost, 127.0.0.1 o ::1. */
 export function assertLocalTarget(env: Env) {
   if (env.NODE_ENV === "production")
     throw new Error("db:demo-quotes no corre con NODE_ENV=production");
   let host = "";
   try {
-    host = new URL(env.DATABASE_URL ?? "").hostname;
+    const url = new URL(env.DATABASE_URL ?? "");
+    // ?host= / ?hostaddr= redirigen la conexión en libpq: el host real ya no sería el de la URL.
+    const redirected = [...url.searchParams.keys()].some((k) => /^host(addr)?$/i.test(k));
+    if (!redirected) host = url.hostname;
   } catch {}
-  if (host !== "localhost" && host !== "127.0.0.1")
-    throw new Error("db:demo-quotes solo corre contra una BD local (localhost o 127.0.0.1)");
+  if (!["localhost", "127.0.0.1", "[::1]"].includes(host))
+    throw new Error("db:demo-quotes solo corre contra una BD local (localhost, 127.0.0.1 o ::1)");
 }
 
 interface LineSpec {
