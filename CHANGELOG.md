@@ -3,6 +3,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 ### Cambiado
+- Specs al día con el código (#30): arquitectura con el diagrama del README, PDF con PDFKit (ADR-0004 aceptado), 5 herramientas MCP para clientes externos, extracción con el resolver de catálogo sin MCP (BR-15), rutas reales de `api.md` (sin `/api/quotes/preview`, `/api/catalog` ni `POST /catalog/import`), migración 0005 en el modelo de datos y bot de Telegram marcado como pendiente fuera de la entrega (#29). Cada cambio de decisión queda con una nota «Cambió en #NN».
 - Vendedora pública en el PDF (P-22, confirmada por Jorge): `src/pdf/company.json` trae `seller`; si `settings.seller_name` está vacío o es el [DEMO] del seed anterior (como en la BD de Render), el PDF usa esa vendedora, y el seed DEMO la guarda. Una vendedora de `$PRIVATE_DATA_DIR/company.json` sigue mandando.
 ### Añadido
 - README reescrito para la entrega (#30): qué es y enlace a la app en Render, badges de CI, 4 capturas a 390 px con el catálogo [DEMO] (`docs/readme/`), flujo y diagrama de arquitectura en Mermaid verificados contra el código, funcionalidades y reglas de negocio, arranque local con admin y variables, pruebas (check, E2E, evals), despliegue y cómo se construyó con agentes. El detalle de la carga de datos en Render pasa a `docs/despliegue.md`.

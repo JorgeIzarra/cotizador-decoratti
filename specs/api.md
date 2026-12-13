@@ -1,6 +1,6 @@
-# API y herramientas MCP (borrador)
+# API y herramientas MCP
 
-> Las vistas usan htmx: muchas rutas devuelven fragmentos HTML. Las rutas `/api/*` devuelven JSON (para Telegram, pruebas e integración).
+> Las vistas usan htmx: muchas rutas devuelven fragmentos HTML. Las rutas `/api/*` devuelven JSON (para pruebas, integración y, a futuro, el bot de Telegram, pendiente en #29).
 > Todas requieren sesión salvo `/login`, `/health` y los estáticos de `/assets/*` (CSS, favicon; sin datos). Entradas validadas con Zod.
 
 ## Web (HTML)
@@ -10,7 +10,9 @@
 | POST | `/logout` | Cierra la sesión y redirige a `/login` |
 | GET | `/` | Historial de cotizaciones (`?status=` filtra; un estado desconocido muestra todas) |
 | GET | `/quotes/new` | Formulario: cliente + texto libre |
-| POST | `/quotes/extract` | Texto → líneas propuestas por la IA (fragmento htmx) |
+| POST | `/quotes/new/extract` | Texto → líneas propuestas por la IA (fragmento htmx; si la IA falla, carga manual). Cambió en #22: antes `/quotes/extract` |
+| GET | `/quotes/new/line?n=` | Tarjeta de línea vacía para agregar a mano (fragmento htmx) |
+| POST | `/quotes/new/review` | Líneas editadas → validación en el servidor y líneas aprobadas (fragmento htmx) |
 | POST | `/quotes/new/save` | `customerName` + `lines` (JSON de las líneas aprobadas) → crea el borrador y responde `HX-Redirect: /quotes/:id`; sin cliente o con una línea sin producto del catálogo, aviso y no crea nada |
 | GET/POST | `/quotes/:id` | Ver / editar borrador (cliente, vigencia, visitas extra y descuento adicional por línea con su máximo permitido), recalcular y guardar; las líneas se recalculan desde su `price_snapshot.input` |
 | POST | `/quotes/:id/status` | Cambiar estado (`sent`, `accepted`, `rejected`) |
@@ -22,7 +24,8 @@
 | POST | `/catalog/:id/adjust/preview` | `percent` → vista previa del ajuste masivo, no guarda (admin) |
 | POST | `/catalog/:id/adjust` | `percent` + `token` de la vista previa → aplica el ajuste masivo ±X % (admin) |
 | POST | `/catalog/groups/:id` | `standard` y `max` (%) del grupo de descuento (admin) |
-| POST | `/catalog/import` | Importar lista digitalizada (JSON validado) (admin) |
+
+Cambió en #15/#18: la importación de la lista digitalizada no tiene ruta web (`POST /catalog/import` no existe); se hace por consola con `bun run catalog:import [carpeta]` (ver `data-model.md`).
 
 ## Sesión y roles (#16)
 - Contraseñas con `Bun.password` (argon2id). Correo sin distinguir mayúsculas. Credenciales malas → 401 con un mensaje genérico (no revela si el correo existe).
@@ -50,14 +53,14 @@
 |---|---|---|
 | GET | `/health` | `{ ok: true, db: "up" \| "down" \| "unknown" }` — `down` si la BD no responde; `unknown` sin `DATABASE_URL` |
 | POST | `/api/extract` | `{ text }` (1–2000 caracteres) → `{ lines: ExtractedLine[] }`; 400 `VALIDATION_ERROR` si el cuerpo no es válido; 503 `AI_UNAVAILABLE` si el LLM falla, se agota el timeout (20 s) o devuelve dos respuestas inválidas (se reintenta 1 vez con el error de Zod) → carga manual. `productId` lo resuelve el código, nunca el LLM; `quantity`, `widthCm`, `heightCm` en `null` llevan flag `missing`. Requiere sesión. |
-| POST | `/api/quotes/preview` | `{ lines: LineInput[], zoneId, extraVisits }` → `QuoteTotals` (no guarda) |
 | POST | `/api/quotes` | `{ customer, lines: QuoteLineInput[], zoneId?, extraVisits?, sourceText?, validUntil? }` → 201 `Quote` (borrador con número, ver "Cotizaciones (#19)") |
 | GET | `/api/quotes?status=&limit=` | `{ quotes: QuoteSummary[] }` (más reciente primero; `limit` 1–200, por defecto 50) |
 | GET | `/api/quotes/:id` | `Quote` |
 | PATCH | `/api/quotes/:id` | `{ customer?, lines?, zoneId?, extraVisits?, sourceText?, validUntil? }` → `Quote`; solo `draft`, si no 409 `INVALID_STATE` |
 | POST | `/api/quotes/:id/status` | `{ status: "sent" \| "accepted" \| "rejected" }` → `Quote`; transición inválida → 409 `INVALID_STATE` |
 | POST | `/api/quotes/:id/requote` | solo `expired` → 201 `Quote` nueva con precios vigentes |
-| GET | `/api/catalog` | productos + variantes activos |
+
+No implementadas (estaban en el borrador): `POST /api/quotes/preview` (la vista previa sin guardar existe solo como herramienta MCP `calcular_cotizacion`, #28) y `GET /api/catalog` (los productos activos se consultan con `buscar_producto` o en `/catalog`, solo admin). [[PENDIENTE: agregarlas solo si las pide el bot de Telegram (#29)]]
 
 ## Cotizaciones (#19)
 - **El servidor nunca confía en el cliente:** los esquemas Zod son estrictos (un campo desconocido como `unitPriceCents`, `description` o `manualPriceCents` → 400 `VALIDATION_ERROR`); cada `productId` y `accessoryIds` se vuelve a buscar en el catálogo **activo** (`loadCatalog`) y todo monto sale de `priceLine`. Un id inexistente o inactivo → 400 `VALIDATION_ERROR` con `details.line`. La descripción la arma el servidor. El usuario sale de la sesión.
@@ -74,7 +77,7 @@ type ExtractedLine = {
   room: string | null;
   productQuery: string;              // texto tal como lo dijo la dueña ("roller blackout paris")
   category: "roller" | "roller_volume" | "curtain" | "awning" | "film" | "mesh" | null;
-  productId: string | null;          // resuelto contra el catálogo (buscar_producto)
+  productId: string | null;          // lo resuelve el código contra el catálogo (mismo resolver que buscar_producto)
   candidates: { id: string; name: string }[]; // varias coincidencias en el catálogo (#53); [] si no.
                                      // Los pone el código con el ProductResolver, nunca el LLM
   fabric: string | null;             // tela / color / tonalidad mencionada

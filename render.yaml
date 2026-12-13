@@ -23,7 +23,7 @@ services:
       - key: OPENROUTER_API_KEY
         sync: false # Jorge lo pega en el dashboard; nunca en el repo
       - key: OPENROUTER_MODEL
-        sync: false # [[PENDIENTE: modelo elegido en las evals]]
+        value: deepseek/deepseek-v4.1-flash # elegido en las evals (docs/evals/2026-12-11.md)
       # APP_ORIGIN es opcional: vacío usa RENDER_EXTERNAL_URL.
       # PRIVATE_DATA_DIR no se define: el catálogo real se importa una vez desde la PC de
       # Jorge con el DATABASE_URL de producción (ADR-0003) y la app no lo lee en ejecución.

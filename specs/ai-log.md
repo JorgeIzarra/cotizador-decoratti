@@ -506,3 +506,13 @@
 - **Problemas de la IA:** las capturas existentes servían a medias (una con el enlace «Saltar al contenido» visible y otra con la paleta ciruela anterior), por eso se regeneraron. La captura del PDF mostraba los datos de contacto públicos de `src/pdf/company.json`; como el addendum de ADR-0003 solo cubre capturas en `docs/ux/`, se taparon en la imagen.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 60 minutos
+
+### 2026-12-13 — Specs al día con el código (parte de #30)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol docs (worker de Orca)
+- **Fase:** documentación
+- **Qué se pidió:** recorrer `specs/` y alinear cada afirmación con `main` (Typst, número de herramientas MCP, IA vía MCP, Telegram), dejando "Cambió en #NN" en vez de borrar historia, con el diagrama Mermaid del README de #82.
+- **Qué produjo:** `architecture.md` con el diagrama del README, componentes con rutas de código, PDFKit, 5 herramientas MCP para clientes externos y Telegram pendiente; BR-15 con el resolver de catálogo en lugar de MCP; `api.md` con las rutas reales de `/quotes/new/*` y sin las rutas que no existen (`/api/quotes/preview`, `/api/catalog`, `POST /catalog/import`); migración 0005 en `data-model.md`; Telegram fuera de la entrega en `outcome.md` y AC-31; ADR-0004 aceptado.
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, ponytail; orchestration (Orca).
+- **Problemas de la IA:** ninguno; cada ruta se verificó con grep sobre `src/` antes de editar el spec.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 25 minutos
