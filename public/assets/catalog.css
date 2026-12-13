@@ -56,7 +56,6 @@
   font-size: 0.875rem;
 }
 
-.group-form,
 .price-form,
 .adjust-form,
 .cell-form,
@@ -149,4 +148,67 @@
   gap: 2px;
   padding: 10px 0;
   border-bottom: 1px solid var(--line);
+}
+
+/* Descuentos por grupo: lista compacta; cada grupo se abre para editarlo (auditoría UX P2-8). */
+.group-list {
+  margin-top: 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+.group + .group {
+  border-top: 1px solid var(--line);
+}
+
+.group summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 12px;
+  min-height: var(--tap);
+  padding: 12px 16px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.group summary::-webkit-details-marker {
+  display: none;
+}
+
+/* Flecha propia: con display:flex el marcador nativo desaparece. */
+.group summary::before {
+  content: "▸" / "";
+  color: var(--ink-muted);
+  transition: transform 160ms ease-out;
+}
+
+.group[open] summary::before {
+  transform: rotate(90deg);
+}
+
+.group summary:hover,
+.group[open] summary {
+  background: var(--surface);
+}
+
+.group-name {
+  font-weight: 600;
+}
+
+.group-values {
+  margin-left: auto;
+  color: var(--ink-muted);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.group-form {
+  padding: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.group-form .pair {
+  margin-bottom: 16px;
 }

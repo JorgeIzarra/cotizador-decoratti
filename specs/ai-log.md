@@ -424,3 +424,13 @@
 - **Problemas de la IA:** la primera versión de la prueba medía `window.innerWidth`, que en la emulación de iPhone crece con el desborde, y daba verde con el catálogo roto; se cambió a `documentElement.clientWidth`. Las capturas de página completa mostraban «Saltar al contenido» (foco tras el swap de htmx, igual antes y después); se ocultó solo para la foto.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 1 hora
+
+### 2026-12-11 — Auditoría UX, PR 4: revisión de líneas
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** desarrollo
+- **Qué se pidió:** el PR 4 del plan de `docs/ux/auditoria-front.md`: P1-2, P2-2, P2-3, P2-4 y P2-8.
+- **Qué produjo:** `ProductChoice` con su propio flag (`flag-*`, `aria-invalid`, `aria-describedby` a su mensaje) y Producto sin marca cuando hay candidatos; motivo del servidor «Elige uno de los N modelos.»; indicador dentro del botón (`#extract-submit.htmx-request`) y `hx-swap="innerHTML show:#review:top"` con `scroll-margin-top`; «Cantidad» sin unidad (prop `numeric` explícita); `extraSummary` con «Accionamiento:», «Riel:», «Cenefa:»; `GroupForm` como `<details>` que se reemplaza entero (resumen al día tras guardar, abierto con aviso). 3 pruebas nuevas en rojo primero (P1-2, P2-4, swap) + aserción P2-8 en la integración del catálogo y en el E2E del velo. Capturas antes/después a 390 y 1440 px en `docs/ux/capturas-pr4/`.
+- **Skills / MCP usados:** Superpowers test-driven-development, impeccable (DESIGN.md), ponytail, ai-dev-log, git-agent-workflow; orchestration (Orca).
+- **Problemas de la IA:** el primer script de capturas usó una ruta relativa al directorio del config y dejó los PNG fuera del worktree; se movieron y se borró esa carpeta. Se descartaron los radios del selector (opcionales en la auditoría) y un solo botón para todos los grupos: pedía endpoint nuevo y cambio de spec; el `<details>` no toca el backend. AC-16 del catálogo falla en local por el reloj del contenedor Docker (~2 s atrás).
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 60 minutos
