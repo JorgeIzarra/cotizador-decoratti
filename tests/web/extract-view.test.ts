@@ -144,6 +144,19 @@ describe("UI de extracción", () => {
     expect(inputTag(html, "room")).toContain('value="cocina"');
   });
 
+  test("AC-34: los extras se leen con su nombre (auditoría UX P2-4)", async () => {
+    const extra = (o: object) =>
+      review(fixed(ac23), line({ widthCm: "", extra: JSON.stringify(o) }));
+
+    const manual = await extra({ motorized: false, rail: "ripple_fold", valance: true });
+    expect(manual).toContain("Accionamiento: manual");
+    expect(manual).toContain("Riel: ripple fold");
+    expect(manual).toContain("Cenefa: sí");
+    expect(await extra({ motorized: true, motorHint: "Somfy" })).toContain(
+      "Accionamiento: motorizado (Somfy)",
+    );
+  });
+
   test("AC-34: aprobar sin líneas → aviso", async () => {
     const html = await (await fixed(ac23).request("/quotes/new/review", form([]))).text();
 
@@ -285,6 +298,8 @@ describe("UI de extracción en la app", () => {
     expect(html).toContain('maxlength="2000"');
     expect(html).toContain("hx-indicator=");
     expect(html).toContain("Interpretando");
+    // P2-2: la vista baja a las líneas propuestas al llegar.
+    expect(html).toContain('hx-swap="innerHTML show:#review:top"');
   });
 
   test("AC-34: extraer sin sesión redirige a /login", async () => {
@@ -344,7 +359,7 @@ describe("UI de extracción: selector de producto ambiguo (#53)", () => {
 
     expect(html).not.toContain("línea aprobada");
     expect(html).toContain('role="alert"');
-    expect(html).toContain("Elige el modelo del catálogo.");
+    expect(html).toContain("Elige uno de los 2 modelos.");
     expect(html).toMatch(/<select[^>]*name="productId"/);
   });
 
@@ -373,5 +388,18 @@ describe("UI de extracción: selector de producto ambiguo (#53)", () => {
     const html = await review(route, veloLine({ productId: "" }));
     const select = html.match(/<select[^>]*name="productId"[^>]*>/)?.[0] ?? "";
     expect(select).toContain('aria-invalid="true"');
+  });
+
+  test("AC-34: la ambigüedad marca el modelo, no el producto (auditoría UX P1-2)", async () => {
+    const html = await review(route, veloLine({ productId: "" }));
+    const select = html.match(/<select[^>]*name="productId"[^>]*>/)?.[0] ?? "";
+    const flagId = select.match(/aria-describedby="([^"]+)"/)?.[1];
+
+    expect(flagId).toBeTruthy();
+    expect(html).toMatch(
+      new RegExp(`<p class="flag" id="${flagId}">[\\s\\S]*?Elige uno de los 2 modelos`),
+    );
+    expect(inputTag(html, "productQuery")).not.toContain("aria-invalid");
+    expect(inputTag(html, "productQuery")).not.toContain("aria-describedby");
   });
 });

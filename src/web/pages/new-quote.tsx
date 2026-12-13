@@ -12,8 +12,9 @@ export const NewQuotePage = () => (
       class="extract-form"
       hx-post="/quotes/new/extract"
       hx-target="#review"
+      hx-swap="innerHTML show:#review:top"
       hx-disabled-elt="find button"
-      hx-indicator="#extract-busy"
+      hx-indicator="#extract-submit"
     >
       <div class="field">
         <label for="order-text">Pedido</label>
@@ -26,12 +27,11 @@ export const NewQuotePage = () => (
           placeholder="3 roller blackout de 1.80 x 2.10 para los cuartos"
         />
       </div>
-      <button type="submit" class="button button-primary">
-        Interpretar pedido
+      {/* El aviso vive en el botón: no deja hueco mientras no actúa (auditoría UX P2-2). */}
+      <button id="extract-submit" type="submit" class="button button-primary">
+        <span class="idle-label">Interpretar pedido</span>
+        <span class="busy-label">Interpretando… puede tardar unos segundos</span>
       </button>
-      <p id="extract-busy" class="htmx-indicator" role="status">
-        Interpretando el pedido… puede tardar unos segundos.
-      </p>
     </form>
     <div id="review" />
   </>

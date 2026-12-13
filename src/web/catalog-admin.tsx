@@ -99,42 +99,50 @@ type GroupFormProps = {
   values?: { standard: string; max: string };
 };
 
+/** Un grupo cerrado muestra sus valores; abierto, el formulario (auditoría UX P2-8). */
 const GroupForm = ({ group, alert, done, values }: GroupFormProps) => (
-  <form
-    class="group-form"
-    hx-post={`/catalog/groups/${group.id}`}
-    hx-target="this"
-    hx-swap="outerHTML"
-  >
-    <h3>{group.name}</h3>
-    {alert ? <Alert>{alert}</Alert> : null}
-    {done ? <Done>{done}</Done> : null}
-    <div class="pair">
-      <div class="field">
-        <label for={`std-${group.id}`}>Estándar (%)</label>
-        <input
-          id={`std-${group.id}`}
-          name="standard"
-          value={values?.standard ?? formatPercent(group.standardBp)}
-          inputmode="decimal"
-          required
-        />
+  <details class="group" open={!!(alert || done)}>
+    <summary>
+      <span class="group-name">{group.name}</span>
+      <span class="group-values">
+        estándar {formatPercent(group.standardBp)} % · máximo {formatPercent(group.maxBp)} %
+      </span>
+    </summary>
+    <form
+      class="group-form"
+      hx-post={`/catalog/groups/${group.id}`}
+      hx-target="closest details"
+      hx-swap="outerHTML"
+    >
+      {alert ? <Alert>{alert}</Alert> : null}
+      {done ? <Done>{done}</Done> : null}
+      <div class="pair">
+        <div class="field">
+          <label for={`std-${group.id}`}>Estándar (%)</label>
+          <input
+            id={`std-${group.id}`}
+            name="standard"
+            value={values?.standard ?? formatPercent(group.standardBp)}
+            inputmode="decimal"
+            required
+          />
+        </div>
+        <div class="field">
+          <label for={`max-${group.id}`}>Máximo (%)</label>
+          <input
+            id={`max-${group.id}`}
+            name="max"
+            value={values?.max ?? formatPercent(group.maxBp)}
+            inputmode="decimal"
+            required
+          />
+        </div>
       </div>
-      <div class="field">
-        <label for={`max-${group.id}`}>Máximo (%)</label>
-        <input
-          id={`max-${group.id}`}
-          name="max"
-          value={values?.max ?? formatPercent(group.maxBp)}
-          inputmode="decimal"
-          required
-        />
-      </div>
-    </div>
-    <button class="button button-secondary" type="submit">
-      Guardar descuentos
-    </button>
-  </form>
+      <button class="button button-secondary" type="submit">
+        Guardar descuentos
+      </button>
+    </form>
+  </details>
 );
 
 const CatalogList = ({ list, groups }: { list: ProductRow[]; groups: GroupRow[] }) => (
@@ -166,9 +174,11 @@ const CatalogList = ({ list, groups }: { list: ProductRow[]; groups: GroupRow[] 
       <p class="page-lead">
         «Estándar» es el descuento con que se cotiza; «máximo», el tope del descuento total.
       </p>
-      {groups.map((g) => (
-        <GroupForm group={g} />
-      ))}
+      <div class="group-list">
+        {groups.map((g) => (
+          <GroupForm group={g} />
+        ))}
+      </div>
     </section>
   </>
 );
