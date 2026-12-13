@@ -62,6 +62,16 @@ describe("layout base", () => {
       expect(html.split("<h1").length - 1).toBe(1);
     });
 
+    test(`AC-33: ${page.path} lleva el logo de Decoratti en el encabezado`, async () => {
+      const html = await (await app.request(page.path, await withSession())).text();
+      expect(html).toMatch(
+        /<a class="brand" href="\/"[^>]*><img[^>]*src="\/assets\/logo-decoratti\.png"[^>]*alt="Decoratti"/,
+      );
+      const logo = await app.request("/assets/logo-decoratti.png");
+      expect(logo.status).toBe(200);
+      expect(logo.headers.get("content-type")).toBe("image/png");
+    });
+
     test(`AC-33: ${page.path} sin sesión redirige a /login`, async () => {
       const res = await app.request(page.path);
 
@@ -75,7 +85,7 @@ describe("layout base", () => {
 
     expect(css.status).toBe(200);
     expect(css.headers.get("content-type")).toContain("text/css");
-    expect(await css.text()).toContain("--primary: oklch(0.40 0.11 340)");
+    expect(await css.text()).toContain("--primary: oklch(0.45 0.075 217)");
     expect((await app.request("/assets/favicon.svg")).status).toBe(200);
   });
 

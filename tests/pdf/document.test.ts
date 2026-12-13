@@ -2,7 +2,9 @@ import { describe, expect, test } from "bun:test";
 import {
   companyHeaderSchema,
   dateEs,
+  headerOrPublic,
   money,
+  PUBLIC_HEADER,
   pdfSafe,
   type QuoteForPdf,
   quoteDocument,
@@ -41,7 +43,7 @@ const quote: QuoteForPdf = {
   itbmsCents: 815,
   totalCents: 12455,
 };
-const ctx = { header, seller: "Vendedor DEMO", itbmsBp: 700 };
+const ctx = { header, seller: "Ana DEMO", itbmsBp: 700 };
 
 describe("formatos del PDF", () => {
   test("money: centavos → '1.234,56 $'", () => {
@@ -63,7 +65,7 @@ describe("formatos del PDF", () => {
 describe("AC-27: modelo del documento", () => {
   test("AC-27: encabezado, cliente, número, fecha y vigencia", () => {
     const doc = quoteDocument(quote, ctx);
-    expect(doc.header).toEqual({ ...header, seller: "Vendedor DEMO" });
+    expect(doc.header).toEqual({ ...header, seller: "Ana DEMO" });
     expect(doc.customer).toEqual(["Cliente DEMO", "PH Demo"]);
     expect(doc.number).toBe("3056");
     expect(doc.issuedAt).toBe("23 nov. 2026");
@@ -184,6 +186,28 @@ describe("AC-27: modelo del documento", () => {
       expect(companyHeaderSchema.safeParse({ ...header, logo }).success).toBe(true);
     for (const logo of ["", "../logo.png", "sub/logo.png", "C:\\logo.png", "logo.gif", "logo"])
       expect(companyHeaderSchema.safeParse({ ...header, logo }).success).toBe(false);
+  });
+
+  test("AC-27: encabezado público de Decoratti (PR 5) válido y con el logo de public/assets", () => {
+    expect(companyHeaderSchema.parse(PUBLIC_HEADER)).toEqual(PUBLIC_HEADER);
+    expect(PUBLIC_HEADER.name).toBe("Decoratti");
+    expect(PUBLIC_HEADER.logo).toBe("logo-decoratti.png");
+  });
+
+  test("AC-27: sin encabezado o con el [DEMO] del seed anterior → el público; otro se respeta", () => {
+    const legacyDemo = { ...header, name: "Negocio DEMO" };
+    expect(headerOrPublic(undefined)).toEqual(PUBLIC_HEADER);
+    expect(headerOrPublic({ nombre: "x" })).toEqual(PUBLIC_HEADER);
+    expect(headerOrPublic(legacyDemo)).toEqual(PUBLIC_HEADER);
+    expect(headerOrPublic({ ...header, name: "Otro DEMO" })).toEqual({
+      ...header,
+      name: "Otro DEMO",
+    });
+  });
+
+  test("AC-27: vendedora [DEMO] del seed o vacía → sin línea de vendedora (P-22 pendiente)", () => {
+    for (const seller of ["Vendedor DEMO", "", "  "])
+      expect(quoteDocument(quote, { ...ctx, seller }).header.seller).toBe("");
   });
 
   test("AC-27: el texto del cliente pasa por pdfSafe", () => {

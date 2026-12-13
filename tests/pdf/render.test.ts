@@ -104,6 +104,12 @@ describe("AC-27: render del PDF", () => {
     expect(drawnText(pdf)).toContain("Negocio DEMO");
   }, 3000);
 
+  test("AC-27: la vendedora [DEMO] del seed no se imprime", async () => {
+    const text = drawnText(await renderPdf(model(1)));
+    expect(text).toContain("RUC DEMO");
+    expect(text.join(" ")).not.toContain("Vendedor");
+  });
+
   test("AC-27: produce un PDF válido de una página para una cotización corta", async () => {
     const pdf = await renderPdf(model(2));
     const text = Buffer.from(pdf).toString("latin1");

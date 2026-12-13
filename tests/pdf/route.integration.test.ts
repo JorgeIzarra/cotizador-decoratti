@@ -11,6 +11,7 @@ import { runMigrations } from "../../src/db/migrate";
 import { createQuote } from "../../src/db/quotes";
 import { settings, users } from "../../src/db/schema";
 import { seedDemo } from "../../src/db/seed";
+import { PUBLIC_HEADER } from "../../src/pdf/document";
 import { createQuotePdf } from "../../src/pdf/route";
 import { createQuoteViews } from "../../src/web/quote-views";
 
@@ -110,10 +111,31 @@ describe.skipIf(!reachable)("PDF de cotización (BD real)", () => {
     }
   });
 
-  test("seed: company_header [DEMO] por defecto y desde $PRIVATE_DATA_DIR/company.json si existe", async () => {
+  test("AC-27: encabezado guardado con un logo que no existe → se dibuja el logo público", async () => {
+    const quote = await createQuote(
+      db,
+      userId,
+      {
+        customer: { name: "Cliente DEMO" },
+        lines: [{ productId: catalogId("roller-demo"), quantity: 1, widthCm: 127, heightCm: 152 }],
+      },
+      TODAY,
+    );
+    const set = (value: unknown) =>
+      db.update(settings).set({ value }).where(eq(settings.key, "company_header"));
+    await set({ ...PUBLIC_HEADER, name: "Otro DEMO", logo: "no-existe.jpeg" });
+    try {
+      const pdf = await (await app().request(`/quotes/${quote.id}/pdf`)).arrayBuffer();
+      expect(Buffer.from(pdf).toString("latin1")).toContain("/Subtype /Image");
+    } finally {
+      await set(PUBLIC_HEADER);
+    }
+  });
+
+  test("seed: company_header público de Decoratti por defecto y desde $PRIVATE_DATA_DIR/company.json si existe", async () => {
     const header = async () =>
       (await db.select().from(settings).where(eq(settings.key, "company_header")))[0]?.value;
-    expect(await header()).toMatchObject({ name: expect.stringContaining("DEMO") });
+    expect(await header()).toEqual(PUBLIC_HEADER);
     const dir = await mkdtemp(join(tmpdir(), "decoratti-private-"));
     try {
       const fromFile = {
