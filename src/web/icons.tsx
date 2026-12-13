@@ -1,28 +1,12 @@
+/** Logo real de Decoratti (público desde el PR 5); 640 × 134 px, se muestra a 30–34 px de alto. */
 export const BrandMark = () => (
-  <svg
-    class="brand-mark"
-    viewBox="0 0 32 32"
-    width="34"
-    height="34"
-    aria-hidden="true"
-    focusable="false"
-  >
-    <rect width="32" height="32" rx="9" fill="currentColor" />
-    <path
-      class="brand-mark-line"
-      d="M9 10.5h14M9 15h14M9 19.5h14"
-      fill="none"
-      stroke-width="2"
-      stroke-linecap="round"
-    />
-    <path
-      class="brand-mark-line"
-      d="M19.5 22.5v4"
-      fill="none"
-      stroke-width="2"
-      stroke-linecap="round"
-    />
-  </svg>
+  <img
+    class="brand-logo"
+    src="/assets/logo-decoratti.png"
+    alt="Decoratti"
+    width="640"
+    height="134"
+  />
 );
 
 export const QuotesIcon = () => (

@@ -2,7 +2,7 @@
 import { join } from "node:path";
 import { z } from "zod";
 import { normalizeEmail } from "../api/auth";
-import { companyHeaderSchema } from "../pdf/document";
+import { companyHeaderSchema, PUBLIC_HEADER } from "../pdf/document";
 import { DEMO_CATALOG_DIR, importCatalog, readCatalogDir } from "./catalog";
 import { db, sql } from "./client";
 import { products, settings, users } from "./schema";
@@ -13,15 +13,8 @@ const DEMO_SETTINGS = [
   { key: "visit_price_cents", value: 1500 }, // BR-09 [DEMO] hasta P-06
   { key: "next_quote_number", value: 3056 }, // correlativo de data-model.md / AC-21
   { key: "seller_name", value: "Vendedor DEMO" },
-  {
-    key: "company_header", // BR-14; el real viene de $PRIVATE_DATA_DIR/company.json
-    value: {
-      name: "Negocio DEMO",
-      phones: "0000-0000",
-      email: "demo@example.com",
-      taxId: "RUC DEMO",
-    },
-  },
+  // BR-14: encabezado público de Decoratti; $PRIVATE_DATA_DIR/company.json lo sobrescribe.
+  { key: "company_header", value: PUBLIC_HEADER },
 ];
 
 const companyFileSchema = companyHeaderSchema.extend({
@@ -53,7 +46,7 @@ export async function seedDemo(database = db, env: Record<string, string | undef
   await database.insert(settings).values(DEMO_SETTINGS).onConflictDoNothing();
   const company = env.PRIVATE_DATA_DIR && (await seedCompanyHeader(database, env.PRIVATE_DATA_DIR));
   if (!company && env.NODE_ENV === "production")
-    console.warn("Sin $PRIVATE_DATA_DIR/company.json: los PDF salen con el encabezado [DEMO]");
+    console.warn("Sin $PRIVATE_DATA_DIR/company.json: los PDF salen con el encabezado público");
   if (env.NODE_ENV === "production" || env.PRIVATE_DATA_DIR) {
     console.warn(
       "Producción o PRIVATE_DATA_DIR definido: no se carga el catálogo DEMO (usa catalog:import)",

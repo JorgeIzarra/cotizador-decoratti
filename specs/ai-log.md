@@ -424,3 +424,13 @@
 - **Problemas de la IA:** la primera versión de la prueba medía `window.innerWidth`, que en la emulación de iPhone crece con el desborde, y daba verde con el catálogo roto; se cambió a `documentElement.clientWidth`. Las capturas de página completa mostraban «Saltar al contenido» (foco tras el swap de htmx, igual antes y después); se ocultó solo para la foto.
 - **Intervención humana:** pendiente de revisión
 - **Tiempo aprox.:** 1 hora
+
+### 2026-12-12 — Auditoría UX, PR 5: identidad Decoratti
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol frontend (worker de Orca)
+- **Fase:** implementación
+- **Qué se pidió:** re-tintar la app a los colores del logo real (tinta, beige, celeste) con impeccable `colorize` + `polish`, llevar la marca al encabezado y al PDF, y medir el contraste de cada par. A mitad de tarea Jorge amplió el alcance: toda la gama debe salir del logo, y el logo y el encabezado de la empresa pasan a ser públicos para que el PDF de Render salga con ellos.
+- **Qué produjo:** tokens de `app.css` y frontmatter de `DESIGN.md` derivados del logo (tabla token → OKLCH → hex → color de origen); logo real en el encabezado (`BrandMark` es ahora un `<img>`); favicon y `theme-color` en la nueva primaria; PDF con la paleta; `src/pdf/company.json` con el encabezado público, `headerOrPublic` (sustituye el [DEMO] ya guardado en la BD de Render sin re-seed) y `readLogo` con respaldo en `public/assets/`; excepción estrecha en `security.yml`, addendum de ADR-0003, AGENTS.md 3b y BR-14. 5 pruebas nuevas (logo en el layout y servido, encabezado público, sustitución del [DEMO], logo de respaldo) escritas en rojo primero. Capturas en `docs/ux/capturas-pr5/`.
+- **Skills / MCP usados:** impeccable (colorize, polish), Superpowers test-driven-development y verification-before-completion, ponytail, git-agent-workflow, ai-dev-log; orchestration (Orca).
+- **Problemas de la IA:** el primer plan actualizaba el [DEMO] en `db:seed`, pero en Render el seed no corre al desplegar (el entrypoint solo migra); lo marcó el advisor y la sustitución pasó al momento de generar el PDF. `data/` está fuera de la imagen Docker (`.dockerignore`), por eso el encabezado vive en `src/pdf/`. Las ediciones con Python en Windows convirtieron finales de línea a CRLF; se detectó en el diff y se revirtió.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 1.5 horas

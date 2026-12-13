@@ -2,20 +2,22 @@
 name: Cotizador DECORATTI
 description: Interfaz móvil para cotizar persianas, cortinas, papel solar y toldos durante la visita al cliente.
 colors:
-  primary: "oklch(0.40 0.11 340)"
-  primary-deep: "oklch(0.33 0.09 340)"
-  primary-wash: "oklch(0.95 0.025 340)"
-  ink: "oklch(0.20 0.015 340)"
-  ink-muted: "oklch(0.43 0.02 340)"
+  primary: "oklch(0.45 0.075 217)"
+  primary-deep: "oklch(0.38 0.065 217)"
+  primary-wash: "oklch(0.955 0.02 217)"
+  ink: "oklch(0.395 0.019 90)"
+  ink-muted: "oklch(0.5 0.018 90)"
   bg: "oklch(1 0 0)"
-  surface: "oklch(0.965 0.008 340)"
-  surface-strong: "oklch(0.935 0.012 340)"
-  line: "oklch(0.88 0.01 340)"
-  line-strong: "oklch(0.55 0.02 340)"
-  sun: "oklch(0.72 0.13 80)"
-  danger: "oklch(0.50 0.17 27)"
-  danger-wash: "oklch(0.96 0.02 27)"
-  warn: "oklch(0.55 0.12 70)"
+  surface: "oklch(0.97 0.005 90)"
+  surface-strong: "oklch(0.94 0.008 90)"
+  line: "oklch(0.89 0.01 90)"
+  line-strong: "oklch(0.6 0.017 90)"
+  celeste: "oklch(0.8685 0.047 217)"
+  beige: "oklch(0.846 0.023 99)"
+  sun: "oklch(0.62 0.09 92)"
+  danger: "oklch(0.5 0.15 32)"
+  danger-wash: "oklch(0.965 0.015 32)"
+  warn: "oklch(0.55 0.1 85)"
 typography:
   display:
     fontFamily: 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
@@ -92,49 +94,69 @@ components:
 
 **Creative North Star: "La cinta métrica al sol"**
 
-Un mediodía en una sala recién pintada: la pared es blanca, el sol entra por la ventana que la dueña acaba de medir y sobre la mesa hay un muestrario de telas con una sola muestra profunda. La interfaz toma esa escena al pie de la letra: fondo blanco puro, tinta casi negra y un ciruela profundo que solo aparece cuando hay que actuar. Nada compite con la medida ni con el monto.
+Un mediodía en una sala recién pintada: la pared es blanca, el sol entra por la ventana que la dueña acaba de medir y sobre la mesa está la tarjeta de Decoratti. La interfaz toma la paleta de esa tarjeta (el logo) al pie de la letra: fondo blanco puro, la tinta gris oliva del wordmark para el texto y el celeste de la casa, oscurecido hasta que se lee al sol, solo cuando hay que actuar. Nada compite con la medida ni con el monto.
 
-El sistema rechaza el dashboard SaaS genérico, la plantilla cream/beige con serif y la app de escritorio encogida. Es una herramienta de trabajo: se lee de pie, con una mano y con reflejo de sol. La personalidad viene de la tipografía firme, el ciruela de muestrario y un destello de latón; no de sombras, degradados ni tarjetas decorativas.
+El sistema rechaza el dashboard SaaS genérico, la plantilla cream/beige con serif y la app de escritorio encogida. Es una herramienta de trabajo: se lee de pie, con una mano y con reflejo de sol. La personalidad viene del logo real en el encabezado, la tipografía firme y el celeste profundo; no de sombras, degradados ni tarjetas decorativas.
 
 **Key Characteristics:**
 - Blanco puro de pared y bordes finos en lugar de sombras.
-- Un solo acento saturado (ciruela) para la acción primaria y la sección activa.
+- Un solo acento saturado (celeste profundo) para la acción primaria y la sección activa.
+- Toda la gama sale de los tres colores del logo: tinta `#4a463b`, beige `#d0cdbc` y celeste `#b2dce8`.
 - Navegación inferior en la zona del pulgar en el teléfono; barra superior en escritorio.
 - Tipografía del sistema, grande y de alto contraste; cero webfonts.
 - Vacíos que enseñan el siguiente paso, no que se disculpan.
 
 ## Colors
 
-Paleta restringida: neutros fríos con un ciruela de muestrario y un latón mínimo para señales puntuales.
+Paleta restringida derivada del logo (PR 5): neutros con el matiz de la tinta (h 90), un celeste profundo de acción (h 217) y el beige como único acento de marca. La alerta y el aviso conservan su matiz semántico (rojo, latón) pero con la luz y el croma contenido de la tinta para que armonicen.
+
+| Token | OKLCH | Hex | Sale de |
+|---|---|---|---|
+| `--ink` | `oklch(0.395 0.019 90)` | `#4a463b` | tinta del logo, tal cual |
+| `--ink-muted` | `oklch(0.5 0.018 90)` | `#676358` | tinta, más luz |
+| `--surface` | `oklch(0.97 0.005 90)` | `#f6f5f1` | tinta, casi blanco |
+| `--surface-strong` | `oklch(0.94 0.008 90)` | `#edebe5` | tinta, casi blanco |
+| `--line` | `oklch(0.89 0.01 90)` | `#dddbd3` | tinta |
+| `--line-strong` | `oklch(0.6 0.017 90)` | `#848075` | tinta |
+| `--primary` | `oklch(0.45 0.075 217)` | `#115f70` | celeste, oscurecido |
+| `--primary-deep` | `oklch(0.38 0.065 217)` | `#074b59` | celeste, más oscuro |
+| `--primary-wash` | `oklch(0.955 0.02 217)` | `#e2f4f9` | celeste, lavado |
+| `--celeste` | `oklch(0.8685 0.047 217)` | `#b2dce8` | celeste del logo, tal cual |
+| `--beige` | `oklch(0.846 0.023 99)` | `#d0cdbc` | beige del logo, tal cual |
+| `--sun` | `oklch(0.62 0.09 92)` | `#9a8442` | beige, con más croma |
+| `--warn` | `oklch(0.55 0.1 85)` | `#8c6c1f` | beige/tinta, latón semántico |
+| `--danger` | `oklch(0.5 0.15 32)` | `#a83825` | rojo semántico con la luz de la tinta |
+| `--danger-wash` | `oklch(0.965 0.015 32)` | `#fdf0ed` | rojo semántico, lavado |
 
 ### Primary
-- **Ciruela de muestrario** (`oklch(0.40 0.11 340)`): acción primaria, enlace activo y marca. Es el único color saturado grande de la pantalla.
-- **Ciruela profundo** (`oklch(0.33 0.09 340)`): estado hover/pressed de la acción primaria.
-- **Ciruela lavado** (`oklch(0.95 0.025 340)`): fondo de la pestaña activa y selección.
+- **Celeste profundo** (`--primary`): acción primaria, enlace activo, foco y cabecera de la tabla del PDF. Texto blanco encima a 7.2:1. Es el único color saturado grande de la pantalla.
+- **Celeste profundo oscuro** (`--primary-deep`): hover/pressed de la acción primaria y texto de la píldora de estado.
+- **Celeste lavado** (`--primary-wash`): fondo de la pestaña activa y de las píldoras de estado.
 
 ### Secondary
-- **Latón de mediodía** (`oklch(0.72 0.13 80)`): destello de sol en puntos de estado ("en preparación") y detalles del muestrario. Nunca como texto sobre blanco ni como fondo de texto.
+- **Beige del logo** (`--beige`): única franja de marca, el borde inferior de 2 px del encabezado. Nunca fondo ni texto.
+- **Celeste del logo** (`--celeste`): selección de texto. No llega a 3:1 sobre blanco: nunca texto, foco ni borde de control.
+- **Beige soleado** (`--sun`): punto de estado de las píldoras («en preparación»); 3:1 sobre `--surface-strong`.
 
 ### Tertiary
-- **Óxido de alerta** (`oklch(0.50 0.17 27)`): errores (borde e icono de `.alert`, campos «Falta») y acciones destructivas futuras.
-- **Óxido lavado** (`oklch(0.96 0.02 27)`): fondo de `.alert`; el texto encima va en tinta.
-- **Latón oscurecido** (`oklch(0.55 0.12 70)`): borde de los campos «Revisar». El latón de mediodía no llega a 3:1 sobre el lino.
+- **Rojo de alerta** (`--danger`): errores (borde e icono de `.alert`, campos «Falta»).
+- **Rojo lavado** (`--danger-wash`): fondo de `.alert`; el texto encima va en tinta.
+- **Latón** (`--warn`): borde de los campos «Revisar»; ≥ 3:1 sobre la superficie.
 
 ### Neutral
-- **Blanco muro** (`oklch(1 0 0)`): fondo de la aplicación, encabezado y barra inferior.
-- **Lino frío** (`oklch(0.965 0.008 340)`): paneles de agrupación y estados vacíos.
-- **Lino fuerte** (`oklch(0.935 0.012 340)`): píldoras y superficies que necesitan un paso más de separación.
-- **Tinta de plano** (`oklch(0.20 0.015 340)`): texto principal; contraste 18.2:1 sobre blanco.
-- **Tinta suave** (`oklch(0.43 0.02 340)`): texto secundario; contraste 8.2:1 sobre blanco.
-- **Línea de plano** (`oklch(0.88 0.01 340)`): bordes y separadores de 1 px.
-- **Línea de control** (`oklch(0.55 0.02 340)`): contorno de campos (input, select, textarea); ≥ 3:1 sobre blanco y lino (WCAG 1.4.11).
+- **Blanco muro** (`--bg`): fondo de la aplicación, encabezado y barra inferior.
+- **Superficie** (`--surface`) y **superficie fuerte** (`--surface-strong`): paneles, estados vacíos y píldoras. Croma 0.005–0.008: gris oliva, no crema.
+- **Tinta del logo** (`--ink`): texto principal; 9.4:1 sobre blanco y ≥ 7.9:1 sobre cualquier superficie.
+- **Tinta suave** (`--ink-muted`): texto secundario; 6.0:1 sobre blanco y ≥ 5.0:1 sobre cualquier superficie.
+- **Línea** (`--line`): bordes y separadores de 1 px.
+- **Línea de control** (`--line-strong`): contorno de campos; ≥ 3:1 sobre blanco y superficie (WCAG 1.4.11).
 
 ### Named Rules
-**The One Voice Rule.** El ciruela solo aparece en la acción primaria y en la sección activa. Si el ciruela cubre más del 10 % de una pantalla, sobra color: el resto es tinta y blanco.
+**The One Voice Rule.** El celeste profundo solo aparece en la acción primaria, la sección activa y el foco. Si cubre más del 10 % de una pantalla, sobra color: el resto es tinta y blanco.
 
-**The White Wall Rule.** El fondo es blanco puro, no crema, no arena, no papel. La calidez la aportan la marca y el latón, nunca el fondo.
+**The White Wall Rule.** El fondo es blanco puro, no crema, no arena, no papel. El beige del logo es una franja, nunca un fondo.
 
-**The Sunlight Rule.** La tinta de cuerpo supera 7:1 contra el fondo y la tinta suave nunca baja de 4.5:1. El gris claro "elegante" está prohibido; el sol lo borra.
+**The Sunlight Rule.** La tinta de cuerpo supera 7:1 contra cualquier fondo y la tinta suave nunca baja de 4.5:1. El gris claro "elegante" está prohibido; el sol lo borra.
 
 ## Typography
 
@@ -154,29 +176,29 @@ Paleta restringida: neutros fríos con un ciruela de muestrario y un latón mín
 
 ## Elevation
 
-Sistema plano: la profundidad se comunica con superficies de lino y bordes de 1 px, no con sombras. La única sombra es la de la barra inferior fija, que debe separarse del contenido sin flotar sobre él.
+Sistema plano: la profundidad se comunica con superficies tintadas y bordes de 1 px, no con sombras. La única sombra es la de la barra inferior fija, que debe separarse del contenido sin flotar sobre él.
 
 ### Shadow Vocabulary
-- **Barra inferior** (`box-shadow: 0 -10px 24px oklch(0.20 0.015 340 / 0.07)`): solo en la navegación fija del teléfono.
+- **Barra inferior** (`box-shadow: 0 -10px 24px oklch(0.395 0.019 90 / 0.08)`): solo en la navegación fija del teléfono.
 
 ### Named Rules
-**The Flat-By-Default Rule.** En reposo todo es plano. Si una superficie necesita una sombra para entenderse, primero inténtalo con un borde o un cambio de lino.
+**The Flat-By-Default Rule.** En reposo todo es plano. Si una superficie necesita una sombra para entenderse, primero inténtalo con un borde o un cambio de superficie.
 
 ## Components
 
 ### Buttons
 - **Shape:** esquinas suavemente redondeadas (14 px de radio).
-- **Primary:** ciruela de muestrario, texto blanco, 52 px de alto y 12×20 px de relleno; se usa una sola vez por pantalla.
-- **Hover / Focus:** hover a ciruela profundo; foco visible de 3 px de ciruela con 3 px de separación. Transición de 160 ms con ease-out.
-- **Secondary:** blanco, texto de tinta y borde de línea; hover a lino frío y borde de tinta suave.
+- **Primary:** celeste profundo, texto blanco, 52 px de alto y 12×20 px de relleno; se usa una sola vez por pantalla.
+- **Hover / Focus:** hover a celeste profundo oscuro; foco visible de 3 px de celeste profundo con 3 px de separación. Transición de 160 ms con ease-out.
+- **Secondary:** blanco, texto de tinta y borde de línea; hover a superficie y borde de tinta suave.
 
 ### Navigation
-- **Mobile:** barra inferior fija de tres destinos (Cotizaciones, Nueva, Catálogo), 56 px por objetivo y zona segura del teléfono. "Nueva" es la acción primaria rellena; la sección activa lleva ciruela lavado.
+- **Mobile:** barra inferior fija de tres destinos (Cotizaciones, Nueva, Catálogo), 56 px por objetivo y zona segura del teléfono. "Nueva" es la acción primaria rellena; la sección activa lleva celeste lavado.
 - **Desktop:** las mismas tres entradas pasan a la barra superior; "Nueva" conserva el relleno primario.
 - **State:** `aria-current="page"` en la sección activa, icono acompañado siempre de texto y foco visible.
 
 ### Empty States
-- **Shape:** panel de lino frío con borde de 1 px y radio de 18 px; icono en cuadro blanco de 56 px.
+- **Shape:** panel de superficie con borde de 1 px y radio de 18 px; icono en cuadro blanco de 56 px.
 - **Content:** un título en tinta, una explicación de una o dos frases en tinta suave y, si existe, una sola acción.
 - **Purpose:** enseñan qué pasará cuando haya datos; nunca son un "no hay nada" sin salida.
 
@@ -185,8 +207,8 @@ Sistema plano: la profundidad se comunica con superficies de lino y bordes de 1 
 - **Copy:** frases cortas, en las palabras de la dueña; sin tecnicismos ni mayúsculas decorativas.
 
 ### Brand Mark
-- **Style:** cuadrado redondeado de 34 px en ciruela con tres lamas blancas y una cuerda; la versión estática del favicon usa la aproximación sRGB `#6d2c5a` de la primaria porque los assets sueltos no leen tokens CSS.
-- **Use:** encabezado y favicon; nunca como decoración repetida dentro del contenido.
+- **Style:** el logo real de Decoratti (`public/assets/logo-decoratti.png`, 640 × 134 px, público desde el PR 5) a 30 px de alto en el teléfono y 34 px en escritorio, con `alt="Decoratti"`. Debajo, el borde beige de 2 px del encabezado. El favicon conserva el glifo de persiana en `#115f70` (la primaria en sRGB: los assets sueltos no leen tokens CSS), igual que `theme-color`.
+- **Use:** encabezado de la app y del PDF; nunca como decoración repetida dentro del contenido.
 
 ## Do's and Don'ts
 
@@ -194,12 +216,12 @@ Sistema plano: la profundidad se comunica con superficies de lino y bordes de 1 
 - **Do** mantener la acción primaria en la zona del pulgar: barra inferior en el teléfono.
 - **Do** usar 18 px de cuerpo, 48 px de objetivo táctil mínimo y contraste ≥ 4.5:1 (≥ 7:1 para la tinta principal).
 - **Do** acompañar cada icono con su etiqueta de texto.
-- **Do** dejar que el blanco puro sea el fondo y usar lino frío solo para agrupar.
+- **Do** dejar que el blanco puro sea el fondo y usar la superficie solo para agrupar.
 - **Do** escribir en las palabras de la dueña: cotización, medida, ambiente, instalación.
 
 ### Don't:
 - **Don't** usar la estética cream/beige con serif de plantilla, ni "tarjetas de métricas" de dashboard SaaS.
-- **Don't** rellenar de ciruela: solo acción primaria y sección activa, ≤ 10 % de la superficie.
+- **Don't** rellenar de celeste: solo acción primaria y sección activa, ≤ 10 % de la superficie.
 - **Don't** usar glassmorphism, texto con gradiente, sombras difusas ni eyebrows en mayúsculas sobre cada sección.
 - **Don't** poner acciones importantes en la esquina superior del teléfono ni objetivos táctiles menores de 48 px.
 - **Don't** encoger una app de escritorio: nada de tablas minúsculas ni formularios de 30 px de alto.

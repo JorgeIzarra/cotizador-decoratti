@@ -5,7 +5,12 @@ import type { PdfDocumentModel } from "./document";
 const M = 40; // margen
 const W = 595.28 - 2 * M; // ancho útil en A4
 const BOTTOM = 841.89 - M;
-const GREY = "#6b6b6b";
+// Paleta de la app (public/assets/app.css, PR 5) en hex: PDFKit no lee OKLCH.
+const GREY = "#676358"; // --ink-muted
+const PRIMARY = "#115f70"; // --primary, celeste del logo oscurecido
+const LINE = "#dddbd3"; // --line
+const SURFACE = "#f6f5f1"; // --surface
+const SURFACE_STRONG = "#edebe5"; // --surface-strong
 
 /** `logo`: bytes PNG/JPEG del encabezado (P-08); sin logo, el nombre del negocio ocupa su lugar. */
 export function renderPdf(
@@ -30,7 +35,7 @@ export function renderPdf(
     try {
       doc.image(Buffer.from(logo), M, M, { fit: [150, 50] });
     } catch {
-      console.warn("El logo de PRIVATE_DATA_DIR no es un PNG/JPEG válido: el PDF sale sin logo");
+      console.warn("El logo no es un PNG/JPEG válido: el PDF sale sin logo");
       // PDFKit ya reservó el objeto de la imagen y este documento no terminaría: se rehace sin logo.
       return renderPdf(model);
     }
@@ -51,7 +56,7 @@ export function renderPdf(
     .moveTo(M, y)
     .lineTo(M + W, y)
     .lineWidth(1.5)
-    .stroke("#dddddd");
+    .stroke(LINE);
 
   // Cliente a la izquierda; número, fecha y vigencia a la derecha.
   y += 12;
@@ -88,7 +93,7 @@ export function renderPdf(
   const cell = (text: string, [, x, w, align]: (typeof cols)[number], top: number) =>
     doc.text(text, M + x + 8, top, { width: w - 16, align });
   const tableHeader = () => {
-    doc.rect(M, y, W, 22).fill("#808080");
+    doc.rect(M, y, W, 22).fill(PRIMARY);
     doc.fillColor("white").font("Helvetica").fontSize(9);
     for (const c of cols) cell(c[0], c, y + 7);
     doc.fillColor("black");
@@ -108,7 +113,7 @@ export function renderPdf(
       y = M;
       tableHeader();
     }
-    if (i % 2) doc.rect(M, y, W, h).fill("#f4f4f4").fillColor("black");
+    if (i % 2) doc.rect(M, y, W, h).fill(SURFACE).fillColor("black");
     doc.font("Helvetica-Bold").fontSize(9);
     cell(row.title, article, y + 8);
     if (row.detail)
@@ -134,7 +139,7 @@ export function renderPdf(
     .moveTo(M, y)
     .lineTo(M + W, y)
     .lineWidth(1.5)
-    .stroke("#dddddd");
+    .stroke(LINE);
 
   // Totales alineados a la derecha.
   if (y + (model.totals.length + 1) * 18 + 30 > BOTTOM) {
@@ -150,11 +155,11 @@ export function renderPdf(
   }
   doc
     .rect(M + 270, y - 4, W - 270, 22)
-    .fill("#ececec")
+    .fill(SURFACE_STRONG)
     .fillColor("black");
   doc.font("Helvetica-Bold").text("Total General", M + 280, y + 3, { width: 150, align: "right" });
   doc
-    .fillColor("#3d6b12")
+    .fillColor(PRIMARY)
     .text(model.grandTotal, M + 440, y + 3, { width: W - 448, align: "right" })
     .fillColor("black");
   y += 28; // la caja del total termina en y + 18

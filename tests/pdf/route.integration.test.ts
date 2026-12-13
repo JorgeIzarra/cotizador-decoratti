@@ -11,6 +11,7 @@ import { runMigrations } from "../../src/db/migrate";
 import { createQuote } from "../../src/db/quotes";
 import { settings, users } from "../../src/db/schema";
 import { seedDemo } from "../../src/db/seed";
+import { PUBLIC_HEADER } from "../../src/pdf/document";
 import { createQuotePdf } from "../../src/pdf/route";
 import { createQuoteViews } from "../../src/web/quote-views";
 
@@ -110,10 +111,10 @@ describe.skipIf(!reachable)("PDF de cotización (BD real)", () => {
     }
   });
 
-  test("seed: company_header [DEMO] por defecto y desde $PRIVATE_DATA_DIR/company.json si existe", async () => {
+  test("seed: company_header público de Decoratti por defecto y desde $PRIVATE_DATA_DIR/company.json si existe", async () => {
     const header = async () =>
       (await db.select().from(settings).where(eq(settings.key, "company_header")))[0]?.value;
-    expect(await header()).toMatchObject({ name: expect.stringContaining("DEMO") });
+    expect(await header()).toEqual(PUBLIC_HEADER);
     const dir = await mkdtemp(join(tmpdir(), "decoratti-private-"));
     try {
       const fromFile = {

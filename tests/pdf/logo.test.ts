@@ -23,6 +23,14 @@ describe("AC-27: logo del encabezado desde $PRIVATE_DATA_DIR (P-08)", () => {
     expect(await readLogo("otro.png", dir)).toBeUndefined();
   });
 
+  test("AC-27: si no está en la carpeta privada, se usa el de public/assets (logo público, PR 5)", async () => {
+    const bundled = new Uint8Array(
+      await Bun.file("public/assets/logo-decoratti.png").arrayBuffer(),
+    );
+    expect(await readLogo("logo-decoratti.png", undefined)).toEqual(bundled);
+    expect(await readLogo("logo-decoratti.png", dir)).toEqual(bundled);
+  });
+
   test("AC-27: un logo que no se puede leer no da 500: sale sin logo", async () => {
     await mkdir(join(dir, "carpeta.png"));
     expect(await readLogo("carpeta.png", dir)).toBeUndefined();

@@ -1,8 +1,11 @@
 // Cotización → textos del PDF (BR-14, AC-27). Puro: solo formatea los montos congelados, nunca recalcula.
 import { z } from "zod";
+// Encabezado público de la empresa (decisión de Jorge, 2026-12-12; ADR-0003): único archivo
+// con sus datos de contacto, exceptuado del job datos-privados del CI.
+import publicCompany from "./company.json";
 
 const field = z.string().trim().min(1).max(200);
-/** settings.company_header: en producción viene de $PRIVATE_DATA_DIR/company.json (BR-14). */
+/** settings.company_header (BR-14): el público por defecto; $PRIVATE_DATA_DIR/company.json lo sobrescribe. */
 export const companyHeaderSchema = z.strictObject({
   name: field,
   phones: field,
@@ -10,13 +13,21 @@ export const companyHeaderSchema = z.strictObject({
   taxId: field,
   // Texto exacto de los términos de sus cotizaciones (privado); si falta, TERMS.
   terms: z.array(z.string().trim().min(1).max(2000)).min(1).max(30).optional(),
-  // Archivo del logo dentro de $PRIVATE_DATA_DIR (P-08): solo el nombre, para no leer fuera de ahí.
+  // Archivo del logo en $PRIVATE_DATA_DIR o public/assets (P-08): solo el nombre, para no leer fuera.
   logo: z
     .string()
     .regex(/^\w[\w.-]*\.(png|jpe?g)$/i)
     .optional(),
 });
 export type CompanyHeader = z.infer<typeof companyHeaderSchema>;
+
+export const PUBLIC_HEADER: CompanyHeader = companyHeaderSchema.parse(publicCompany);
+
+/** El seed anterior al PR 5 guardó un encabezado [DEMO] (también en Render): se sustituye por el público. */
+export function headerOrPublic(stored: unknown): CompanyHeader {
+  const parsed = companyHeaderSchema.safeParse(stored);
+  return parsed.success && parsed.data.name !== "Negocio DEMO" ? parsed.data : PUBLIC_HEADER;
+}
 
 export interface QuoteForPdf {
   number: number;
