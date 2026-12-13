@@ -13,6 +13,8 @@ colors:
   line: "oklch(0.88 0.01 340)"
   line-strong: "oklch(0.55 0.02 340)"
   sun: "oklch(0.72 0.13 80)"
+  sun-wash: "oklch(0.95 0.04 85)"
+  ok: "oklch(0.42 0.1 150)"
   danger: "oklch(0.50 0.17 27)"
   danger-wash: "oklch(0.96 0.02 27)"
   warn: "oklch(0.55 0.12 70)"
@@ -113,7 +115,11 @@ Paleta restringida: neutros fríos con un ciruela de muestrario y un latón mín
 - **Ciruela lavado** (`oklch(0.95 0.025 340)`): fondo de la pestaña activa y selección.
 
 ### Secondary
-- **Latón de mediodía** (`oklch(0.72 0.13 80)`): destello de sol en puntos de estado ("en preparación") y detalles del muestrario. Nunca como texto sobre blanco ni como fondo de texto.
+- **Latón de mediodía** (`oklch(0.72 0.13 80)`): destello de sol en puntos de estado ("en preparación"), la línea de 2 px bajo el total del detalle (la cinta métrica) y detalles del muestrario. Nunca como texto sobre blanco ni como fondo de texto.
+- **Latón lavado** (`oklch(0.95 0.04 85)`): fondo de la píldora «Enviada»; el texto encima va en tinta.
+
+### Estados de cotización
+Un tono por estado y el nombre del estado siempre escrito (el color nunca es la única señal): Borrador en ciruela lavado con texto ciruela profundo, Enviada en latón lavado, Aceptada en **verde de obra** (`oklch(0.42 0.1 150)`, texto blanco, ≥ 7:1) y Rechazada/Vencida en óxido lavado, con texto en tinta. El verde de obra solo se usa en «Aceptada».
 
 ### Tertiary
 - **Óxido de alerta** (`oklch(0.50 0.17 27)`): errores (borde e icono de `.alert`, campos «Falta») y acciones destructivas futuras.

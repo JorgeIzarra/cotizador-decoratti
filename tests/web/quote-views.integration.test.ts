@@ -8,6 +8,7 @@ import { changeStatus, createQuote, getQuote } from "../../src/db/quotes";
 import { users } from "../../src/db/schema";
 import { seedDemo } from "../../src/db/seed";
 import { todayInPanama } from "../../src/domain/quotes";
+import { dateEs } from "../../src/pdf/document";
 
 // Se salta sin PostgreSQL; BD desechable con nombre único (mismo patrón que catalog-admin).
 const reachable = await dbReachable();
@@ -172,6 +173,82 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
       ])
     ).text();
     expect(bad).toContain('role="alert"');
+  });
+
+  test("UX P1-3: el descuento sobre el tope se marca en su campo y conserva lo escrito", async () => {
+    const q = await draft();
+    const html = await (
+      await post(`/quotes/${q.id}`, [
+        ["customerName", "Cliente DEMO"],
+        ["validUntil", q.validUntil],
+        ["extraVisits", "0"],
+        ["discount", "20"],
+      ])
+    ).text();
+    expect(html).toMatch(/<input[^>]*name="discount"[^>]*value="20"[^>]*aria-invalid="true"/);
+    expect(html).toContain("Máximo 16.66 %: escribiste 20 %");
+    const bad = await (
+      await post(`/quotes/${q.id}`, [
+        ["customerName", "Cliente DEMO"],
+        ["discount", "abc"],
+      ])
+    ).text();
+    expect(bad).toMatch(/<input[^>]*name="discount"[^>]*value="abc"[^>]*aria-invalid="true"/);
+  });
+
+  test("UX P1-3: si el guardado falla, se conservan todos los datos del cliente escritos", async () => {
+    const q = await draft();
+    const html = await (
+      await post(`/quotes/${q.id}`, [
+        ["customerName", "Nombre Nuevo DEMO"],
+        ["customerPhone", "6000-0000"],
+        ["customerAddress", "Calle DEMO"],
+        ["validUntil", today],
+        ["extraVisits", "2"],
+        ["discount", "20"],
+      ])
+    ).text();
+    expect(html).toContain('role="alert"');
+    expect(html).toMatch(/name="customerName"[^>]*value="Nombre Nuevo DEMO"/);
+    expect(html).toMatch(/name="customerPhone"[^>]*value="6000-0000"/);
+    expect(html).toMatch(/name="customerAddress"[^>]*value="Calle DEMO"/);
+    expect(html).toMatch(new RegExp(`name="validUntil"[^>]*value="${today}"`));
+    expect(html).toMatch(/name="extraVisits"[^>]*value="2"/);
+    const saved = await getQuote(client.db, q.id, today);
+    expect(saved.customer.phone).toBeNull(); // no se guardó nada
+  });
+
+  test("UX P1-3: un error de catálogo en la línea va solo en el aviso, no en el campo de descuento", async () => {
+    const q = await draft();
+    await client.sql`UPDATE products SET active = false WHERE id = ${ROLLER}`;
+    try {
+      const html = await (
+        await post(`/quotes/${q.id}`, [
+          ["customerName", "Cliente DEMO"],
+          ["discount", "5"],
+        ])
+      ).text();
+      expect(html).toContain('role="alert"');
+      expect(html).toContain("Línea 1");
+      expect(html).not.toContain('aria-invalid="true"');
+      expect(html).toMatch(/<input[^>]*name="discount"[^>]*value="5"/); // lo escrito se conserva
+    } finally {
+      await client.sql`UPDATE products SET active = true WHERE id = ${ROLLER}`;
+    }
+  });
+
+  test("UX P1-4/P1-7/P2-6: total una vez arriba, fechas legibles y PDF primario fuera del borrador", async () => {
+    const q = await draft();
+    const html = await (await get(`/quotes/${q.id}`)).text();
+    expect(html.split("$124.55").length - 1).toBe(1);
+    expect(html.indexOf("$124.55")).toBeLessThan(html.indexOf("Datos del cliente"));
+    expect(html).toContain(`<time datetime="${q.validUntil}">${dateEs(q.validUntil)}</time>`);
+    expect(html).toMatch(/<a[^>]*class="button button-secondary"[^>]*\/pdf"/);
+    await changeStatus(client.db, q.id, "sent", today);
+    const sent = await (await get(`/quotes/${q.id}`)).text();
+    expect(sent).toMatch(/<a[^>]*class="button button-primary"[^>]*\/pdf"/);
+    const list = await (await get("/")).text();
+    expect(list).toContain(`<time datetime="${q.validUntil}">${dateEs(q.validUntil)}</time>`);
   });
 
   test("cambiar estado sigue las transiciones permitidas (BR-12)", async () => {
