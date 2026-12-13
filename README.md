@@ -25,6 +25,7 @@ bun install
 docker compose up -d db       # PostgreSQL 16 (DB_PORT=5433 si 5432 está ocupado; ajusta DATABASE_URL)
 bun run db:migrate            # aplica las migraciones de drizzle/
 bun run db:seed               # ajustes y catálogo [DEMO] (data/catalog-demo/)
+bun run db:demo-quotes        # opcional: 8 cotizaciones de ejemplo (solo BD local; no duplica)
 bun run dev                   # http://localhost:3000
 bun run check                 # lint + tipos + pruebas
 ```

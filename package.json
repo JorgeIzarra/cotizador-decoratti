@@ -13,7 +13,8 @@
     "db:generate": "drizzle-kit generate",
     "db:migrate": "bun src/db/migrate.ts",
     "db:seed": "bun src/db/seed.ts",
-    "catalog:import": "bun src/db/catalog.ts"
+    "catalog:import": "bun src/db/catalog.ts",
+    "db:demo-quotes": "bun src/db/demo-quotes.ts"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
