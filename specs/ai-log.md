@@ -496,3 +496,13 @@
 - **Problemas de la IA:** el nombre se dejó solo en `company.json` (las pruebas lo leen de ahí) para no chocar con el escaneo `PRIVATE_PATTERNS` del CI, que exceptúa únicamente ese archivo.
 - **Intervención humana:** Jorge confirmó el nombre y autorizó subirlo; pendiente de revisión
 - **Tiempo aprox.:** 25 minutos
+
+### 2026-12-13 — README final (#30)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol docs (worker de Orca)
+- **Fase:** documentación
+- **Qué se pidió:** mejorar el README para el profesor, los compañeros y quien clone el repo: qué es, capturas, cómo funciona con diagrama, reglas, arranque local, pruebas, despliegue y cómo se construyó.
+- **Qué produjo:** README reescrito; 4 capturas nuevas a 390 px en `docs/readme/` tomadas con Playwright contra una BD DEMO desechable (`decoratti_readme`, catálogo DEMO + `db:demo-quotes`, `LLM_MODE=fake`) y la página del PDF rasterizada; el detalle de Render movido a `docs/despliegue.md`. Cada afirmación se contrastó con el código: el diagrama de `specs/architecture.md` está desactualizado (dice Typst, 4 herramientas MCP, la IA llamando a MCP y bot de Telegram), así que el del README sale de `src/app.ts` y `src/mcp/server.ts`. Enlaces relativos comprobados con un script.
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, ponytail; orchestration (Orca); Playwright para las capturas.
+- **Problemas de la IA:** las capturas existentes servían a medias (una con el enlace «Saltar al contenido» visible y otra con la paleta ciruela anterior), por eso se regeneraron. La captura del PDF mostraba los datos de contacto públicos de `src/pdf/company.json`; como el addendum de ADR-0003 solo cubre capturas en `docs/ux/`, se taparon en la imagen.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 60 minutos
