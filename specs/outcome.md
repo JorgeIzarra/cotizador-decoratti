@@ -29,5 +29,5 @@ La dueña **entrega la cotización durante la misma visita**, desde su teléfono
 
 ## Alcance
 **Incluye:** catálogo administrable con la lista de precios real (tablas por medida, m², accesorios, política de descuentos), cotizaciones con vigencia y estados, generación con IA desde texto libre, PDF, web responsiva, despliegue, servidor MCP del núcleo.
-**Si da el tiempo:** bot de Telegram (prioridad alta tras el MVP).
+**Si da el tiempo:** bot de Telegram (prioridad alta tras el MVP). Estado al cierre: no implementado (#29, AC-31 ⬜); queda fuera de la entrega.
 **No incluye:** facturación, inventario, pagos en línea, WhatsApp Business, voz.

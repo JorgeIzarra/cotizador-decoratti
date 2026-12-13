@@ -156,6 +156,7 @@ erDiagram
 - Migración `0002_fixed_price_grid_cm`: `products.list_price_cents` (obligatorio si `fixed`, `>= 0`) y `price_grids.unit IN ('inch','cm')` (toldos en cm enteros, D-11).
 - Migración `0003_catalog_changes`: registro de cambios del catálogo hechos desde la interfaz (#18, AC-16): quién y cuándo; exige `product_id` o `discount_group_id`.
 - Migración `0004_quotes_due_index`: índice parcial `quotes (status, valid_until) WHERE status IN ('draft','sent')` para el vencimiento automático (BR-11).
+- Migración `0005_quote_line_fabric`: `quote_lines.fabric` `varchar(100)` (tela/color por línea, #60).
 - Una migración ya aplicada no se edita: los cambios van en una migración nueva (Drizzle no reaplica una migración registrada).
 - `jsonb` usa un tipo propio en `schema.ts` (cast `::text::jsonb`) porque con `Bun.SQL` el `jsonb` de Drizzle guarda los valores doblemente codificados.
 - `quote_lines.quote_id` con `ON DELETE CASCADE`. Productos y accesorios se desactivan, no se borran.

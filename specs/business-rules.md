@@ -151,6 +151,6 @@ El número se asigna al **crear el borrador**: se toma y avanza `settings.next_q
   - Se descarga en cualquier estado (también borrador o vencida); `Cache-Control: no-store`. Caracteres fuera de WinAnsi se reemplazan por `?`.
 
 ## BR-15 IA
-- La IA **solo extrae**: ambiente, producto (texto tal como lo dijo), categoría, colección/línea si la menciona, tela/color, riel, cantidad, ancho, alto, motorizado, tipo de motor si lo menciona, cenefa, dos vías, notas.
+- La IA **solo extrae**: ambiente, producto (texto tal como lo dijo, que incluye la colección/línea si la menciona), categoría, tela/color, riel, cantidad, ancho, alto, motorizado, tipo de motor si lo menciona, cenefa, dos vías, notas.
 - **Nunca** precios ni descuentos: si los devuelve, se descartan.
-- Resuelve el producto contra el catálogo con la herramienta MCP `buscar_producto`; sin coincidencia clara → `uncertain`. Campos ausentes → `missing`. La dueña siempre revisa y aprueba.
+- El **código** (no el LLM) resuelve el producto contra los productos activos del catálogo con el resolver de `src/ai/catalog.ts`, el mismo que usa la herramienta MCP `buscar_producto`; varias coincidencias → `candidates` para que la dueña elija (#53); sin coincidencia única → `uncertain`. Cambió en #21: el spec inicial decía que la IA llamaba a `buscar_producto` por MCP; la extracción web usa el resolver directamente y MCP queda para clientes externos. Campos ausentes → `missing`. La dueña siempre revisa y aprueba.

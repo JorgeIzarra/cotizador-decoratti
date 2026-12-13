@@ -58,7 +58,7 @@
 | ID | Criterio | Estado |
 |---|---|---|
 | AC-30 | Cada herramienta MCP responde según el contrato de `api.md` y rechaza precios o descuentos como entrada. | ✅ |
-| AC-31 | Desde Telegram, un mensaje con el pedido devuelve un borrador con total y enlace al PDF. | ⬜ |
+| AC-31 | Desde Telegram, un mensaje con el pedido devuelve un borrador con total y enlace al PDF. | ⬜ Pendiente (#29), fuera de la entrega |
 
 ## Infraestructura
 | ID | Criterio | Estado |

@@ -496,3 +496,13 @@
 - **Problemas de la IA:** el nombre se dejó solo en `company.json` (las pruebas lo leen de ahí) para no chocar con el escaneo `PRIVATE_PATTERNS` del CI, que exceptúa únicamente ese archivo.
 - **Intervención humana:** Jorge confirmó el nombre y autorizó subirlo; pendiente de revisión
 - **Tiempo aprox.:** 25 minutos
+
+### 2026-12-13 — Specs al día con el código (parte de #30)
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol docs (worker de Orca)
+- **Fase:** documentación
+- **Qué se pidió:** recorrer `specs/` y alinear cada afirmación con `main` (Typst, número de herramientas MCP, IA vía MCP, Telegram), dejando "Cambió en #NN" en vez de borrar historia, con el diagrama Mermaid del README de #82.
+- **Qué produjo:** `architecture.md` con el diagrama del README, componentes con rutas de código, PDFKit, 5 herramientas MCP para clientes externos y Telegram pendiente; BR-15 con el resolver de catálogo en lugar de MCP; `api.md` con las rutas reales de `/quotes/new/*` y sin las rutas que no existen (`/api/quotes/preview`, `/api/catalog`, `POST /catalog/import`); migración 0005 en `data-model.md`; Telegram fuera de la entrega en `outcome.md` y AC-31; ADR-0004 aceptado.
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, ponytail; orchestration (Orca).
+- **Problemas de la IA:** ninguno; cada ruta se verificó con grep sobre `src/` antes de editar el spec.
+- **Intervención humana:** pendiente de revisión
+- **Tiempo aprox.:** 25 minutos

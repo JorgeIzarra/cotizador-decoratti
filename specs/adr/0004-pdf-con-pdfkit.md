@@ -1,6 +1,6 @@
 # ADR-0004: PDF de cotización con PDFKit (librería JS) en lugar de Typst CLI
 
-- **Estado:** Propuesto — 2026-12-07 (issue #24)
+- **Estado:** Aceptado — propuesto el 2026-12-07 (issue #24); implementado en #24 y en `main` (`src/pdf/`).
 - **Decide:** Jorge Izarra (propuesta de claude-code/backend)
 
 ## Contexto

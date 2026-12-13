@@ -3,6 +3,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 ### Cambiado
+- Specs al día con el código (#30): arquitectura con el diagrama del README, PDF con PDFKit (ADR-0004 aceptado), 5 herramientas MCP para clientes externos, extracción con el resolver de catálogo sin MCP (BR-15), rutas reales de `api.md` (sin `/api/quotes/preview`, `/api/catalog` ni `POST /catalog/import`), migración 0005 en el modelo de datos y bot de Telegram marcado como pendiente fuera de la entrega (#29). Cada cambio de decisión queda con una nota «Cambió en #NN».
 - Vendedora pública en el PDF (P-22, confirmada por Jorge): `src/pdf/company.json` trae `seller`; si `settings.seller_name` está vacío o es el [DEMO] del seed anterior (como en la BD de Render), el PDF usa esa vendedora, y el seed DEMO la guarda. Una vendedora de `$PRIVATE_DATA_DIR/company.json` sigue mandando.
 ### Añadido
 - `bun run db:demo-quotes`: 8 cotizaciones de ejemplo en la BD local (clientes «(ejemplo)», roller, cortina, papel solar, toldo, con motor, cenefa, riel de dos vías y descuento adicional dentro del máximo; borrador, enviada, aceptada, rechazada y vencida). Se crean con `createQuote`/`changeStatus` y el catálogo activo, sin montos a mano; se niega con `NODE_ENV=production` o una `DATABASE_URL` que no sea localhost, 127.0.0.1 o ::1 (o que traiga `?host=`/`?hostaddr=`) y no duplica al repetirse.
