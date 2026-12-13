@@ -1,5 +1,9 @@
 // Cotización → textos del PDF (BR-14, AC-27). Puro: solo formatea los montos congelados, nunca recalcula.
 import { z } from "zod";
+import { dateEs } from "../domain/quotes";
+
+// Re-exportado: el PDF y la web muestran las fechas igual (auditoría UX P1-7).
+export { dateEs };
 
 const field = z.string().trim().min(1).max(200);
 /** settings.company_header: en producción viene de $PRIVATE_DATA_DIR/company.json (BR-14). */
@@ -52,14 +56,6 @@ export const TERMS = [
   "4. Garantía: 1 año sobre los componentes o por defectos de fábrica. No aplica por mal uso o manipulación de los productos; si se comprueba mal uso, la visita de inspección cuesta $25 más el costo de la reparación.",
   "5. Tiempo de entrega: los pedidos de rollers se entregan en 7 días hábiles y los pedidos de cortinas en 15 días hábiles.",
 ];
-
-const MONTHS = "ene. feb. mar. abr. may. jun. jul. ago. sept. oct. nov. dic.".split(" ");
-
-/** "2026-11-23" → "23 nov. 2026" (se parte el texto: sin Date, sin zona horaria). */
-export function dateEs(iso: string): string {
-  const [y, m, d] = iso.split("-").map(Number);
-  return `${d} ${MONTHS[(m as number) - 1]} ${y}`;
-}
 
 /** Entero con dos decimales fijos a la española: 123456 → "1.234,56". */
 const decimal = (hundredths: number) =>

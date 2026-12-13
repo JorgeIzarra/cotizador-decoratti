@@ -1,5 +1,5 @@
 import { type listQuotes, MAX_LIST } from "../../db/quotes";
-import { type QuoteStatus, quoteStatuses } from "../../domain/quotes";
+import { dateEs, type QuoteStatus, quoteStatuses } from "../../domain/quotes";
 import { formatCents } from "../catalog-admin";
 import { EmptyState, PageHeader } from "../components";
 import { PlusIcon, QuotesIcon } from "../icons";
@@ -20,6 +20,9 @@ export const statusLabels: Record<QuoteStatus, string> = {
   rejected: "Rechazada",
   expired: "Vencida",
 };
+
+/** Fecha ISO legible igual que en el PDF («11 dic. 2026»); `nowrap` en quotes.css (UX P1-7). */
+export const DateText = ({ iso }: { iso: string }) => <time datetime={iso}>{dateEs(iso)}</time>;
 
 /** Historial (AC-22): filtro por estado como enlaces, la más reciente primero. */
 export const QuotesPage = ({ quotes, status }: Props) => (
@@ -61,7 +64,9 @@ export const QuotesPage = ({ quotes, status }: Props) => (
                   </span>
                   <span>{q.customerName}</span>
                   <span class="quote-list-meta">
-                    <span>Vigente hasta {q.validUntil}</span>
+                    <span>
+                      Vigente hasta <DateText iso={q.validUntil} />
+                    </span>
                     <strong>{formatCents(q.totalCents)}</strong>
                   </span>
                 </a>
