@@ -537,3 +537,13 @@
 - **Intervención humana:** pendiente de revisión.
 - **Tiempo aprox.:** 60 min
 
+
+### 2026-12-13 — Pruebas manuales en Render y arreglos (#88, #90, #91, #92)
+- **Agente / modelo:** claude-code / claude-opus-5-5, coordinador (revisores: subagentes Claude sin entorno local, regla 7b)
+- **Fase:** pruebas con el usuario / mantenimiento
+- **Qué se pidió:** Jorge probó la app desplegada con 10 cotizaciones de texto y pidió arreglar lo que fallara sin dañar la UX (skills impeccable y ponytail).
+- **Qué produjo:** botón de cerrar sesión (#88); sugerencias de modelo sin coincidencia exacta (#90); hojas de estilo en el head contra el parpadeo con `hx-boost` (#91); selects de accionamiento/cenefa/dos vías y bloque de motor con validación contra el catálogo (#92); `docs/pruebas-manuales.md`. PR #89 (ejemplos en Render) cerrado a pedido de Jorge.
+- **Skills / MCP usados:** impeccable (critique: motor en select en vez de 10 casillas, casillas de 48 px, bloque del motor oculto en manual; capturas a 390 px con Playwright), ponytail, requesting-code-review, verification-before-completion.
+- **Problemas de la IA:** el primer intento de #91 apilaba los botones de «Nueva cotización» (cascada de `.review-actions`), lo detectó el revisor; en #90 la descripción de `buscar_producto` no avisaba de las sugerencias, también lo marcó el revisor. Un error de puerto local (`DB_PORT`) se diagnosticó con `docker port`.
+- **Intervención humana:** Jorge hizo las pruebas, decidió no subir ejemplos a producción y aprobó los merges.
+- **Tiempo aprox.:** 3 h

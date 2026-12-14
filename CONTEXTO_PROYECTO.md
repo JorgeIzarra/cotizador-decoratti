@@ -218,6 +218,9 @@ P-01 stack (D-22) · P-02 ITBMS al centavo (D-10) · P-03 cortinas de 2 paños (
 | 2026-12-06 | Solo Jorge hace los merges | Jorge decide; ejecuta él o el coordinador a su pedido, indicándolo en el mensaje del merge; dos revisiones con veredicto explícito | Ahorra clics sin ocultar quién decide ni quién ejecuta |
 | 2026-12-05 | Squash merge | **Merge commit**, ramas conservadas | Squash perdía los commits por agente, sus trailers y la secuencia TDD que se evalúan |
 | 2026-12-05 | Dos agentes (Claude Code, OpenCode) | Tres: + **GitHub Copilot CLI** como revisor 2 y QA de apoyo (D-30) | Jorge tiene Copilot disponible en Orca; más revisión sin costo extra |
+| 2026-12-13 | Producto resuelto solo si el texto trae todas las palabras del nombre; sin coincidencia, línea bloqueada | Sin coincidencia exacta se sugieren los modelos de la categoría en un selector; una sugerencia nunca se fija sola (#90) | Prueba manual: «roller blackout» no se podía corregir |
+| 2026-12-13 | Accionamiento/cenefa/dos vías solo como texto de la IA; el motor no se podía elegir (fallaba al guardar con MOTOR_REQUIRED) | Selects editables en la revisión y bloque de motor (select + control/cargador); se valida contra el catálogo del modelo antes de aprobar (#92) | Prueba manual con una línea motorizada |
+| 2026-12-13 | Cotizaciones de ejemplo también en Render (PR #89, propuesto) | **No**: `db:demo-quotes` sigue solo local; Jorge crea las de prueba a mano en la app | Consumen números correlativos reales y no se pueden borrar desde la app |
 | 2026-12-05 | Mallas sin área mínima definida (P-23); tablas de toldos en cm | Mallas: mínimo **4 m²**; piezas de una línea de m² suman áreas; toldos: entrada en cm y tabla guardada en cm enteros (D-06, D-11) | Respuestas de la dueña; sin float en medidas (AGENTS.md) |
 
 ## 13. Registro de la sesión de planificación (2026-12-05)
@@ -229,3 +232,22 @@ Resumen de las 31 preguntas y respuestas entre Jorge y Claude (detalle completo 
 - **Calidad:** estrategia de pruebas y GitHub Actions aprobadas.
 - **Datos reales:** la dueña envió 6 cotizaciones y la lista de precios de diciembre → v2 de este documento.
 - **Repo:** el anterior `cotizador-decoratti` (proyecto descartado) se borra; el nuevo es **público**, con los datos sensibles fuera (`Semestral Topicos\privado\`).
+
+## 14. Estado y pruebas manuales (2026-12-13, después de v1.0.0)
+**Para retomar en un chat nuevo: leer esta sección y `docs/pruebas-manuales.md`.**
+- **Producción:** <https://cotizador-decoratti.onrender.com> (plan gratis: abrir unos minutos antes). `main` en `804a7c1`; release `v1.0.0` en `6ecec16`.
+- **PRs unidos después de v1.0.0** (cada uno con revisor Claude sin entorno local, regla 7b, y CI en verde):
+  - #88 botón «Cerrar sesión» en el encabezado (la ruta `POST /logout` ya existía).
+  - #90 sugerencias de productos cuando el texto no nombra el modelo (`partial: true` en el resolver; `buscar_producto` avisa que no se use sin confirmar).
+  - #91 sin parpadeo de estilos al navegar: todas las hojas en el `<head>` del Layout (con `hx-boost` una hoja en el body llegaba tarde).
+  - #92 motor, cenefa, dos vías y accesorios en la revisión de cada línea (`accessoryOptions(db)` en `src/db/catalog.ts`; casillas `acc=<lineKey>:<id>`; el bloque del motor se muestra con CSS `:has` solo con «Motorizado»).
+- **Cerrado sin unir:** #89 (ejemplos en Render): ver §12.
+- **Pruebas:** 440 en verde en local (`bun test`) y CI completo (check, e2e, CodeQL, secretos, datos privados) en cada PR.
+- **Pruebas manuales:** las 10 cotizaciones y sus resultados están en `docs/pruebas-manuales.md`. Hechas: la 1 (guardada) y la 2 (encontró el motor faltante, arreglado en #92, falta re-probar).
+- **Pendientes de verificar en Render** (necesitan sesión o la URL de la BD, que solo tiene Jorge):
+  1. Que el **catálogo real** esté cargado (si los productos dicen «Demo», correr `db:seed` y `catalog:import` con la External Database URL + `?sslmode=require`, ver `docs/despliegue.md`). Indicio: 180 × 220 dio «fuera de la tabla», que en el catálogo real no pasa.
+  2. Un PDF con logo, encabezado y vendedora (Denise Suárez).
+- **Limitaciones conocidas:** en un borrador guardado solo se editan descuento, cliente y visitas (no accesorios); el perfil por metro no se elige en la revisión; rollers por volumen y cortinas no tienen motores en el catálogo (la revisión pide ponerlas manuales).
+- **Entorno local de Jorge:** el `.env` necesita `DB_PORT=5433` (Docker publica PostgreSQL en 5433 porque 5432 está ocupado) y `PORT=3000` para la app. Tras un `git pull`, correr `bun install` (faltaba el SDK de MCP).
+- **Fuera de la entrega:** #29 Telegram (sin token). Falta lo humano: #31 láminas y el ensayo.
+

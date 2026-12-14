@@ -2,6 +2,13 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
 ## [Unreleased]
+### Añadido
+- Botón «Cerrar sesión» en el encabezado, en teléfono y PC (#88).
+- Revisión de líneas: accionamiento, cenefa y riel de dos vías editables; con «Motorizado» aparece el select del motor y las casillas de control/cargador (solo lo del catálogo del modelo; en manual no se cobra). Se valida antes de aprobar: falta el motor, modelo sin motores, cenefa o dos vías que no aplican (#92).
+- `docs/pruebas-manuales.md`: las 10 cotizaciones de prueba en producción y sus resultados; §14 de `CONTEXTO_PROYECTO.md` con el estado para retomar.
+### Cambiado
+- Sin coincidencia exacta en el catálogo, la línea ofrece los modelos de la categoría para elegir; una sugerencia nunca se elige sola (#90).
+- Todas las hojas de estilo se cargan en el `<head>`: sin parpadeo al cambiar de sección o de filtro (#91).
 
 ## [1.0.0] - 2026-12-13
 Entrega del proyecto final (Tópicos Especiales II): cotizador web con extracción por IA, motor de precios, PDF, servidor MCP y despliegue en Render.
