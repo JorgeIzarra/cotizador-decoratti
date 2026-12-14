@@ -93,14 +93,17 @@ export async function extractLines(text: string, deps: ExtractDeps): Promise<Res
           flags.push({ field, kind: "missing", reason: "No se indicó en el texto." });
       }
       const matches = await deps.resolve(line.productQuery, line.category);
-      const productId = matches.length === 1 ? (matches[0]?.id ?? null) : null;
+      const partial = matches[0]?.partial === true;
+      const productId = matches.length === 1 && !partial ? (matches[0]?.id ?? null) : null;
       if (productId === null)
         flags.push({
           field: "productId",
           kind: "uncertain",
-          reason: matches.length
-            ? "Varios productos coinciden."
-            : "Sin coincidencia en el catálogo.",
+          reason: partial
+            ? "Sin coincidencia exacta: elige el modelo."
+            : matches.length
+              ? "Varios productos coinciden."
+              : "Sin coincidencia en el catálogo.",
         });
       // BR-15/AC-25: una nota con montos o descuentos se descarta entera.
       let notes = line.notes;
@@ -112,7 +115,8 @@ export async function extractLines(text: string, deps: ExtractDeps): Promise<Res
           reason: "Se descartó una nota con precios o descuentos.",
         });
       }
-      const candidates = matches.length > 1 ? matches.map(({ id, name }) => ({ id, name })) : [];
+      const candidates =
+        matches.length > 1 || partial ? matches.map(({ id, name }) => ({ id, name })) : [];
       return { ...line, productId, candidates, notes, flags };
     }),
   );

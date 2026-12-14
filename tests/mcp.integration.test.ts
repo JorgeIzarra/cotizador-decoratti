@@ -84,7 +84,8 @@ describe.skipIf(!reachable)("servidor MCP (BD real)", () => {
     expect(await resolve("2 roller linea demo blackout", "roller")).toEqual([
       { id: ROLLER, name: "Roller Línea Demo", category: "roller" },
     ]);
-    expect(await resolve("roller linea demo", "film")).toEqual([]);
+    const film = await resolve("roller linea demo", "film");
+    expect(film.every((p) => p.partial && p.category === "film")).toBe(true);
     await client.sql`UPDATE products SET active = false WHERE id = ${ROLLER}`;
     expect(await resolve("roller linea demo", "roller")).toEqual([]);
   });

@@ -389,9 +389,11 @@ const checkedFields = new Set<string>([
 async function checkProduct(d: Draft, deps: ExtractDeps) {
   const category = categories.includes(d.category as Category) ? (d.category as Category) : null;
   const matches = await deps.resolve(d.productQuery.trim(), category).catch(() => []);
-  const chosen = matches.find((m) => m.id === d.productId) ?? (matches.length === 1 && matches[0]);
+  const partial = matches[0]?.partial === true;
+  const chosen =
+    matches.find((m) => m.id === d.productId) ?? (matches.length === 1 && !partial && matches[0]);
   d.productId = chosen ? chosen.id : "";
-  d.candidates = matches.length > 1 ? matches.map(({ id, name }) => ({ id, name })) : [];
+  d.candidates = matches.length > 1 || partial ? matches.map(({ id, name }) => ({ id, name })) : [];
   if (!chosen) return;
   d.category = chosen.category;
   d.aiFlags = d.aiFlags.filter((f) => f.field !== "productId");
