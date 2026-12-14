@@ -2,8 +2,6 @@ import { PageHeader } from "../components";
 
 export const NewQuotePage = () => (
   <>
-    {/* Hoja propia de esta vista: no toca app.css mientras se pule el layout (#48). */}
-    <link rel="stylesheet" href="/assets/extract.css" />
     <PageHeader
       title="Nueva cotización"
       lead="Escribe o dicta el pedido como lo dirías en la visita; luego revisa cada línea."

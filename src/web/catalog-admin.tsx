@@ -84,7 +84,6 @@ const Done = ({ children }: { children: Child }) => (
 const page = (title: string, children: Child) =>
   html`<!DOCTYPE html>${(
     <Layout title={title} current="catalog">
-      <link rel="stylesheet" href="/assets/catalog.css" />
       {children}
     </Layout>
   )}`;

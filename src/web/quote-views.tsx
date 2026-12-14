@@ -78,8 +78,6 @@ const Alert = ({ children }: { children: Child }) => (
 const page = (title: string, children: Child) =>
   html`<!DOCTYPE html>${(
     <Layout title={title} current="quotes">
-      <link rel="stylesheet" href="/assets/extract.css" />
-      <link rel="stylesheet" href="/assets/quotes.css" />
       {children}
     </Layout>
   )}`;

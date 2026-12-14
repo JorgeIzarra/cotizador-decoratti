@@ -80,6 +80,10 @@ export const Layout = ({ title, current, nav = true, children }: LayoutProps) =>
       />
       <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
       <link rel="stylesheet" href="/assets/app.css" />
+      {/* Todas en el head: con hx-boost una hoja dentro del body llega tarde y la vista parpadea sin estilos. */}
+      <link rel="stylesheet" href="/assets/catalog.css" />
+      <link rel="stylesheet" href="/assets/extract.css" />
+      <link rel="stylesheet" href="/assets/quotes.css" />
       {/* htmx 2.0.11 local; integrity = SHA-384 del archivo (una prueba lo verifica) */}
       <script
         src="/assets/htmx.min.js"
