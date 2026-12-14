@@ -144,7 +144,7 @@ time {
   color: var(--ink-muted);
 }
 
-.review-actions {
+.quote-summary .review-actions {
   display: grid;
   gap: 8px;
 }
@@ -214,7 +214,7 @@ time {
   text-align: right;
 }
 
-.review-actions form {
+.quote-summary .review-actions form {
   display: contents;
 }
 
