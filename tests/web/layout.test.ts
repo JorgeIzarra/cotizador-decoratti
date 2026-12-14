@@ -52,6 +52,8 @@ describe("layout base", () => {
       expect(html).toContain('href="/quotes/new"');
       expect(html).toContain('href="/catalog"');
       expect(html).toContain('class="tabbar"');
+      expect(html).toMatch(/<form[^>]*method="post"[^>]*action="\/logout"[^>]*hx-boost="false"/);
+      expect(html).toContain("Cerrar sesión");
       expect(html).toContain('hx-boost="true"');
       expect(html).toMatch(/<script src="\/assets\/htmx\.min\.js" integrity="sha384-[^"]+"/);
       expect(html).toContain('<script src="/assets/app.js" defer');

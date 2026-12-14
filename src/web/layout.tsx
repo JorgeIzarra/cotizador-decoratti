@@ -102,6 +102,14 @@ export const Layout = ({ title, current, nav = true, children }: LayoutProps) =>
               <NavLinks current={current} variant="top" />
             </nav>
           ) : null}
+          {nav ? (
+            // Fuera de hx-boost: recarga completa para salir del shell con sesión.
+            <form class="logout" method="post" action="/logout" hx-boost="false">
+              <button class="top-link logout-button" type="submit">
+                <span>Cerrar sesión</span>
+              </button>
+            </form>
+          ) : null}
         </header>
         <main id="contenido" class="app-main" tabindex={-1}>
           {children}
