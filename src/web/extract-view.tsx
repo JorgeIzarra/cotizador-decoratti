@@ -664,7 +664,7 @@ export function createExtractView(deps: ViewDeps) {
     const picked = new Map<string, string[]>();
     for (const v of values("acc").slice(0, MAX_LINES * 10)) {
       const [key = "", accId = ""] = v.split(":");
-      picked.set(key, [...(picked.get(key) ?? []), accId].slice(0, 10));
+      picked.set(key, [...new Set([...(picked.get(key) ?? []), accId])].slice(0, 9));
     }
     const drafts: Draft[] = all.slice(0, MAX_LINES).map((_, i) => {
       const d: Draft = {
