@@ -11,6 +11,7 @@ import {
 import { extract, extractDeps } from "./api/extract";
 import { health } from "./api/health";
 import { createQuotes } from "./api/quotes";
+import { accessoryOptions } from "./db/catalog";
 import { db } from "./db/client";
 import { createMcp } from "./mcp/server";
 import { createQuotePdf } from "./pdf/route";
@@ -55,7 +56,7 @@ export function createApp(
   app.route("/", createMcp(deps.db));
   app.route("/", createQuotePdf(deps.db));
   app.route("/", createQuoteViews(deps.db));
-  app.route("/", createExtractView(extractDeps));
+  app.route("/", createExtractView({ ...extractDeps, accessories: accessoryOptions(deps.db) }));
   app.route("/", createCatalogAdmin(deps.db));
   app.route("/", web);
   app.notFound((c) =>

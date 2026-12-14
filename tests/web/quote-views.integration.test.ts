@@ -353,6 +353,26 @@ describe.skipIf(!reachable)("vistas de cotización (BD real)", () => {
     expect(ok.headers.get("HX-Redirect")).toMatch(/^\/quotes\//);
   });
 
+  test("guardar una línea motorizada con su motor del catálogo crea el borrador", async () => {
+    const motor = { ...rollerLine, category: "roller", motorized: true };
+    const without = await (
+      await post("/quotes/new/save", [
+        ["customerName", "Nuevo DEMO"],
+        ["lines", JSON.stringify([motor])],
+      ])
+    ).text();
+    expect(without).toContain("falta elegir el motor");
+
+    const res = await post("/quotes/new/save", [
+      ["customerName", "Nuevo DEMO"],
+      ["lines", JSON.stringify([{ ...motor, accessoryIds: [catalogId("motor-demo")] }])],
+    ]);
+    const to = res.headers.get("HX-Redirect") ?? "";
+    expect(to).toMatch(/^\/quotes\//);
+    const saved = await getQuote(client.db, to.split("/")[2] ?? "", today);
+    expect(saved.lines[0]?.motorized).toBe(true);
+  });
+
   test("AC-34: un producto inactivo al guardar se rechaza", async () => {
     const FILM = catalogId("film-demo");
     await client.sql`UPDATE products SET active = false WHERE id = ${FILM}`;

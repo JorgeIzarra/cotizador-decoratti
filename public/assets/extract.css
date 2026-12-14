@@ -6,7 +6,8 @@
 }
 
 /* En rejillas con gap el margen de .field y .alert se sumaría. */
-:is(.extract-form, .review-form, .line-card, .line-measures) > :is(.field, .alert) {
+:is(.extract-form, .review-form, .line-card, .line-measures, .line-options, .line-motor)
+  > :is(.field, .alert) {
   margin-bottom: 0;
 }
 
@@ -40,6 +41,65 @@
   gap: 8px;
   /* Un aviso bajo un campo no sube los demás inputs fuera de línea. */
   align-items: end;
+}
+
+/* Accionamiento, cenefa y dos vías: lado a lado; dos por fila en el teléfono. */
+.line-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 8px;
+  align-items: end;
+}
+
+/* El motor solo aparece con «Motorizado» elegido (sin JS); manual, el servidor lo ignora. */
+.line-motor {
+  display: none;
+  gap: 12px;
+}
+
+.line-card:has([name="motorized"] option[value="si"]:checked) .line-motor {
+  display: grid;
+}
+
+.line-checks {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.line-checks legend {
+  margin-bottom: 6px;
+  padding: 0;
+  font-weight: 600;
+}
+
+/* Toda la fila es el objetivo táctil (48 px); marcada = borde y fondo, además de la casilla. */
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: var(--tap);
+  padding: 8px 14px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.check input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+.check:has(:checked) {
+  border-color: var(--primary);
+  background: var(--primary-wash);
 }
 
 .flag,

@@ -340,6 +340,8 @@ const approvedLines = z
       motorized: z.boolean().nullable().optional(),
       valance: z.boolean().nullable().optional(),
       twoWay: z.boolean().nullable().optional(),
+      // Existencia, activo y categoría los vuelve a comprobar createQuote (y el motor).
+      accessoryIds: z.array(z.uuid()).max(10).optional(),
     }),
   )
   .min(1)
@@ -534,6 +536,7 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
       ...(l.motorized ? { motorized: true } : {}),
       ...(l.valance ? { valance: true } : {}),
       ...(l.twoWay ? { twoWay: true } : {}),
+      ...(l.accessoryIds?.length ? { accessoryIds: l.accessoryIds } : {}),
     }));
     try {
       const quote = await createQuote(db, c.get("user").id, { customer: { name }, lines }, today());

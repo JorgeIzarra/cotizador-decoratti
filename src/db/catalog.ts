@@ -1,7 +1,7 @@
 // Catálogo en JSON (specs/data-model.md § Catálogo en JSON): validación Zod, importador y lectura.
 import { readdir } from "node:fs/promises";
 import { join } from "node:path";
-import { count, eq, inArray, notInArray, sql as raw } from "drizzle-orm";
+import { and, count, eq, inArray, notInArray, sql as raw } from "drizzle-orm";
 import type { PgTable } from "drizzle-orm/pg-core";
 import { z } from "zod";
 import type { Accessory, Catalog } from "../domain/pricing/types";
@@ -15,6 +15,31 @@ import {
   products,
   productVariants,
 } from "./schema";
+
+/** Accesorios activos que aplican a una categoría (solo nombre y tipo: nunca precios en la vista). */
+export type AccessoryOption = {
+  id: string;
+  name: string;
+  kind: Accessory["kind"];
+  pricing: Accessory["pricing"];
+};
+const accessoryCategories = ["roller", "curtain", "awning"] as const;
+export const accessoryOptions =
+  (database = defaultDb) =>
+  async (category: string): Promise<AccessoryOption[]> => {
+    const appliesTo = accessoryCategories.find((c) => c === category);
+    if (!appliesTo) return [];
+    return database
+      .select({
+        id: accessories.id,
+        name: accessories.name,
+        kind: accessories.kind,
+        pricing: accessories.pricing,
+      })
+      .from(accessories)
+      .where(and(eq(accessories.active, true), eq(accessories.appliesTo, appliesTo)))
+      .orderBy(accessories.kind, accessories.name);
+  };
 
 export const DEMO_CATALOG_DIR = join(import.meta.dir, "../../data/catalog-demo");
 const NAMESPACE = "6746298b-0a4f-486c-8f55-834bb9b3ea2b";
