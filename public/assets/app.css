@@ -197,6 +197,22 @@ a {
   transition: background-color 160ms ease-out, color 160ms ease-out;
 }
 
+/* Pega la navegación al botón de salir, a la derecha. */
+.top-nav {
+  margin-left: auto;
+}
+
+.logout {
+  margin: 0;
+}
+
+.logout-button {
+  border: 0;
+  background: none;
+  font-family: inherit;
+  cursor: pointer;
+}
+
 .top-link svg {
   width: 20px;
   height: 20px;
