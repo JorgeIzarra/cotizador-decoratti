@@ -358,7 +358,14 @@ const missing = (field: string, reason: string): Flag => ({ field, kind: "missin
 const missingToApprove = (d: Draft): Flag[] => [
   ...(d.productQuery.trim() ? [] : [missing("productQuery", "Indica el producto.")]),
   ...(d.candidates.length && !d.productId
-    ? [missing("productId", `Elige uno de los ${d.candidates.length} modelos.`)]
+    ? [
+        missing(
+          "productId",
+          d.candidates.length === 1
+            ? "Confirma el modelo."
+            : `Elige uno de los ${d.candidates.length} modelos.`,
+        ),
+      ]
     : []),
   ...Object.entries(textMax)
     .filter(([f, max]) => d[f as keyof typeof textMax].length > max)
@@ -389,9 +396,11 @@ const checkedFields = new Set<string>([
 async function checkProduct(d: Draft, deps: ExtractDeps) {
   const category = categories.includes(d.category as Category) ? (d.category as Category) : null;
   const matches = await deps.resolve(d.productQuery.trim(), category).catch(() => []);
-  const chosen = matches.find((m) => m.id === d.productId) ?? (matches.length === 1 && matches[0]);
+  const partial = matches[0]?.partial === true;
+  const chosen =
+    matches.find((m) => m.id === d.productId) ?? (matches.length === 1 && !partial && matches[0]);
   d.productId = chosen ? chosen.id : "";
-  d.candidates = matches.length > 1 ? matches.map(({ id, name }) => ({ id, name })) : [];
+  d.candidates = matches.length > 1 || partial ? matches.map(({ id, name }) => ({ id, name })) : [];
   if (!chosen) return;
   d.category = chosen.category;
   d.aiFlags = d.aiFlags.filter((f) => f.field !== "productId");

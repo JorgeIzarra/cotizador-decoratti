@@ -181,6 +181,21 @@ describe("inMemoryResolver", () => {
     expect(await resolve("paris", "curtain")).toEqual([]);
     expect(await resolve("cortina", null)).toEqual([]);
   });
+
+  test("sin coincidencia exacta sugiere los de la categoría con palabras en común, sin fijar ninguno", async () => {
+    const suggested = await resolve("roller blackout", "roller");
+    expect(suggested.map((p) => p.id)).toEqual(["p-sheer-bo"]);
+    expect(suggested.every((p) => p.partial)).toBe(true);
+    expect((await resolve("roller blackout paris", "roller"))[0]?.partial).toBeUndefined();
+  });
+
+  test("una sola sugerencia no se elige sola: queda como candidata y marcada", async () => {
+    const { llm } = fakeLlm({ lines: [{ ...ac23.lines[0], productQuery: "roller blackout" }] });
+    const [line] = await extractLines("roller blackout 180 x 220", { llm, resolve });
+    expect(line?.productId).toBeNull();
+    expect(line?.candidates.map((c) => c.id)).toEqual(["p-sheer-bo"]);
+    expect(line?.flags.some((f) => f.field === "productId")).toBe(true);
+  });
 });
 
 describe("extractLines — revisión del PR #42 (#43)", () => {

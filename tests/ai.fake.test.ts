@@ -43,7 +43,10 @@ describe("fake LLM y resolver [DEMO]", () => {
       name: "Roller Línea Demo",
       category: "roller",
     });
-    expect(await demoResolver("Roller Línea Demo", "curtain")).toEqual([]);
+    // Otra categoría: solo sugerencias de esa categoría, nunca una coincidencia exacta.
+    const other = await demoResolver("Roller Línea Demo", "curtain");
+    expect(other.length).toBeGreaterThan(0);
+    expect(other.every((p) => p.partial && p.category === "curtain")).toBe(true);
     expect(await demoResolver("no existe", null)).toEqual([]);
   });
 });
