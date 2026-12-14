@@ -60,6 +60,11 @@ describe("layout base", () => {
       expect(html).toMatch(/<p[^>]*id="anuncio"[^>]*aria-live="polite"/);
       expect(html).toMatch(/<p[^>]*id="anuncio"[^>]*hx-preserve="true"/);
       expect(html).toContain('href="/assets/app.css"');
+      // Con hx-boost el head no se reemplaza: toda hoja de una vista debe estar ya en el head.
+      const head = html.slice(0, html.indexOf("</head>"));
+      for (const css of ["app", "catalog", "extract", "quotes"])
+        expect(head).toContain(`href="/assets/${css}.css"`);
+      expect(html.slice(html.indexOf("</head>"))).not.toContain('rel="stylesheet"');
       expect(html).toMatch(new RegExp(`<a[^>]*href="${page.path}"[^>]*aria-current="page"`));
       expect(html.split("<h1").length - 1).toBe(1);
     });
