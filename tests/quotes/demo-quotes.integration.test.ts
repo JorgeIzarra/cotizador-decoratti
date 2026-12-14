@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { sql as admin, createClient, dbReachable } from "../../src/db/client";
-import { assertLocalTarget, seedDemoQuotes } from "../../src/db/demo-quotes";
+import { assertLocalTarget, deleteDemoQuotes, seedDemoQuotes } from "../../src/db/demo-quotes";
 import { runMigrations } from "../../src/db/migrate";
 import { previewQuote } from "../../src/db/quotes";
 import { users } from "../../src/db/schema";
@@ -20,6 +20,17 @@ describe("assertLocalTarget", () => {
       assertLocalTarget({ DATABASE_URL: "postgres://u:p@dpg-x.oregon-postgres.render.com/db" }),
     ).toThrow();
     expect(() => assertLocalTarget({})).toThrow();
+  });
+  test("BD remota solo con DEMO_QUOTES_REMOTE=si, y nunca en producción", () => {
+    const remote = "postgres://u:p@dpg-x.oregon-postgres.render.com/db";
+    expect(() =>
+      assertLocalTarget({ DATABASE_URL: remote, DEMO_QUOTES_REMOTE: "si" }),
+    ).not.toThrow();
+    expect(() => assertLocalTarget({ DATABASE_URL: remote, DEMO_QUOTES_REMOTE: "1" })).toThrow();
+    expect(() =>
+      assertLocalTarget({ DATABASE_URL: remote, DEMO_QUOTES_REMOTE: "si", NODE_ENV: "production" }),
+    ).toThrow();
+    expect(() => assertLocalTarget({ DEMO_QUOTES_REMOTE: "si" })).toThrow();
   });
   test("acepta ::1", () => {
     expect(() => assertLocalTarget({ DATABASE_URL: "postgres://u:p@[::1]:5433/x" })).not.toThrow();
@@ -106,5 +117,19 @@ describe.skipIf(!reachable)("db:demo-quotes (BD real)", () => {
 
     expect(await seedDemoQuotes(db, TODAY)).toEqual([]);
     expect((await sql`SELECT count(*)::int AS n FROM quotes`)[0].n).toBe(8);
+  });
+
+  test("--borrar quita solo los ejemplos, sus líneas y sus clientes", async () => {
+    const [real] = await sql`INSERT INTO customers (name) VALUES ('Cliente real') RETURNING id`;
+    await sql`INSERT INTO quotes (number, user_id, customer_id, issued_at, valid_until)
+      SELECT 99999, user_id, ${real.id}, issued_at, valid_until FROM quotes LIMIT 1`;
+
+    expect(await deleteDemoQuotes(db)).toBe(8);
+    expect((await sql`SELECT count(*)::int AS n FROM quotes`)[0].n).toBe(1);
+    expect((await sql`SELECT count(*)::int AS n FROM quote_lines`)[0].n).toBe(0);
+    expect(
+      (await sql`SELECT count(*)::int AS n FROM customers WHERE name LIKE '%(ejemplo)'`)[0].n,
+    ).toBe(0);
+    expect(await deleteDemoQuotes(db)).toBe(0);
   });
 });

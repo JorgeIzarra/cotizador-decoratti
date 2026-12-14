@@ -1,17 +1,21 @@
-// Cotizaciones de ejemplo para la BD local (`bun run db:demo-quotes`): historial y detalle para la demo.
+// Cotizaciones de ejemplo (`bun run db:demo-quotes`): historial y detalle para la demo.
+// Por defecto solo BD local; una BD remota exige DEMO_QUOTES_REMOTE=si. `--borrar` las quita.
 // Montos siempre del motor: se crean con createQuote/changeStatus contra el catálogo activo de la BD.
-import { asc, inArray } from "drizzle-orm";
+import { asc, eq, inArray } from "drizzle-orm";
 import type { Catalog, Category, Product } from "../domain/pricing/types";
 import { addDays, type QuoteStatus, todayInPanama } from "../domain/quotes";
 import { loadCatalog } from "./catalog";
 import { db as defaultDb, sql } from "./client";
 import { changeStatus, createQuote, previewQuote, QuoteError } from "./quotes";
-import { customers, users } from "./schema";
+import { customers, quotes, users } from "./schema";
 
 type Db = typeof defaultDb;
 type Env = Record<string, string | undefined>;
 
-/** Nunca en producción ni contra una BD remota (Render): solo localhost, 127.0.0.1 o ::1. */
+/**
+ * Nunca con NODE_ENV=production. Contra una BD remota (Render) solo con DEMO_QUOTES_REMOTE=si:
+ * los ejemplos consumen números correlativos reales.
+ */
 export function assertLocalTarget(env: Env) {
   if (env.NODE_ENV === "production")
     throw new Error("db:demo-quotes no corre con NODE_ENV=production");
@@ -22,8 +26,11 @@ export function assertLocalTarget(env: Env) {
     const redirected = [...url.searchParams.keys()].some((k) => /^host(addr)?$/i.test(k));
     if (!redirected) host = url.hostname;
   } catch {}
-  if (!["localhost", "127.0.0.1", "[::1]"].includes(host))
-    throw new Error("db:demo-quotes solo corre contra una BD local (localhost, 127.0.0.1 o ::1)");
+  if (["localhost", "127.0.0.1", "[::1]"].includes(host)) return;
+  if (env.DEMO_QUOTES_REMOTE === "si" && env.DATABASE_URL) return;
+  throw new Error(
+    "db:demo-quotes solo corre contra una BD local (localhost, 127.0.0.1 o ::1); para una remota define DEMO_QUOTES_REMOTE=si",
+  );
 }
 
 interface LineSpec {
@@ -247,13 +254,39 @@ export async function seedDemoQuotes(database: Db = defaultDb, today = todayInPa
   return created;
 }
 
+/** Borra solo los ejemplos (clientes con los nombres exactos de SAMPLES) y sus líneas. */
+export async function deleteDemoQuotes(database: Db = defaultDb) {
+  return database.transaction(async (tx) => {
+    const sample = await tx
+      .select({ id: customers.id })
+      .from(customers)
+      .where(
+        inArray(
+          customers.name,
+          SAMPLES.map((s) => s.name),
+        ),
+      );
+    let deleted = 0;
+    for (const { id } of sample) {
+      // quote_lines se borra en cascada.
+      deleted += (await tx.delete(quotes).where(eq(quotes.customerId, id)).returning()).length;
+      await tx.delete(customers).where(eq(customers.id, id));
+    }
+    return deleted;
+  });
+}
+
 if (import.meta.main) {
   try {
     assertLocalTarget(Bun.env);
-    const created = await seedDemoQuotes();
-    // Sin montos en la salida: la BD local puede tener el catálogo real.
-    for (const q of created) console.log(`N.º ${q.number}  ${q.status.padEnd(8)}  ${q.customer}`);
-    console.log(`db:demo-quotes: ${created.length} cotizaciones creadas`);
+    if (Bun.argv.includes("--borrar")) {
+      console.log(`db:demo-quotes --borrar: ${await deleteDemoQuotes()} cotizaciones borradas`);
+    } else {
+      const created = await seedDemoQuotes();
+      // Sin montos en la salida: la BD puede tener el catálogo real.
+      for (const q of created) console.log(`N.º ${q.number}  ${q.status.padEnd(8)}  ${q.customer}`);
+      console.log(`db:demo-quotes: ${created.length} cotizaciones creadas`);
+    }
   } finally {
     await sql.close();
   }

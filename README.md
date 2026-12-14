@@ -97,9 +97,11 @@ cp .env.example .env          # completa los valores (nunca subas .env)
 docker compose up -d db       # PostgreSQL 16 (DB_PORT=5433 si 5432 está ocupado; ajusta DATABASE_URL)
 bun run db:migrate            # aplica las migraciones de drizzle/
 bun run db:seed               # ajustes, admin inicial y catálogo [DEMO] (si PRIVATE_DATA_DIR está vacío)
-bun run db:demo-quotes        # opcional: 8 cotizaciones de ejemplo (solo BD local; no duplica)
+bun run db:demo-quotes        # opcional: 8 cotizaciones de ejemplo (no duplica; `-- --borrar` las quita)
 bun run dev                   # http://localhost:3000
 ```
+`db:demo-quotes` solo corre contra una BD local. Para cargar los ejemplos en una BD remota (Render) define `DEMO_QUOTES_REMOTE=si` y el `DATABASE_URL` externo en la terminal; consumen números correlativos reales, así que bórralos con `-- --borrar` antes del uso real.
+
 Otros comandos de BD: `bun run db:generate` genera una migración tras cambiar `src/db/schema.ts`, y `bun run catalog:import [carpeta]` importa un catálogo JSON (por defecto `$PRIVATE_DATA_DIR/catalog/`) y desactiva los productos que ya no vienen.
 
 Variables que lee la app (`.env`):
