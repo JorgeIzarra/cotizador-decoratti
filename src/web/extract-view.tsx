@@ -358,7 +358,14 @@ const missing = (field: string, reason: string): Flag => ({ field, kind: "missin
 const missingToApprove = (d: Draft): Flag[] => [
   ...(d.productQuery.trim() ? [] : [missing("productQuery", "Indica el producto.")]),
   ...(d.candidates.length && !d.productId
-    ? [missing("productId", `Elige uno de los ${d.candidates.length} modelos.`)]
+    ? [
+        missing(
+          "productId",
+          d.candidates.length === 1
+            ? "Confirma el modelo."
+            : `Elige uno de los ${d.candidates.length} modelos.`,
+        ),
+      ]
     : []),
   ...Object.entries(textMax)
     .filter(([f, max]) => d[f as keyof typeof textMax].length > max)
