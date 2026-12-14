@@ -33,11 +33,22 @@ const line = (o: Partial<Record<string, string>> = {}) =>
     heightCm: "210",
     notes: "",
     extra: "{}",
+    // Los selects siempre se envían; "" = formulario anterior (vale `extra`).
+    lineKey: "",
+    motorized: "",
+    valance: "",
+    twoWay: "",
+    motorId: "",
     ...o,
   }) as [string, string][];
 
 const inputTag = (html: string, name: string) =>
   html.match(new RegExp(`<input[^>]*name="${name}"[^>]*>`))?.[0] ?? "";
+/** Valor de la opción seleccionada del primer select `name`. */
+const selected = (html: string, name: string) =>
+  html
+    .match(new RegExp(`<select[^>]*name="${name}"[^>]*>[^]*?</select>`))?.[0]
+    ?.match(/<option value="([^"]*)" selected/)?.[1];
 
 describe("UI de extracción", () => {
   test("AC-34: el texto se convierte en líneas editables con medidas en cm", async () => {
@@ -149,12 +160,12 @@ describe("UI de extracción", () => {
       review(fixed(ac23), line({ widthCm: "", extra: JSON.stringify(o) }));
 
     const manual = await extra({ motorized: false, rail: "ripple_fold", valance: true });
-    expect(manual).toContain("Accionamiento: manual");
+    expect(selected(manual, "motorized")).toBe("no");
     expect(manual).toContain("Riel: ripple fold");
-    expect(manual).toContain("Cenefa: sí");
-    expect(await extra({ motorized: true, motorHint: "Somfy" })).toContain(
-      "Accionamiento: motorizado (Somfy)",
-    );
+    expect(selected(manual, "valance")).toBe("si");
+    const motor = await extra({ motorized: true, motorHint: "Somfy" });
+    expect(selected(motor, "motorized")).toBe("si");
+    expect(motor).toContain("Motor pedido: Somfy");
   });
 
   test("AC-34: aprobar sin líneas → aviso", async () => {
@@ -406,5 +417,107 @@ describe("UI de extracción: selector de producto ambiguo (#53)", () => {
     );
     expect(inputTag(html, "productQuery")).not.toContain("aria-invalid");
     expect(inputTag(html, "productQuery")).not.toContain("aria-describedby");
+  });
+});
+
+describe("UI de extracción: accionamiento y accesorios", () => {
+  // Catálogo [DEMO] en memoria: solo nombres, sin precios.
+  const products = inMemoryResolver([
+    { id: "p-roller", name: "Roller Línea Demo", category: "roller" },
+    { id: "p-volumen", name: "Roller por volumen Demo", category: "roller_volume" },
+  ]);
+  const MOTOR = crypto.randomUUID();
+  const CONTROL = crypto.randomUUID();
+  const accessories = async (category: string) =>
+    category === "roller"
+      ? ([
+          { id: MOTOR, name: "Motor Demo", kind: "motor", pricing: "fixed" },
+          { id: CONTROL, name: "Control Demo", kind: "control", pricing: "fixed" },
+          {
+            id: crypto.randomUUID(),
+            name: "Cenefa Demo",
+            kind: "valance",
+            pricing: "tier_by_width",
+          },
+        ] as const)
+      : [];
+  const route = createExtractView({
+    llm: async () => "{}",
+    resolve: products,
+    accessories: async (c) => [...(await accessories(c))],
+  });
+  const roller = (o: Partial<Record<string, string>> = {}) =>
+    line({ productQuery: "roller linea demo", lineKey: "l0000000a", ...o });
+
+  test("motorizada sin motor: pide el motor en su select y ofrece lo del modelo", async () => {
+    const html = await review(route, roller({ motorized: "si" }));
+
+    expect(html).not.toContain("líneas aprobadas");
+    expect(html).toContain("Es motorizada: elige el motor.");
+    expect(html).toMatch(/<select[^>]*name="motorId"[^>]*aria-invalid="true"/);
+    expect(html).toContain(`<option value="${MOTOR}">Motor Demo</option>`);
+    expect(html).toContain(`value="l0000000a:${CONTROL}"`); // control: casilla del bloque del motor
+    expect(html).not.toContain("Cenefa Demo</span>"); // la cenefa va por su select, no como casilla
+    expect(selected(html, "valance")).toBe("no");
+  });
+
+  test("eligiendo el motor se aprueba y motor + control viajan a guardar", async () => {
+    const html = await review(route, [
+      ...roller({ motorized: "si", motorId: MOTOR }),
+      ["acc", `l0000000a:${CONTROL}`],
+    ]);
+
+    expect(html).toContain("1 línea aprobada");
+    expect(html).toContain("Motorizado");
+    expect(html).toContain("Motor Demo, Control Demo");
+    const lines = JSON.parse(hidden(html, "lines"));
+    expect(lines[0].motorized).toBe(true);
+    expect(lines[0].accessoryIds).toEqual([MOTOR, CONTROL]);
+  });
+
+  test("un motor que no es del modelo se descarta; en manual no se cobra motor ni control", async () => {
+    const forged = await review(route, roller({ motorized: "si", motorId: crypto.randomUUID() }));
+    expect(forged).toContain("Es motorizada: elige el motor.");
+
+    const manual = await review(route, [
+      ...roller({ motorized: "no", motorId: MOTOR }),
+      ["acc", `l0000000a:${CONTROL}`],
+      ["acc", `l0000000a:${crypto.randomUUID()}`],
+    ]);
+    const [l] = JSON.parse(hidden(manual, "lines"));
+    expect(l.motorized).toBe(false);
+    expect(l.accessoryIds).toEqual([]);
+  });
+
+  test("dos líneas: lo elegido no se cruza aunque solo la segunda sea motorizada", async () => {
+    const html = await review(route, [
+      ...roller({ lineKey: "l0000000a" }),
+      ...roller({ lineKey: "l0000000b", motorized: "si", motorId: MOTOR }),
+      ["acc", `l0000000b:${CONTROL}`],
+    ]);
+
+    const lines = JSON.parse(hidden(html, "lines"));
+    expect(lines.map((l: { motorized: boolean }) => l.motorized)).toEqual([false, true]);
+    expect(lines.map((l: { accessoryIds: string[] }) => l.accessoryIds)).toEqual([
+      [],
+      [MOTOR, CONTROL],
+    ]);
+  });
+
+  test("motorizada en un modelo sin motores en el catálogo: pide ponerla manual", async () => {
+    const html = await review(
+      route,
+      line({ productQuery: "roller por volumen demo", category: "roller_volume", motorized: "si" }),
+    );
+    expect(html).toContain("Este modelo no tiene motores en el catálogo; ponlo manual.");
+    expect(selected(html, "motorized")).toBe("si");
+  });
+
+  test("cenefa en un modelo que no la lleva: se marca", async () => {
+    const html = await review(
+      route,
+      line({ productQuery: "roller por volumen demo", category: "roller_volume", valance: "si" }),
+    );
+    expect(html).toContain("Este modelo no lleva cenefa en el catálogo.");
   });
 });

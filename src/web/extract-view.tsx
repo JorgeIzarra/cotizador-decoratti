@@ -3,6 +3,7 @@ import { z } from "zod";
 import { type Candidate, type ExtractDeps, extractLines, type ResolvedLine } from "../ai/extract";
 import { AiUnavailableError } from "../ai/llm";
 import { type Category, categories, type ExtractedLine, extractedLineSchema } from "../ai/schema";
+import type { AccessoryOption } from "../db/catalog";
 
 type Flag = ExtractedLine["flags"][number];
 
@@ -18,14 +19,35 @@ const draftFields = [
   "heightCm",
   "notes",
   "extra",
+  "lineKey",
+  "motorized",
+  "valance",
+  "twoWay",
+  "motorId",
 ] as const;
+/** Opciones sí/no con su select (siempre se envían: el formulario se alinea por índice). */
+const toggles = ["motorized", "valance", "twoWay"] as const;
 /** `flags`: lo que se muestra; `aiFlags`: los de la IA, que viajan en un hidden para no perderse. */
 /** `candidates`: no viajan en el formulario; el servidor los vuelve a pedir al catálogo (#53). */
+/** `options`: accesorios de la categoría del modelo; como `candidates`, los pone el servidor. */
 type Draft = Record<(typeof draftFields)[number], string> & {
   flags: Flag[];
   aiFlags: Flag[];
   candidates: Candidate[];
+  accessoryIds: string[];
+  options: AccessoryOption[];
 };
+type AccessoryLister = (category: string) => Promise<AccessoryOption[]>;
+type ViewDeps = ExtractDeps & { accessories?: AccessoryLister };
+
+// Cenefa y dos vías van por su opción sí/no (el motor elige tramo y riel); `profile` es por metro.
+const pickable = (o: AccessoryOption) =>
+  o.pricing === "fixed" && o.kind !== "valance" && o.kind !== "two_way_rail";
+const isMotor = (o: AccessoryOption) => o.kind === "motor" || o.kind === "awning_motor";
+// Solo tienen sentido con motor: se muestran y se cobran únicamente si la línea es motorizada.
+const motorKinds = new Set(["motor", "awning_motor", "control", "charger", "awning_control"]);
+const forMotor = (o: AccessoryOption) => motorKinds.has(o.kind);
+const newKey = () => `l${crypto.randomUUID().slice(0, 8)}`;
 
 // Campos sin input propio: viajan juntos en `extra` y se validan al volver (frontera de confianza).
 const extraSchema = extractedLineSchema
@@ -72,10 +94,18 @@ const emptyDraft = (): Draft => ({
     string
   >),
   extra: "{}",
+  lineKey: newKey(),
+  motorized: "no",
+  valance: "no",
+  twoWay: "no",
+  motorId: "",
   flags: [],
   aiFlags: [],
   candidates: [],
+  accessoryIds: [],
+  options: [],
 });
+const yesNo = (v: boolean | null) => (v ? "si" : "no");
 
 const toDraft = (line: ResolvedLine): Draft => {
   const text = (v: string | number | null) => (v === null ? "" : String(v));
@@ -91,20 +121,22 @@ const toDraft = (line: ResolvedLine): Draft => {
     heightCm: text(line.heightCm),
     notes: text(line.notes),
     extra: JSON.stringify({ rail, motorized, motorHint, valance, twoWay }),
+    lineKey: newKey(),
+    motorized: yesNo(motorized),
+    valance: yesNo(valance),
+    twoWay: yesNo(twoWay),
+    motorId: "",
     flags: line.flags,
     aiFlags: line.flags,
     candidates: line.candidates,
+    accessoryIds: [],
+    options: [],
   };
 };
 
+// Accionamiento, cenefa y dos vías tienen su propio select; aquí solo lo que no se edita.
 const extraSummary = (e: Extra) =>
-  [
-    e.rail && `Riel: ${e.rail.replaceAll("_", " ")}`,
-    e.motorized === true && `Accionamiento: motorizado${e.motorHint ? ` (${e.motorHint})` : ""}`,
-    e.motorized === false && "Accionamiento: manual",
-    e.valance && "Cenefa: sí",
-    e.twoWay && "Dos vías",
-  ]
+  [e.rail && `Riel: ${e.rail.replaceAll("_", " ")}`, e.motorHint && `Motor pedido: ${e.motorHint}`]
     .filter(Boolean)
     .join(" · ");
 
@@ -219,10 +251,123 @@ const ProductChoice = ({ id, draft }: { id: string; draft: Draft }) => {
   );
 };
 
+const FlagNote = ({ id, draft, fields }: { id: string; draft: Draft; fields: string[] }) => {
+  const { flags, kind } = flagsOf(draft, fields);
+  return kind ? (
+    <p class="flag" id={id}>
+      <strong>{flagText[kind]}:</strong> {flags.map((f) => f.reason).join(" ")}
+    </p>
+  ) : null;
+};
+
+const toggleLabels = {
+  motorized: ["Accionamiento", "Manual", "Motorizado"],
+  valance: ["Cenefa", "Sin cenefa", "Con cenefa"],
+  twoWay: ["Riel de dos vías", "No", "Sí"],
+} as const;
+
+const Toggle = ({
+  id,
+  name,
+  draft,
+}: {
+  id: string;
+  name: (typeof toggles)[number];
+  draft: Draft;
+}) => {
+  const { kind } = flagsOf(draft, [name]);
+  const selectId = `${id}-${name}`;
+  const [label, off, on] = toggleLabels[name];
+  return (
+    <div class={kind ? `field flag-${kind}` : "field"}>
+      <label for={selectId}>{label}</label>
+      <select
+        id={selectId}
+        name={name}
+        aria-invalid={kind === "missing" ? "true" : undefined}
+        aria-describedby={kind ? `${selectId}-flag` : undefined}
+      >
+        <option value="no" selected={draft[name] !== "si"}>
+          {off}
+        </option>
+        <option value="si" selected={draft[name] === "si"}>
+          {on}
+        </option>
+      </select>
+      <FlagNote id={`${selectId}-flag`} draft={draft} fields={[name]} />
+    </div>
+  );
+};
+
+/** Casillas `acc` = "<lineKey>:<id>": una casilla sin marcar no se envía, así no se desalinea. */
+const Checks = ({
+  legend,
+  draft,
+  options,
+}: {
+  legend: string;
+  draft: Draft;
+  options: AccessoryOption[];
+}) =>
+  options.length ? (
+    <fieldset class="line-checks">
+      <legend>{legend}</legend>
+      {options.map((o) => (
+        <label class="check">
+          <input
+            type="checkbox"
+            name="acc"
+            value={`${draft.lineKey}:${o.id}`}
+            checked={draft.accessoryIds.includes(o.id)}
+          />
+          <span>{o.name}</span>
+        </label>
+      ))}
+    </fieldset>
+  ) : null;
+
+/**
+ * Motor (uno solo, en select) y sus accesorios. El CSS lo muestra solo con «Motorizado» elegido;
+ * el select siempre se envía (alineado por índice) y el servidor lo ignora si la línea es manual.
+ */
+const MotorBlock = ({ id, draft }: { id: string; draft: Draft }) => {
+  const motors = draft.options.filter((o) => pickable(o) && isMotor(o));
+  if (!motors.length) return <input type="hidden" name="motorId" value="" />;
+  const { kind } = flagsOf(draft, ["motorId"]);
+  const selectId = `${id}-motorId`;
+  return (
+    <div class="line-motor">
+      <div class={kind ? `field flag-${kind}` : "field"}>
+        <label for={selectId}>Motor</label>
+        <select
+          id={selectId}
+          name="motorId"
+          aria-invalid={kind === "missing" ? "true" : undefined}
+          aria-describedby={kind ? `${selectId}-flag` : undefined}
+        >
+          <option value="">Elige el motor</option>
+          {motors.map((m) => (
+            <option value={m.id} selected={draft.motorId === m.id}>
+              {m.name}
+            </option>
+          ))}
+        </select>
+        <FlagNote id={`${selectId}-flag`} draft={draft} fields={["motorId"]} />
+      </div>
+      <Checks
+        legend="Para el motor"
+        draft={draft}
+        options={draft.options.filter((o) => pickable(o) && forMotor(o) && !isMotor(o))}
+      />
+    </div>
+  );
+};
+
 const shownFlagFields = new Set<string>([...draftFields, "productId"]);
+const hasKind = (d: Draft, kind: AccessoryOption["kind"]) => d.options.some((o) => o.kind === kind);
 
 export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
-  const id = `l${crypto.randomUUID().slice(0, 8)}`;
+  const id = draft.lineKey;
   const other = draft.flags.filter((f) => !shownFlagFields.has(f.field));
   const extra = extraSummary(parseExtra(draft.extra));
   return (
@@ -233,6 +378,7 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
       )}
       <input type="hidden" name="flags" value={JSON.stringify(draft.aiFlags)} />
       <input type="hidden" name="extra" value={draft.extra} />
+      <input type="hidden" name="lineKey" value={draft.lineKey} />
       <Field
         id={id}
         name="productQuery"
@@ -249,6 +395,26 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
         <Field id={id} name="widthCm" label="Ancho" draft={draft} unit="cm" />
         <Field id={id} name="heightCm" label="Alto" draft={draft} unit="cm" />
       </div>
+      <div class="line-options">
+        <Toggle id={id} name="motorized" draft={draft} />
+        {/* Sin modelo elegido todavía no se sabe si aplica: se muestra si la IA lo marcó. */}
+        {hasKind(draft, "valance") || draft.valance === "si" ? (
+          <Toggle id={id} name="valance" draft={draft} />
+        ) : (
+          <input type="hidden" name="valance" value="no" />
+        )}
+        {hasKind(draft, "two_way_rail") || draft.twoWay === "si" ? (
+          <Toggle id={id} name="twoWay" draft={draft} />
+        ) : (
+          <input type="hidden" name="twoWay" value="no" />
+        )}
+      </div>
+      <MotorBlock id={id} draft={draft} />
+      <Checks
+        legend="Accesorios"
+        draft={draft}
+        options={draft.options.filter((o) => pickable(o) && !forMotor(o))}
+      />
       <Field id={id} name="notes" label="Notas" draft={draft} />
       {extra ? <p class="line-extra">{extra}</p> : null}
       {other.length ? (
@@ -313,7 +479,9 @@ const ReviewForm = ({ drafts, alert }: { drafts: Draft[]; alert?: string }) => (
   </form>
 );
 
-const Approved = ({ lines }: { lines: ExtractedLine[] }) => (
+type ApprovedLine = ExtractedLine & { accessoryIds: string[] };
+
+const Approved = ({ lines, names }: { lines: ApprovedLine[]; names: Map<string, string> }) => (
   <section class="review-done" aria-live="polite">
     <h2>
       {lines.length} {lines.length === 1 ? "línea aprobada" : "líneas aprobadas"}
@@ -324,6 +492,12 @@ const Approved = ({ lines }: { lines: ExtractedLine[] }) => (
           {l.quantity} × {l.productQuery}
           {l.room ? ` · ${l.room}` : ""} · {l.widthCm} × {l.heightCm} cm
           {l.fabric ? ` · Tela: ${l.fabric}` : ""}
+          {l.motorized ? " · Motorizado" : ""}
+          {l.valance ? " · Con cenefa" : ""}
+          {l.twoWay ? " · Dos vías" : ""}
+          {l.accessoryIds.length
+            ? ` · ${l.accessoryIds.map((a) => names.get(a) ?? "accesorio").join(", ")}`
+            : ""}
         </li>
       ))}
     </ul>
@@ -354,6 +528,26 @@ const countMax = { quantity: 1000, widthCm: 10_000, heightCm: 10_000 } as const;
 const textMax = { productQuery: 200, room: 100, fabric: 100, notes: 500 } as const;
 const missing = (field: string, reason: string): Flag => ({ field, kind: "missing", reason });
 
+/** Accionamiento y accesorios contra el catálogo del modelo elegido (antes, MOTOR_REQUIRED al guardar). */
+const accessoryFlags = (d: Draft): Flag[] => {
+  if (!d.productId) return [];
+  const motors = d.options.filter((o) => pickable(o) && isMotor(o));
+  return [
+    ...(d.motorized === "si" && !motors.length
+      ? [missing("motorized", "Este modelo no tiene motores en el catálogo; ponlo manual.")]
+      : []),
+    ...(d.motorized === "si" && motors.length && !d.motorId
+      ? [missing("motorId", "Es motorizada: elige el motor.")]
+      : []),
+    ...(d.valance === "si" && !hasKind(d, "valance")
+      ? [missing("valance", "Este modelo no lleva cenefa en el catálogo.")]
+      : []),
+    ...(d.twoWay === "si" && !hasKind(d, "two_way_rail")
+      ? [missing("twoWay", "Este modelo no lleva riel de dos vías en el catálogo.")]
+      : []),
+  ];
+};
+
 /** Flags de lo que falta o sobra para aprobar una línea; vacío = lista. */
 const missingToApprove = (d: Draft): Flag[] => [
   ...(d.productQuery.trim() ? [] : [missing("productQuery", "Indica el producto.")]),
@@ -367,6 +561,7 @@ const missingToApprove = (d: Draft): Flag[] => [
         ),
       ]
     : []),
+  ...accessoryFlags(d),
   ...Object.entries(textMax)
     .filter(([f, max]) => d[f as keyof typeof textMax].length > max)
     .map(([f, max]) => missing(f, `Máximo ${max} caracteres.`)),
@@ -384,6 +579,8 @@ const missingToApprove = (d: Draft): Flag[] => [
 ];
 const checkedFields = new Set<string>([
   "productQuery",
+  ...toggles,
+  "motorId",
   ...Object.keys(countMax),
   ...Object.keys(textMax),
 ]);
@@ -406,11 +603,27 @@ async function checkProduct(d: Draft, deps: ExtractDeps) {
   d.aiFlags = d.aiFlags.filter((f) => f.field !== "productId");
 }
 
+/** Accesorios del modelo fijado; los ids enviados que no son de esa lista se descartan (#53). */
+async function loadOptions(d: Draft, deps: ViewDeps) {
+  d.options =
+    d.productId && deps.accessories ? await deps.accessories(d.category).catch(() => []) : [];
+  // Manual: motor y sus accesorios no se cobran aunque queden elegidos en el formulario oculto.
+  const motorized = d.motorized === "si";
+  const allowed = new Set(
+    d.options
+      .filter((o) => pickable(o) && !isMotor(o) && (motorized || !forMotor(o)))
+      .map((o) => o.id),
+  );
+  d.accessoryIds = d.accessoryIds.filter((id) => allowed.has(id));
+  const motor = d.options.find((o) => o.id === d.motorId && pickable(o) && isMotor(o));
+  d.motorId = motorized && motor ? motor.id : "";
+}
+
 /**
  * Vista de extracción (AC-34): texto → líneas editables con flags → aprobar.
  * Siempre responde 200: htmx no muestra respuestas 4xx/5xx por defecto.
  */
-export function createExtractView(deps: ExtractDeps) {
+export function createExtractView(deps: ViewDeps) {
   const route = new Hono();
 
   route.post("/quotes/new/extract", async (c) => {
@@ -418,7 +631,9 @@ export function createExtractView(deps: ExtractDeps) {
     if (!text.success) return c.html(<Alert>Escribe el pedido (hasta 2000 caracteres).</Alert>);
     try {
       const lines = await extractLines(text.data, deps);
-      return c.html(<ReviewForm drafts={lines.length ? lines.map(toDraft) : [emptyDraft()]} />);
+      const drafts = lines.length ? lines.map(toDraft) : [emptyDraft()];
+      await Promise.all(drafts.map((d) => loadOptions(d, deps)));
+      return c.html(<ReviewForm drafts={drafts} />);
     } catch (err) {
       // Cualquier fallo deja la carga manual: un 500 htmx no lo mostraría.
       if (!(err instanceof AiUnavailableError)) console.error("extract-view:", err);
@@ -445,15 +660,31 @@ export function createExtractView(deps: ExtractDeps) {
     const values = (k: string) =>
       [body[k] ?? []].flat().map((v) => (typeof v === "string" ? v : ""));
     const all = values("productQuery");
-    const drafts: Draft[] = all.slice(0, MAX_LINES).map((_, i) => ({
-      ...(Object.fromEntries(draftFields.map((f) => [f, values(f)[i] ?? ""])) as Omit<
-        Draft,
-        "flags" | "aiFlags" | "candidates"
-      >),
-      flags: [],
-      aiFlags: parseFlags(values("flags")[i]),
-      candidates: [],
-    }));
+    // Casillas `acc` = "<lineKey>:<accessoryId>": una casilla sin marcar no se envía.
+    const picked = new Map<string, string[]>();
+    for (const v of values("acc").slice(0, MAX_LINES * 10)) {
+      const [key = "", accId = ""] = v.split(":");
+      picked.set(key, [...(picked.get(key) ?? []), accId].slice(0, 10));
+    }
+    const drafts: Draft[] = all.slice(0, MAX_LINES).map((_, i) => {
+      const d: Draft = {
+        ...(Object.fromEntries(draftFields.map((f) => [f, values(f)[i] ?? ""])) as Omit<
+          Draft,
+          "flags" | "aiFlags" | "candidates" | "accessoryIds" | "options"
+        >),
+        flags: [],
+        aiFlags: parseFlags(values("flags")[i]),
+        candidates: [],
+        accessoryIds: [],
+        options: [],
+      };
+      d.accessoryIds = picked.get(d.lineKey) ?? [];
+      if (!/^l[0-9a-f]{8}$/.test(d.lineKey)) d.lineKey = newKey();
+      // Sin select (formulario anterior): vale lo que dijo la IA en `extra`.
+      const extra = parseExtra(d.extra);
+      for (const t of toggles) d[t] = d[t] === "si" || d[t] === "no" ? d[t] : yesNo(extra[t]);
+      return d;
+    });
     if (!drafts.length)
       return c.html(<ReviewForm drafts={[emptyDraft()]} alert="Agrega al menos una línea." />);
     if (all.length > MAX_LINES)
@@ -461,7 +692,12 @@ export function createExtractView(deps: ExtractDeps) {
         <ReviewForm drafts={drafts} alert={`Máximo ${MAX_LINES} líneas; se quitaron las demás.`} />,
       );
 
-    await Promise.all(drafts.map((d) => checkProduct(d, deps)));
+    await Promise.all(
+      drafts.map(async (d) => {
+        await checkProduct(d, deps);
+        await loadOptions(d, deps);
+      }),
+    );
     const errors = drafts.map(missingToApprove);
     if (errors.some((e) => e.length)) {
       // Los flags de la IA siguen visibles; sus `missing` en campos validados aquí se recalculan.
@@ -474,9 +710,13 @@ export function createExtractView(deps: ExtractDeps) {
       return c.html(<ReviewForm drafts={checked} alert="Completa los datos marcados." />);
     }
 
-    const lines = drafts.map((d) =>
-      extractedLineSchema.parse({
+    const lines: ApprovedLine[] = drafts.map((d) => ({
+      // accessoryIds fuera del esquema del LLM: los ids los pone el catálogo, nunca el modelo.
+      ...extractedLineSchema.parse({
         ...parseExtra(d.extra),
+        motorized: d.motorized === "si",
+        valance: d.valance === "si",
+        twoWay: d.twoWay === "si",
         room: d.room.trim() || null,
         productQuery: d.productQuery.trim(),
         category: categories.includes(d.category as Category) ? d.category : null,
@@ -487,8 +727,10 @@ export function createExtractView(deps: ExtractDeps) {
         heightCm: Number(d.heightCm),
         notes: d.notes.trim() || null,
       }),
-    );
-    return c.html(<Approved lines={lines} />);
+      accessoryIds: [d.motorId, ...d.accessoryIds].filter(Boolean),
+    }));
+    const names = new Map(drafts.flatMap((d) => d.options.map((o) => [o.id, o.name] as const)));
+    return c.html(<Approved lines={lines} names={names} />);
   });
 
   return route;
