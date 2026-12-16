@@ -20,7 +20,7 @@ import { products } from "../db/schema";
 import type { LineInput, PricedLine } from "../domain/pricing";
 import { canTransition, todayInPanama } from "../domain/quotes";
 import { formatCents, formatPercent, parsePercent } from "./catalog-admin";
-import { PageHeader } from "./components";
+import { BackLink, PageHeader } from "./components";
 import { Layout } from "./layout";
 import { notFoundPage } from "./pages/not-found";
 import { DateText, QuotesPage, statusLabels } from "./pages/quotes";
@@ -410,9 +410,7 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
       page(
         `Cotización N.º ${quote.number}`,
         <>
-          <a class="back-link" href="/">
-            ← Cotizaciones
-          </a>
+          <BackLink href="/" label="Cotizaciones" />
           <PageHeader
             title={`Cotización N.º ${quote.number}`}
             lead="El total, las líneas y el estado."

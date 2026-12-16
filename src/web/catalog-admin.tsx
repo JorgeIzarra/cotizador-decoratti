@@ -8,7 +8,7 @@ import { z } from "zod";
 import type { AuthDeps, AuthEnv } from "../api/auth";
 import { catalogChanges, discountGroups, priceGrids, products, users } from "../db/schema";
 import { adjustCents } from "../domain/pricing";
-import { PageHeader } from "./components";
+import { BackLink, PageHeader } from "./components";
 import { categoryLabels } from "./extract-view";
 import { Layout } from "./layout";
 
@@ -169,9 +169,9 @@ const CatalogList = ({
     view === DISCOUNTS || sections.some((s) => s.category === view)
       ? view
       : (sections[0]?.category ?? DISCOUNTS);
-  const chip = (key: string, label: string, count?: number) => (
+  const tab = (key: string, label: string, count?: number) => (
     <a
-      class="chip"
+      class="cat-tab"
       href={`/catalog?ver=${key}`}
       aria-current={key === current ? "true" : undefined}
     >
@@ -185,9 +185,9 @@ const CatalogList = ({
         title="Catálogo"
         lead="Elige una categoría y toca una línea para cambiar sus precios."
       />
-      <nav class="chips" aria-label="Secciones del catálogo">
-        {sections.map((s) => chip(s.category, s.label, s.items.length))}
-        {chip(DISCOUNTS, "Descuentos")}
+      <nav class="cat-tabs" aria-label="Secciones del catálogo">
+        {sections.map((s) => tab(s.category, s.label, s.items.length))}
+        {tab(DISCOUNTS, "Descuentos")}
       </nav>
       {sections.map(({ category, label, items }) =>
         category === current ? (
@@ -579,9 +579,7 @@ export function createCatalogAdmin(db: Db) {
       page(
         product.name,
         <>
-          <a class="back-link" href={`/catalog?ver=${product.category}`}>
-            ← Catálogo
-          </a>
+          <BackLink href={`/catalog?ver=${product.category}`} label="Catálogo" />
           <PageHeader
             title={product.name}
             lead={`${categoryLabels[product.category]} · ${modelLabel[product.pricingModel]}${product.active ? "" : " · Inactivo"}`}

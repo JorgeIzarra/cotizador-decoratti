@@ -97,6 +97,8 @@ describe("layout base", () => {
 
     expect(css.status).toBe(200);
     expect(css.headers.get("content-type")).toContain("text/css");
+    // Sin esto el navegador usó un CSS viejo tras desplegar (catálogo sin estilos en Render).
+    expect(css.headers.get("cache-control")).toBe("no-cache");
     expect(await css.text()).toContain("--primary: oklch(0.45 0.075 217)");
     expect((await app.request("/assets/favicon.svg")).status).toBe(200);
   });

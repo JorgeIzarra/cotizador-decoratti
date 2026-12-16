@@ -28,6 +28,11 @@ web.use(
   ),
 );
 
+// no-cache: el navegador revalida en cada carga; sin esto, tras desplegar seguía con el CSS viejo.
+web.get("/assets/*", async (c, next) => {
+  await next();
+  c.header("Cache-Control", "no-cache");
+});
 web.get("/assets/*", serveStatic({ root: join(import.meta.dir, "../../public") }));
 
 web.get("/quotes/new", (c) =>

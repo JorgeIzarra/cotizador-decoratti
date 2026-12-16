@@ -182,13 +182,43 @@ a {
   display: none;
 }
 
+/* Volver: flecha en un círculo azul claro que se rellena y se desliza al pasar el mouse. */
 .back-link {
   display: inline-flex;
   align-items: center;
+  gap: 10px;
   min-height: var(--tap);
-  margin-bottom: 8px;
+  margin: 0 0 12px -4px;
+  padding: 0 12px 0 4px;
+  border-radius: 999px;
+  color: var(--primary);
   font-weight: 600;
   text-decoration: none;
+}
+
+.back-link-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--primary-wash);
+  transition: background-color 180ms cubic-bezier(0.25, 1, 0.5, 1), color 180ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.back-link-icon svg {
+  transition: transform 220ms cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+@media (hover: hover) {
+  .back-link:hover .back-link-icon {
+    background: var(--primary);
+    color: var(--bg);
+  }
+
+  .back-link:hover .back-link-icon svg {
+    transform: translateX(-3px);
+  }
 }
 
 .top-link {
