@@ -151,3 +151,33 @@ li.flag-missing {
 .extract-form .htmx-request .busy-label {
   display: inline;
 }
+
+/* Riel de líneas (app.js): solo en PC y con más de una línea; en el teléfono van apiladas. */
+.line-rail {
+  display: none;
+}
+
+@media (min-width: 768px) {
+  .line-rail:not(:empty) {
+    display: flex;
+    margin-bottom: 16px;
+  }
+
+  #lines.has-rail > .line-card:not(.is-current) {
+    display: none;
+  }
+}
+
+/* .cat-tab se pensó para enlaces: aquí son botones. */
+.line-rail .cat-tab {
+  border-width: 0 0 3px;
+  background: none;
+  font-family: inherit;
+  font-size: inherit;
+  cursor: pointer;
+}
+
+.line-rail .cat-tab small {
+  background: var(--danger-wash);
+  color: var(--danger);
+}
