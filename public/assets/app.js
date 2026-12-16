@@ -87,7 +87,10 @@ document.addEventListener(
   (event) => {
     const tarjeta = event.target.closest?.("#lines > .line-card");
     const riel = document.getElementById("line-rail");
-    if (!tarjeta || !riel || tarjeta.classList.contains("is-current")) return;
+    // Solo el primer campo inválido: es el que el navegador enfoca (y no el fieldset, que también es :invalid).
+    const primero = event.target.form?.querySelector(":is(input, select, textarea):invalid");
+    if (!tarjeta || !riel || event.target !== primero) return;
+    if (tarjeta.classList.contains("is-current")) return;
     riel.dataset.actual = tarjeta.dataset.line;
     armarRiel();
   },
