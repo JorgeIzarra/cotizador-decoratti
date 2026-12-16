@@ -54,7 +54,7 @@ describe("layout base", () => {
       expect(html).toContain('class="tabbar"');
       // PC: barra lateral con las secciones y salir; el teléfono conserva la barra de abajo.
       expect(html).toMatch(
-        /<nav class="side-nav"[^>]*>[^]*href="\/catalog"[^]*action="\/logout"[^]*<\/nav>/,
+        /<nav class="side-nav"[^>]*>.*?href="\/catalog".*?action="\/logout".*?<\/nav>/s,
       );
       expect(html).toContain('<a class="back-link" href="/">');
       expect(html).toMatch(/<form[^>]*method="post"[^>]*action="\/logout"[^>]*hx-boost="false"/);
