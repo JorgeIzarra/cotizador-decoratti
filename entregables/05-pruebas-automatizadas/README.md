@@ -17,7 +17,7 @@ Resultado local del 2026-12-16 con `bun test` sobre PostgreSQL 16: **441 pruebas
 - **De propiedades** con fast-check: [`tests/pricing/properties.test.ts`](../../tests/pricing/properties.test.ts) (AC-12: montos enteros y ≥ 0, el descuento nunca supera el máximo, una medida mayor nunca da un precio menor, etc.).
 - **De integración** con PostgreSQL real (`*.integration.test.ts`): cotizaciones, catálogo, PDF, servidor MCP.
 - **E2E** con Playwright: [`e2e/quote-flow.e2e.ts`](../../e2e/quote-flow.e2e.ts) y [`e2e/layout.e2e.ts`](../../e2e/layout.e2e.ts).
-- **Manuales** en producción: [pruebas-manuales.md](pruebas-manuales.md) (10 cotizaciones de prueba y sus resultados).
+- **Manuales** en producción: [pruebas-manuales.md](pruebas-manuales.md) (10 casos definidos para probar en Render; los resultados de los casos 1 y 2 están registrados, del 3 al 10 siguen pendientes).
 
 ## Reproducir
 

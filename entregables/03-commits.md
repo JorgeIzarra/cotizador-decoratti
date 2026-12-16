@@ -1,8 +1,8 @@
 # 3. Commits identificables (humano vs. agente)
 
-Cada commit de un agente lleva los trailers `Agent: <herramienta>/<rol>` y `Co-Authored-By:` (regla en [`git-agent-workflow`](../.claude/skills/git-agent-workflow/SKILL.md)). Lo humano son los *merges*: Jorge (director) decide cada uno.
+Cada commit de un agente lleva los trailers `Agent: <herramienta>/<rol>` y `Co-Authored-By:` (regla en [`git-agent-workflow`](../.claude/skills/git-agent-workflow/SKILL.md)). Lo humano son los *merges de PR*: Jorge (director) decide cada uno. Los commits del coordinador sin línea `Agent:` y los de OpenCode con el trailer separado por líneas en blanco se identifican por su cuerpo (`Agent:` / `Co-Authored-By:`).
 
-Exportado de `origin/main` el 2026-12-16: **198 commits sin merge** (178 de claude-code, 16 de opencode, 4 de dependabot) y **100 merges**.
+Exportado de `origin/main` el 2026-12-16: **198 commits sin merge, todos identificados por agente** (178 de claude-code, 16 de opencode, 4 de dependabot) y **100 merges**: 59 de PR (decisión de Jorge) y 41 de sincronización de ramas con `main`.
 
 ## Commits (más recientes primero)
 
@@ -207,107 +207,107 @@ Exportado de `origin/main` el 2026-12-16: **198 commits sin merge** (178 de clau
 | [`4467c2e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4467c2e) | 2026-12-06 | dependabot | chore(deps): Bump actions/checkout from 4 to 7 |
 | [`1ea8176`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/1ea8176) | 2026-12-05 | claude-code/planner | chore: planificación inicial, specs, reglas de agentes y CI |
 
-## Merges (decisión humana)
+## Merges
 
-| Commit | Fecha | Autor | Mensaje |
-|---|---|---|---|
-| [`4f27da0`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4f27da0) | 2026-12-16 | Jorge | Merge pull request #96 from JorgeIzarra/feat/catalogo-categorias |
-| [`92a9df3`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/92a9df3) | 2026-12-16 | Jorge | Merge branch 'main' into feat/catalogo-categorias |
-| [`a6f248b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/a6f248b) | 2026-12-16 | Jorge | Merge pull request #95 from JorgeIzarra/feat/login-centrado-catalogo |
-| [`6e85379`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/6e85379) | 2026-12-16 | Jorge | Merge pull request #94 from JorgeIzarra/feat/navegacion-lateral |
-| [`8929255`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/8929255) | 2026-12-13 | Jorge | Merge pull request #93 from JorgeIzarra/docs/contexto-pruebas-manuales |
-| [`804a7c1`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/804a7c1) | 2026-12-13 | Jorge | Merge pull request #92 from JorgeIzarra/feat/motor-y-accesorios |
-| [`7027448`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/7027448) | 2026-12-13 | Jorge | Merge pull request #91 from JorgeIzarra/fix/estilos-sin-parpadeo |
-| [`959d001`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/959d001) | 2026-12-13 | Jorge | Merge pull request #90 from JorgeIzarra/fix/sugerir-productos-sin-coincidencia |
-| [`a84211b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/a84211b) | 2026-12-13 | Jorge | Merge pull request #88 from JorgeIzarra/feat/boton-cerrar-sesion |
-| [`6ecec16`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/6ecec16) | 2026-12-13 | Jorge | Merge pull request #87 from JorgeIzarra/agent/claude/docs/release-1.0.0 |
-| [`7807bdd`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/7807bdd) | 2026-12-13 | Jorge | Merge pull request #86 from JorgeIzarra/agent/claude/docs/metricas-entregables |
-| [`bd610a0`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/bd610a0) | 2026-12-13 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/docs/metricas-entregables |
-| [`196b348`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/196b348) | 2026-12-13 | Jorge | Merge pull request #85 from JorgeIzarra/agent/claude/docs/diagrama-final |
-| [`4dec459`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4dec459) | 2026-12-13 | Jorge | Merge pull request #84 from JorgeIzarra/agent/claude/docs/env-example |
-| [`67436dd`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/67436dd) | 2026-12-13 | Jorge | Merge pull request #83 from JorgeIzarra/agent/claude/docs/specs-al-dia |
-| [`b2f30b9`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b2f30b9) | 2026-12-13 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/docs/specs-al-dia |
-| [`b350661`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b350661) | 2026-12-13 | Jorge | Merge pull request #82 from JorgeIzarra/agent/claude/docs/readme |
-| [`947ac53`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/947ac53) | 2026-12-13 | Jorge | Merge origin/main en agent/claude/docs/readme (#81) |
-| [`0d0a060`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/0d0a060) | 2026-12-13 | Jorge | Merge pull request #81 from JorgeIzarra/agent/claude/backend/vendedora |
-| [`af2f608`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/af2f608) | 2026-12-13 | Jorge | Merge pull request #80 from JorgeIzarra/agent/claude/backend/demo-quotes |
-| [`3e3aa1c`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/3e3aa1c) | 2026-12-13 | Jorge | Merge origin/main en agent/claude/backend/demo-quotes |
-| [`f18e52b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/f18e52b) | 2026-12-13 | Jorge | Merge pull request #79 from JorgeIzarra/agent/claude/frontend/ux-5b-seguimiento |
-| [`f234ab1`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/f234ab1) | 2026-12-13 | Jorge | Merge pull request #77 from JorgeIzarra/agent/claude/frontend/ux-5-marca |
-| [`1675a55`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/1675a55) | 2026-12-13 | Jorge | Merge branch 'main' into agent/claude/frontend/ux-5-marca |
-| [`c1c65ae`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/c1c65ae) | 2026-12-12 | Jorge | Merge pull request #78 from JorgeIzarra/agent/claude/frontend/ux-4b-seguimiento |
-| [`0ebcdc5`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/0ebcdc5) | 2026-12-12 | Jorge | Merge branch 'main' into agent/claude/frontend/ux-4b-seguimiento |
-| [`a06237f`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/a06237f) | 2026-12-12 | Jorge | Merge origin/main en ux-5-marca (#75, #76) y re-tinte de --ok y --sun-wash |
-| [`2199bf5`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/2199bf5) | 2026-12-12 | Jorge | Merge pull request #75 from JorgeIzarra/agent/claude/frontend/ux-3-detalle |
-| [`523a14d`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/523a14d) | 2026-12-12 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/ux-3-detalle |
-| [`4a8f192`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4a8f192) | 2026-12-12 | Jorge | Merge pull request #76 from JorgeIzarra/agent/claude/frontend/ux-4-lineas |
-| [`dbb86ea`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/dbb86ea) | 2026-12-11 | Jorge | Merge pull request #74 from JorgeIzarra/agent/claude/frontend/ux-1-formularios |
-| [`a084c3e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/a084c3e) | 2026-12-11 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/ux-1-formularios |
-| [`aedb66a`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/aedb66a) | 2026-12-11 | Jorge | Merge pull request #73 from JorgeIzarra/agent/claude/frontend/ux-2-pdf |
-| [`f46a284`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/f46a284) | 2026-12-11 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/ux-2-pdf |
-| [`0154ba9`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/0154ba9) | 2026-12-11 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/ux-1-formularios |
-| [`9537fc6`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/9537fc6) | 2026-12-11 | Jorge | Merge pull request #72 from JorgeIzarra/agent/claude/frontend/ux-auditoria |
-| [`acd85ee`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/acd85ee) | 2026-12-11 | Jorge | Merge pull request #71 from JorgeIzarra/agent/claude/devops/23-env-modelo |
-| [`e7f131e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/e7f131e) | 2026-12-11 | Jorge | Merge pull request #69 from JorgeIzarra/agent/claude/qa/23-evals-ia |
-| [`19c306a`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/19c306a) | 2026-12-11 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/qa/23-evals-ia |
-| [`4e2c217`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4e2c217) | 2026-12-11 | Jorge | Merge pull request #68 from JorgeIzarra/agent/claude/backend/28-mcp |
-| [`3aec6bf`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/3aec6bf) | 2026-12-11 | Jorge | Merge origin/main (#70) en agent/claude/backend/28-mcp (#28) |
-| [`7d073ba`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/7d073ba) | 2026-12-11 | Jorge | Merge pull request #70 from JorgeIzarra/agent/opencode/docs/30-resumen-ai-log |
-| [`9931bb7`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/9931bb7) | 2026-12-11 | Jorge | Merge remote-tracking branch 'origin/main' into agent/opencode/docs/30-resumen-ai-log |
-| [`ab2d966`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/ab2d966) | 2026-12-11 | Jorge | Merge origin/main (#67) en agent/claude/backend/28-mcp (#28) |
-| [`783352e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/783352e) | 2026-12-11 | Jorge | Merge pull request #67 from JorgeIzarra/agent/claude/ui/53-selector-producto |
-| [`2d39e2b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/2d39e2b) | 2026-12-11 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/qa/23-evals-ia |
-| [`943a47e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/943a47e) | 2026-12-09 | Jorge | Merge pull request #66 from JorgeIzarra/agent/claude/backend/9-catalogo-real |
-| [`396c255`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/396c255) | 2026-12-09 | Jorge | Merge origin/main (#65) en agent/claude/backend/9-catalogo-real (#9) |
-| [`2b72851`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/2b72851) | 2026-12-09 | Jorge | Merge pull request #65 from JorgeIzarra/agent/claude/backend/60-tela-por-linea |
-| [`74d242e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/74d242e) | 2026-12-09 | Jorge | Merge pull request #64 from JorgeIzarra/agent/claude/planner/63-docs-despliegue-render |
-| [`536d153`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/536d153) | 2026-12-09 | Jorge | Merge pull request #62 from JorgeIzarra/agent/opencode/qa/26-e2e-playwright |
-| [`06a9f90`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/06a9f90) | 2026-12-07 | Jorge | Merge origin/main (#61) en agent/opencode/qa/26-e2e-playwright (#26) |
-| [`dd27566`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/dd27566) | 2026-12-07 | Jorge | Merge pull request #61 from JorgeIzarra/agent/opencode/devops/25-docker-render |
-| [`e84f2a6`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/e84f2a6) | 2026-12-07 | Jorge | Merge pull request #59 from JorgeIzarra/agent/claude/backend/24-pdf |
-| [`155c8b5`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/155c8b5) | 2026-12-07 | Jorge | Merge origin/main (#58) en agent/claude/backend/24-pdf (#24) |
-| [`c6dfab4`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/c6dfab4) | 2026-12-07 | Jorge | Merge pull request #58 from JorgeIzarra/agent/claude/frontend/20-vistas-cotizacion |
-| [`88e916e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/88e916e) | 2026-12-07 | Jorge | Merge pull request #55 from JorgeIzarra/agent/claude/qa/13-propiedades |
-| [`f91b033`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/f91b033) | 2026-12-07 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/qa/13-propiedades |
-| [`4501330`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4501330) | 2026-12-06 | Jorge | Merge pull request #57 from JorgeIzarra/agent/claude/backend/19-cotizaciones |
-| [`5adba14`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/5adba14) | 2026-12-06 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/qa/13-propiedades |
-| [`e88659e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/e88659e) | 2026-12-06 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/backend/19-cotizaciones |
-| [`b42cb09`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b42cb09) | 2026-12-06 | Jorge | Merge pull request #56 from JorgeIzarra/agent/claude/frontend/18-admin-catalogo |
-| [`68a56ea`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/68a56ea) | 2026-12-06 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/qa/13-propiedades |
-| [`1d4a720`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/1d4a720) | 2026-12-06 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/18-admin-catalogo |
-| [`d533ac3`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/d533ac3) | 2026-12-06 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/backend/19-cotizaciones |
-| [`c72e18e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/c72e18e) | 2026-12-06 | Jorge | Merge pull request #54 from JorgeIzarra/agent/claude/backend/12-totales |
-| [`e395d08`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/e395d08) | 2026-12-06 | Jorge | Merge pull request #52 from JorgeIzarra/agent/claude/backend/15-catalogo |
-| [`645a875`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/645a875) | 2026-12-06 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/backend/15-catalogo |
-| [`5d30db3`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/5d30db3) | 2026-12-06 | Jorge | Merge pull request #51 from JorgeIzarra/agent/claude/backend/11-descuentos |
-| [`8c76c17`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/8c76c17) | 2026-12-06 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/backend/11-descuentos |
-| [`619a1fe`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/619a1fe) | 2026-12-06 | Jorge | Merge pull request #49 from JorgeIzarra/agent/claude/frontend/48-pulir-layout |
-| [`7962c1d`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/7962c1d) | 2026-12-06 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/backend/15-catalogo |
-| [`aa5e9a9`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/aa5e9a9) | 2026-12-06 | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/48-pulir-layout |
-| [`e66d062`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/e66d062) | 2026-12-06 | Jorge | Merge pull request #50 from JorgeIzarra/agent/claude/frontend/22-ui-extraccion |
-| [`742610b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/742610b) | 2026-12-06 | Jorge | Merge pull request #47 from JorgeIzarra/agent/opencode/frontend/17-layout-base |
-| [`0fa32f0`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/0fa32f0) | 2026-12-06 | Jorge | Merge remote-tracking branch 'origin/main' into agent/opencode/frontend/17-layout-base |
-| [`725cd6c`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/725cd6c) | 2026-12-06 | Jorge | Merge pull request #4 from JorgeIzarra/dependabot/github_actions/actions/upload-artifact-7 |
-| [`72d9213`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/72d9213) | 2026-12-06 | Jorge | Merge pull request #3 from JorgeIzarra/dependabot/github_actions/gitleaks/gitleaks-action-3 |
-| [`4e43bf7`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4e43bf7) | 2026-12-06 | Jorge | Merge pull request #46 from JorgeIzarra/agent/claude/planner/45-merge-por-coordinador |
-| [`6f320fa`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/6f320fa) | 2026-12-06 | Jorge | chore: resolver conflicto con main en el AI log (#45) |
-| [`2eeefa0`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/2eeefa0) | 2026-12-06 | Jorge | Merge pull request #44 from JorgeIzarra/agent/claude/backend/43-ia-ac25-ac24 |
-| [`544fd52`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/544fd52) | 2026-12-06 | Jorge | chore: resolver conflicto con main en el AI log (#43) |
-| [`b34abfd`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b34abfd) | 2026-12-06 | Jorge | Merge pull request #41 from JorgeIzarra/agent/claude/backend/16-auth |
-| [`ddcaeed`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/ddcaeed) | 2026-12-06 | Jorge | Merge remote-tracking branch 'origin/main' into agent/opencode/frontend/17-layout-base |
-| [`d9eedd6`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/d9eedd6) | 2026-12-05 | Jorge | chore: merge de origin/main (#42) y sesión obligatoria en /api/extract (#16) |
-| [`0aaae7c`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/0aaae7c) | 2026-12-05 | Jorge | Merge pull request #42 from JorgeIzarra/agent/claude/backend/21-modulo-ia |
-| [`b00f69c`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b00f69c) | 2026-12-05 | Jorge | chore: merge de origin/main (#39) en la rama del #16 |
-| [`85460aa`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/85460aa) | 2026-12-05 | Jorge | chore: resolver conflicto con main en el CHANGELOG (#21) |
-| [`67badfc`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/67badfc) | 2026-12-05 | Jorge | Merge pull request #39 from JorgeIzarra/agent/claude/backend/10-motor-precios-base |
-| [`00e181b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/00e181b) | 2026-12-05 | Jorge | Merge pull request #2 from JorgeIzarra/dependabot/github_actions/github/codeql-action-4 |
-| [`d6b8b7f`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/d6b8b7f) | 2026-12-05 | Jorge | Merge pull request #1 from JorgeIzarra/dependabot/github_actions/actions/checkout-7 |
-| [`b62aef7`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b62aef7) | 2026-12-05 | Jorge | Merge origin/main (PR #40, Postgres + Drizzle) en la rama del #10 |
-| [`b0611b2`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b0611b2) | 2026-12-05 | Jorge | Merge pull request #40 from JorgeIzarra/agent/claude/backend/6-postgres-drizzle |
-| [`43e052f`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/43e052f) | 2026-12-05 | Jorge | chore: resolver conflicto con main en el AI log (#6) |
-| [`a123b81`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/a123b81) | 2026-12-05 | Jorge | Merge pull request #38 from JorgeIzarra/agent/claude/planner/37-merge-commits |
-| [`25f7ee1`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/25f7ee1) | 2026-12-05 | Jorge | Merge pull request #36 from JorgeIzarra/agent/claude/devops/35-orca-setup-env |
-| [`382a051`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/382a051) | 2026-12-05 | Jorge | chore: resolver conflicto con main; LF en el repo y scripts/ en lint y tipos (#35) |
-| [`84dfe8f`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/84dfe8f) | 2026-12-05 | Jorge | Merge pull request #33 from JorgeIzarra/agent/claude/planner/32-copilot-agente |
-| [`cab5126`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/cab5126) | 2026-12-05 | Jorge | chore: resolver conflicto con main en el AI log (#32) |
-| [`1b52bca`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/1b52bca) | 2026-12-05 | Jorge | Merge pull request #34 from JorgeIzarra/agent/opencode/devops/5-scaffolding |
+| Commit | Fecha | Tipo | Autor | Mensaje |
+|---|---|---|---|---|
+| [`4f27da0`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4f27da0) | 2026-12-16 | PR (decisión de Jorge) | Jorge | Merge pull request #96 from JorgeIzarra/feat/catalogo-categorias |
+| [`92a9df3`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/92a9df3) | 2026-12-16 | sincronización | Jorge | Merge branch 'main' into feat/catalogo-categorias |
+| [`a6f248b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/a6f248b) | 2026-12-16 | PR (decisión de Jorge) | Jorge | Merge pull request #95 from JorgeIzarra/feat/login-centrado-catalogo |
+| [`6e85379`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/6e85379) | 2026-12-16 | PR (decisión de Jorge) | Jorge | Merge pull request #94 from JorgeIzarra/feat/navegacion-lateral |
+| [`8929255`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/8929255) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #93 from JorgeIzarra/docs/contexto-pruebas-manuales |
+| [`804a7c1`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/804a7c1) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #92 from JorgeIzarra/feat/motor-y-accesorios |
+| [`7027448`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/7027448) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #91 from JorgeIzarra/fix/estilos-sin-parpadeo |
+| [`959d001`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/959d001) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #90 from JorgeIzarra/fix/sugerir-productos-sin-coincidencia |
+| [`a84211b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/a84211b) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #88 from JorgeIzarra/feat/boton-cerrar-sesion |
+| [`6ecec16`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/6ecec16) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #87 from JorgeIzarra/agent/claude/docs/release-1.0.0 |
+| [`7807bdd`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/7807bdd) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #86 from JorgeIzarra/agent/claude/docs/metricas-entregables |
+| [`bd610a0`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/bd610a0) | 2026-12-13 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/docs/metricas-entregables |
+| [`196b348`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/196b348) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #85 from JorgeIzarra/agent/claude/docs/diagrama-final |
+| [`4dec459`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4dec459) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #84 from JorgeIzarra/agent/claude/docs/env-example |
+| [`67436dd`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/67436dd) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #83 from JorgeIzarra/agent/claude/docs/specs-al-dia |
+| [`b2f30b9`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b2f30b9) | 2026-12-13 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/docs/specs-al-dia |
+| [`b350661`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b350661) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #82 from JorgeIzarra/agent/claude/docs/readme |
+| [`947ac53`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/947ac53) | 2026-12-13 | sincronización | Jorge | Merge origin/main en agent/claude/docs/readme (#81) |
+| [`0d0a060`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/0d0a060) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #81 from JorgeIzarra/agent/claude/backend/vendedora |
+| [`af2f608`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/af2f608) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #80 from JorgeIzarra/agent/claude/backend/demo-quotes |
+| [`3e3aa1c`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/3e3aa1c) | 2026-12-13 | sincronización | Jorge | Merge origin/main en agent/claude/backend/demo-quotes |
+| [`f18e52b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/f18e52b) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #79 from JorgeIzarra/agent/claude/frontend/ux-5b-seguimiento |
+| [`f234ab1`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/f234ab1) | 2026-12-13 | PR (decisión de Jorge) | Jorge | Merge pull request #77 from JorgeIzarra/agent/claude/frontend/ux-5-marca |
+| [`1675a55`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/1675a55) | 2026-12-13 | sincronización | Jorge | Merge branch 'main' into agent/claude/frontend/ux-5-marca |
+| [`c1c65ae`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/c1c65ae) | 2026-12-12 | PR (decisión de Jorge) | Jorge | Merge pull request #78 from JorgeIzarra/agent/claude/frontend/ux-4b-seguimiento |
+| [`0ebcdc5`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/0ebcdc5) | 2026-12-12 | sincronización | Jorge | Merge branch 'main' into agent/claude/frontend/ux-4b-seguimiento |
+| [`a06237f`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/a06237f) | 2026-12-12 | sincronización | Jorge | Merge origin/main en ux-5-marca (#75, #76) y re-tinte de --ok y --sun-wash |
+| [`2199bf5`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/2199bf5) | 2026-12-12 | PR (decisión de Jorge) | Jorge | Merge pull request #75 from JorgeIzarra/agent/claude/frontend/ux-3-detalle |
+| [`523a14d`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/523a14d) | 2026-12-12 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/ux-3-detalle |
+| [`4a8f192`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4a8f192) | 2026-12-12 | PR (decisión de Jorge) | Jorge | Merge pull request #76 from JorgeIzarra/agent/claude/frontend/ux-4-lineas |
+| [`dbb86ea`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/dbb86ea) | 2026-12-11 | PR (decisión de Jorge) | Jorge | Merge pull request #74 from JorgeIzarra/agent/claude/frontend/ux-1-formularios |
+| [`a084c3e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/a084c3e) | 2026-12-11 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/ux-1-formularios |
+| [`aedb66a`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/aedb66a) | 2026-12-11 | PR (decisión de Jorge) | Jorge | Merge pull request #73 from JorgeIzarra/agent/claude/frontend/ux-2-pdf |
+| [`f46a284`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/f46a284) | 2026-12-11 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/ux-2-pdf |
+| [`0154ba9`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/0154ba9) | 2026-12-11 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/ux-1-formularios |
+| [`9537fc6`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/9537fc6) | 2026-12-11 | PR (decisión de Jorge) | Jorge | Merge pull request #72 from JorgeIzarra/agent/claude/frontend/ux-auditoria |
+| [`acd85ee`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/acd85ee) | 2026-12-11 | PR (decisión de Jorge) | Jorge | Merge pull request #71 from JorgeIzarra/agent/claude/devops/23-env-modelo |
+| [`e7f131e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/e7f131e) | 2026-12-11 | PR (decisión de Jorge) | Jorge | Merge pull request #69 from JorgeIzarra/agent/claude/qa/23-evals-ia |
+| [`19c306a`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/19c306a) | 2026-12-11 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/qa/23-evals-ia |
+| [`4e2c217`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4e2c217) | 2026-12-11 | PR (decisión de Jorge) | Jorge | Merge pull request #68 from JorgeIzarra/agent/claude/backend/28-mcp |
+| [`3aec6bf`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/3aec6bf) | 2026-12-11 | sincronización | Jorge | Merge origin/main (#70) en agent/claude/backend/28-mcp (#28) |
+| [`7d073ba`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/7d073ba) | 2026-12-11 | PR (decisión de Jorge) | Jorge | Merge pull request #70 from JorgeIzarra/agent/opencode/docs/30-resumen-ai-log |
+| [`9931bb7`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/9931bb7) | 2026-12-11 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/opencode/docs/30-resumen-ai-log |
+| [`ab2d966`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/ab2d966) | 2026-12-11 | sincronización | Jorge | Merge origin/main (#67) en agent/claude/backend/28-mcp (#28) |
+| [`783352e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/783352e) | 2026-12-11 | PR (decisión de Jorge) | Jorge | Merge pull request #67 from JorgeIzarra/agent/claude/ui/53-selector-producto |
+| [`2d39e2b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/2d39e2b) | 2026-12-11 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/qa/23-evals-ia |
+| [`943a47e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/943a47e) | 2026-12-09 | PR (decisión de Jorge) | Jorge | Merge pull request #66 from JorgeIzarra/agent/claude/backend/9-catalogo-real |
+| [`396c255`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/396c255) | 2026-12-09 | sincronización | Jorge | Merge origin/main (#65) en agent/claude/backend/9-catalogo-real (#9) |
+| [`2b72851`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/2b72851) | 2026-12-09 | PR (decisión de Jorge) | Jorge | Merge pull request #65 from JorgeIzarra/agent/claude/backend/60-tela-por-linea |
+| [`74d242e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/74d242e) | 2026-12-09 | PR (decisión de Jorge) | Jorge | Merge pull request #64 from JorgeIzarra/agent/claude/planner/63-docs-despliegue-render |
+| [`536d153`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/536d153) | 2026-12-09 | PR (decisión de Jorge) | Jorge | Merge pull request #62 from JorgeIzarra/agent/opencode/qa/26-e2e-playwright |
+| [`06a9f90`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/06a9f90) | 2026-12-07 | sincronización | Jorge | Merge origin/main (#61) en agent/opencode/qa/26-e2e-playwright (#26) |
+| [`dd27566`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/dd27566) | 2026-12-07 | PR (decisión de Jorge) | Jorge | Merge pull request #61 from JorgeIzarra/agent/opencode/devops/25-docker-render |
+| [`e84f2a6`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/e84f2a6) | 2026-12-07 | PR (decisión de Jorge) | Jorge | Merge pull request #59 from JorgeIzarra/agent/claude/backend/24-pdf |
+| [`155c8b5`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/155c8b5) | 2026-12-07 | sincronización | Jorge | Merge origin/main (#58) en agent/claude/backend/24-pdf (#24) |
+| [`c6dfab4`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/c6dfab4) | 2026-12-07 | PR (decisión de Jorge) | Jorge | Merge pull request #58 from JorgeIzarra/agent/claude/frontend/20-vistas-cotizacion |
+| [`88e916e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/88e916e) | 2026-12-07 | PR (decisión de Jorge) | Jorge | Merge pull request #55 from JorgeIzarra/agent/claude/qa/13-propiedades |
+| [`f91b033`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/f91b033) | 2026-12-07 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/qa/13-propiedades |
+| [`4501330`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4501330) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #57 from JorgeIzarra/agent/claude/backend/19-cotizaciones |
+| [`5adba14`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/5adba14) | 2026-12-06 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/qa/13-propiedades |
+| [`e88659e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/e88659e) | 2026-12-06 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/backend/19-cotizaciones |
+| [`b42cb09`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b42cb09) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #56 from JorgeIzarra/agent/claude/frontend/18-admin-catalogo |
+| [`68a56ea`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/68a56ea) | 2026-12-06 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/qa/13-propiedades |
+| [`1d4a720`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/1d4a720) | 2026-12-06 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/18-admin-catalogo |
+| [`d533ac3`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/d533ac3) | 2026-12-06 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/backend/19-cotizaciones |
+| [`c72e18e`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/c72e18e) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #54 from JorgeIzarra/agent/claude/backend/12-totales |
+| [`e395d08`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/e395d08) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #52 from JorgeIzarra/agent/claude/backend/15-catalogo |
+| [`645a875`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/645a875) | 2026-12-06 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/backend/15-catalogo |
+| [`5d30db3`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/5d30db3) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #51 from JorgeIzarra/agent/claude/backend/11-descuentos |
+| [`8c76c17`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/8c76c17) | 2026-12-06 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/backend/11-descuentos |
+| [`619a1fe`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/619a1fe) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #49 from JorgeIzarra/agent/claude/frontend/48-pulir-layout |
+| [`7962c1d`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/7962c1d) | 2026-12-06 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/backend/15-catalogo |
+| [`aa5e9a9`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/aa5e9a9) | 2026-12-06 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/claude/frontend/48-pulir-layout |
+| [`e66d062`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/e66d062) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #50 from JorgeIzarra/agent/claude/frontend/22-ui-extraccion |
+| [`742610b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/742610b) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #47 from JorgeIzarra/agent/opencode/frontend/17-layout-base |
+| [`0fa32f0`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/0fa32f0) | 2026-12-06 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/opencode/frontend/17-layout-base |
+| [`725cd6c`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/725cd6c) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #4 from JorgeIzarra/dependabot/github_actions/actions/upload-artifact-7 |
+| [`72d9213`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/72d9213) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #3 from JorgeIzarra/dependabot/github_actions/gitleaks/gitleaks-action-3 |
+| [`4e43bf7`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/4e43bf7) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #46 from JorgeIzarra/agent/claude/planner/45-merge-por-coordinador |
+| [`6f320fa`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/6f320fa) | 2026-12-06 | sincronización | Jorge | chore: resolver conflicto con main en el AI log (#45) |
+| [`2eeefa0`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/2eeefa0) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #44 from JorgeIzarra/agent/claude/backend/43-ia-ac25-ac24 |
+| [`544fd52`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/544fd52) | 2026-12-06 | sincronización | Jorge | chore: resolver conflicto con main en el AI log (#43) |
+| [`b34abfd`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b34abfd) | 2026-12-06 | PR (decisión de Jorge) | Jorge | Merge pull request #41 from JorgeIzarra/agent/claude/backend/16-auth |
+| [`ddcaeed`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/ddcaeed) | 2026-12-06 | sincronización | Jorge | Merge remote-tracking branch 'origin/main' into agent/opencode/frontend/17-layout-base |
+| [`d9eedd6`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/d9eedd6) | 2026-12-05 | sincronización | Jorge | chore: merge de origin/main (#42) y sesión obligatoria en /api/extract (#16) |
+| [`0aaae7c`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/0aaae7c) | 2026-12-05 | PR (decisión de Jorge) | Jorge | Merge pull request #42 from JorgeIzarra/agent/claude/backend/21-modulo-ia |
+| [`b00f69c`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b00f69c) | 2026-12-05 | sincronización | Jorge | chore: merge de origin/main (#39) en la rama del #16 |
+| [`85460aa`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/85460aa) | 2026-12-05 | sincronización | Jorge | chore: resolver conflicto con main en el CHANGELOG (#21) |
+| [`67badfc`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/67badfc) | 2026-12-05 | PR (decisión de Jorge) | Jorge | Merge pull request #39 from JorgeIzarra/agent/claude/backend/10-motor-precios-base |
+| [`00e181b`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/00e181b) | 2026-12-05 | PR (decisión de Jorge) | Jorge | Merge pull request #2 from JorgeIzarra/dependabot/github_actions/github/codeql-action-4 |
+| [`d6b8b7f`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/d6b8b7f) | 2026-12-05 | PR (decisión de Jorge) | Jorge | Merge pull request #1 from JorgeIzarra/dependabot/github_actions/actions/checkout-7 |
+| [`b62aef7`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b62aef7) | 2026-12-05 | sincronización | Jorge | Merge origin/main (PR #40, Postgres + Drizzle) en la rama del #10 |
+| [`b0611b2`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/b0611b2) | 2026-12-05 | PR (decisión de Jorge) | Jorge | Merge pull request #40 from JorgeIzarra/agent/claude/backend/6-postgres-drizzle |
+| [`43e052f`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/43e052f) | 2026-12-05 | sincronización | Jorge | chore: resolver conflicto con main en el AI log (#6) |
+| [`a123b81`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/a123b81) | 2026-12-05 | PR (decisión de Jorge) | Jorge | Merge pull request #38 from JorgeIzarra/agent/claude/planner/37-merge-commits |
+| [`25f7ee1`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/25f7ee1) | 2026-12-05 | PR (decisión de Jorge) | Jorge | Merge pull request #36 from JorgeIzarra/agent/claude/devops/35-orca-setup-env |
+| [`382a051`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/382a051) | 2026-12-05 | sincronización | Jorge | chore: resolver conflicto con main; LF en el repo y scripts/ en lint y tipos (#35) |
+| [`84dfe8f`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/84dfe8f) | 2026-12-05 | PR (decisión de Jorge) | Jorge | Merge pull request #33 from JorgeIzarra/agent/claude/planner/32-copilot-agente |
+| [`cab5126`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/cab5126) | 2026-12-05 | sincronización | Jorge | chore: resolver conflicto con main en el AI log (#32) |
+| [`1b52bca`](https://github.com/JorgeIzarra/cotizador-decoratti/commit/1b52bca) | 2026-12-05 | PR (decisión de Jorge) | Jorge | Merge pull request #34 from JorgeIzarra/agent/opencode/devops/5-scaffolding |

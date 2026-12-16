@@ -9,7 +9,7 @@ Escritas con TDD (primero la prueba que falla). El motor de precios exige ≥ 95
 | [`tests/pricing/totals.test.ts`](../../tests/pricing/totals.test.ts) | 9 | Totales, ITBMS y recargos (AC-10, AC-11) |
 | [`tests/pricing/properties.test.ts`](../../tests/pricing/properties.test.ts) | 12 | Propiedades con fast-check (AC-12) |
 | [`tests/catalog/validate.test.ts`](../../tests/catalog/validate.test.ts) | 18 | Validación del catálogo importado |
-| [`tests/quotes/domain.test.ts`](../../tests/quotes/domain.test.ts) | 4 | Estados de la cotización (borrador → enviada → aprobada/rechazada) |
+| [`tests/quotes/domain.test.ts`](../../tests/quotes/domain.test.ts) | 4 | Estados de la cotización (borrador → enviada → aceptada/rechazada) |
 | [`tests/ai.extract.test.ts`](../../tests/ai.extract.test.ts) | 23 | Extracción con IA: esquema Zod, resolución de productos, sugerencias parciales |
 | [`tests/ai.fake.test.ts`](../../tests/ai.fake.test.ts) · [`tests/ai.openrouter.test.ts`](../../tests/ai.openrouter.test.ts) | 7 | Cliente LLM falso y de OpenRouter |
 | [`tests/auth.test.ts`](../../tests/auth.test.ts) | 25 | Sesión, roles, origen de las peticiones, cierre de sesión |

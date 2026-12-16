@@ -9,8 +9,8 @@ Esta carpeta reúne, en el orden de la sección **«Entregar»** de la guía del
 |---|---|---|
 | 1 | Repositorio Git (con uso de branch) | [01-repositorio-y-ramas.md](01-repositorio-y-ramas.md): 59 ramas, convención `agent/<agente>/<rol>/<issue>-<slug>` |
 | 2 | Issues | [02-issues.md](02-issues.md): 36 issues con etiquetas de agente, área y fase |
-| 3 | Commits identificables (humano, Agente) | [03-commits.md](03-commits.md): 198 commits con trailer `Agent:` (178 Claude Code, 16 OpenCode, 4 Dependabot) y 100 merges decididos por Jorge |
-| 4 | PRs / Equivalente (humano y/o Agente) | [04-pull-requests.md](04-pull-requests.md): cada PR con revisión de otro agente y CI |
+| 3 | Commits identificables (humano, Agente) | [03-commits.md](03-commits.md): 198 commits identificados por agente (178 Claude Code, 16 OpenCode, 4 Dependabot) y 59 merges de PR decididos por Jorge (+41 de sincronización) |
+| 4 | PRs / Equivalente (humano y/o Agente) | [04-pull-requests.md](04-pull-requests.md): 61 PRs; los de agentes con revisión de otro agente y CI |
 | 5 | Pruebas automatizadas | [05-pruebas-automatizadas/](05-pruebas-automatizadas/README.md): 441 pruebas (unitarias, propiedades, integración), E2E con Playwright y CI en GitHub Actions |
 | 6 | Historial de cambios | [06-historial-de-cambios/CHANGELOG.md](06-historial-de-cambios/CHANGELOG.md) |
 | 7 | Pruebas unitarias | [07-pruebas-unitarias/](07-pruebas-unitarias/README.md): TDD; motor de precios con 99.53 % de cobertura de líneas |

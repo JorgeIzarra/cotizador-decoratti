@@ -1,6 +1,6 @@
 # 4. Pull requests
 
-61 PRs (59 mergeados). Cada PR lleva `Closes #N`, dos revisiones con veredicto (revisión cruzada Claude ↔ OpenCode, o un subagente revisor sin entorno local) y CI en verde antes del merge. En GitHub: <https://github.com/JorgeIzarra/cotizador-decoratti/pulls?q=is%3Apr>.
+61 PRs (59 mergeados). Los PRs de agentes llevan revisión con veredicto de otro agente (revisión cruzada Claude ↔ OpenCode, o un subagente revisor sin entorno local) y CI en verde antes del merge; los que nacen de un issue lo cierran con `Closes #N`. Los de Dependabot (#1–#4) son actualizaciones automáticas de dependencias. En GitHub: <https://github.com/JorgeIzarra/cotizador-decoratti/pulls?q=is%3Apr>.
 
 | # | Título | Estado | Rama | Agente |
 |---|---|---|---|---|
