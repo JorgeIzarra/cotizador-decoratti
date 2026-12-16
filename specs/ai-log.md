@@ -547,3 +547,13 @@
 - **Problemas de la IA:** el primer intento de #91 apilaba los botones de «Nueva cotización» (cascada de `.review-actions`), lo detectó el revisor; en #90 la descripción de `buscar_producto` no avisaba de las sugerencias, también lo marcó el revisor. Un error de puerto local (`DB_PORT`) se diagnosticó con `docker port`.
 - **Intervención humana:** Jorge hizo las pruebas, decidió no subir ejemplos a producción y aprobó los merges.
 - **Tiempo aprox.:** 3 h
+
+### 2026-12-16 — Carpeta `entregables/` para el profesor
+- **Agente / modelo:** claude-code / claude-opus-5-5, coordinador
+- **Fase:** entrega
+- **Qué se pidió:** Jorge pidió revisar la guía del proyecto (PDF) y reunir en una carpeta de la raíz los archivos que pide, para que el profesor los vea en el repo además del .zip de Teams.
+- **Qué produjo:** `entregables/` con un índice que sigue la sección «Entregar» de la guía (12 puntos), copias de specs, ADRs, AI log, CHANGELOG, modelo de datos y diagramas (con los enlaces relativos reescritos), exportes de ramas, issues, commits y PRs generados con `git` y `gh`, y páginas de pruebas (441 pasan; motor de precios 99.53 % de líneas) y de multiagentes/MCP/skills.
+- **Skills / MCP usados:** git-agent-workflow, ai-dev-log, ponytail; `gh` y `git` para los exportes.
+- **Problemas de la IA:** el primer export marcó 7 commits «sin trailer» porque git no reconoce la línea `Agent:` de OpenCode fuera del último párrafo; se pasó a leerla del cuerpo completo (178 Claude Code, 16 OpenCode, 4 Dependabot). Un chequeo de los 135 enlaces relativos no encontró ninguno roto.
+- **Intervención humana:** Jorge pidió la carpeta y revisa antes del merge.
+- **Tiempo aprox.:** 40 min

@@ -5,6 +5,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ### Añadido
 - Botón «Cerrar sesión» en el encabezado, en teléfono y PC (#88).
 - Revisión de líneas: accionamiento, cenefa y riel de dos vías editables; con «Motorizado» aparece el select del motor y las casillas de control/cargador (solo lo del catálogo del modelo; en manual no se cobra). Se valida antes de aprobar: falta el motor, modelo sin motores, cenefa o dos vías que no aplican (#92).
+- Carpeta `entregables/` en la raíz: los 12 entregables de la guía en su orden, con copias de specs, AI log, CHANGELOG, modelo de datos y diagramas, y exportes de ramas, issues, commits y PRs para el profesor.
 - `docs/pruebas-manuales.md`: las 10 cotizaciones de prueba en producción y sus resultados; §14 de `CONTEXTO_PROYECTO.md` con el estado para retomar.
 ### Cambiado
 - Sin coincidencia exacta en el catálogo, la línea ofrece los modelos de la categoría para elegir; una sugerencia nunca se elige sola (#90).
