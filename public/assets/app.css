@@ -457,6 +457,11 @@ a {
   max-width: 26rem;
 }
 
+/* Sin sesión (login, «Sin permiso»): una columna angosta centrada bajo el logo. */
+.app:not(:has(.side-nav)) .app-main {
+  max-width: 30rem;
+}
+
 .auth-form .button {
   width: 100%;
 }
