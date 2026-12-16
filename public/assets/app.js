@@ -96,3 +96,17 @@ document.addEventListener(
   },
   true,
 );
+
+// Ancho y alto se conservan en el refresco (hx-preserve) y no reciben el aria del servidor: se
+// alinea con lo que se ve (borde rojo = .flag-missing, aviso = p.flag) para el lector de pantalla.
+document.addEventListener("htmx:afterSettle", () => {
+  for (const campo of document.querySelectorAll("#lines > .line-card .field")) {
+    const input = campo.querySelector(":scope > input, :scope > select");
+    if (!input) continue;
+    const aviso = campo.querySelector(":scope > p.flag");
+    if (campo.classList.contains("flag-missing")) input.setAttribute("aria-invalid", "true");
+    else input.removeAttribute("aria-invalid");
+    if (aviso?.id) input.setAttribute("aria-describedby", aviso.id);
+    else input.removeAttribute("aria-describedby");
+  }
+});

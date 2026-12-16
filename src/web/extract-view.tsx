@@ -543,7 +543,12 @@ const ReviewForm = ({ drafts, alert }: { drafts: Draft[]; alert?: string }) => (
 
 type ApprovedLine = ExtractedLine & { accessoryIds: string[] };
 const approvedSchema = z
-  .array(extractedLineSchema.extend({ accessoryIds: z.array(z.string().max(64)).max(10) }))
+  .array(
+    extractedLineSchema.extend({
+      productQuery: z.string().min(1).max(200),
+      accessoryIds: z.array(z.string().max(64)).max(10),
+    }),
+  )
   .min(1)
   .max(50);
 const parseJsonText = (raw: unknown) => {
@@ -609,7 +614,8 @@ const Approved = ({ lines, names }: { lines: ApprovedLine[]; names: Map<string, 
 const textSchema = z.string().trim().min(1).max(2000);
 const MAX_LINES = 50;
 // Topes en la frontera: nada de esto llega al motor sin pasar por aquí.
-const countMax = { quantity: 1000, widthCm: 10_000, heightCm: 10_000 } as const;
+// 2000 cm: el mismo tope que el guardado (lineSchema, CHECK de la BD).
+const countMax = { quantity: 1000, widthCm: 2000, heightCm: 2000 } as const;
 const textMax = { productQuery: 200, room: 100, fabric: 100, notes: 500 } as const;
 const missing = (field: string, reason: string): Flag => ({ field, kind: "missing", reason });
 
@@ -654,7 +660,12 @@ const engineLine = (d: Draft): EngineLine | null => {
 };
 /** Códigos del motor por línea; si el chequeo falla, no frena (guardar vuelve a calcular). */
 const checkPrices = async (drafts: Draft[], deps: ViewDeps) =>
-  deps.checkLines ? await deps.checkLines(drafts.map(engineLine)).catch(() => []) : [];
+  deps.checkLines
+    ? await deps.checkLines(drafts.map(engineLine)).catch((e) => {
+        console.error("checkLines:", e);
+        return [];
+      })
+    : [];
 
 /** Lo que el motor de precios no acepta, marcado en el campo que hay que corregir. */
 const priceFlags = (code: string, d: Draft): Flag[] => {
@@ -840,11 +851,15 @@ export function createExtractView(deps: ViewDeps) {
         !(
           f.kind === "missing" &&
           checkedFields.has(f.field) &&
-          (optionFields.has(f.field) || !still.has(f.field))
+          (optionFields.has(f.field) ||
+            // room/fabric/notes solo se validan por largo: el aviso se va cuando ya tienen texto.
+            (!still.has(f.field) && String(d[f.field as keyof Draft] ?? "").trim()))
         ),
     );
-    const [code] = await checkPrices([d], deps);
-    const flags = [...aiFlags, ...accessoryFlags(d), ...(code ? priceFlags(code, d) : [])];
+    // Con un aviso de accionamiento el motor solo repetiría el mismo problema.
+    const acc = accessoryFlags(d);
+    const [code] = acc.length ? [] : await checkPrices([d], deps);
+    const flags = [...aiFlags, ...acc, ...(code ? priceFlags(code, d) : [])];
     return c.html(<LineCard draft={{ ...d, aiFlags, flags, preserve: true }} n={n} />);
   });
 
@@ -857,7 +872,8 @@ export function createExtractView(deps: ViewDeps) {
         <ReviewForm drafts={[emptyDraft()]} alert="No se pudieron recuperar las líneas." />,
       );
     const drafts = parsed.data.map((l) => {
-      const d = toDraft({ ...l, candidates: [] });
+      // Una línea aprobada ya no tiene avisos de la IA: los del hidden no se aceptan.
+      const d = toDraft({ ...l, flags: [], candidates: [] });
       // Al aprobar, el motor va primero en accessoryIds; loadOptions descarta lo que no aplica.
       d.motorId = l.motorized ? (l.accessoryIds[0] ?? "") : "";
       d.accessoryIds = l.accessoryIds;

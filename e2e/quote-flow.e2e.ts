@@ -223,6 +223,8 @@ test("medida fuera de la tabla: avisa al escribirla, no deja aprobar y se puede 
   await expect(
     page.getByText("Fuera de la tabla de precios de este modelo.").first(),
   ).toBeVisible();
+  // El input se conserva (hx-preserve) pero el lector de pantalla también se entera.
+  await expect(width).toHaveAttribute("aria-invalid", "true");
 
   await page.getByRole("button", { name: "Aprobar líneas" }).click();
   await expect(page.getByText("Completa los datos marcados.")).toBeVisible();

@@ -569,6 +569,27 @@ describe("UI de extracción: accionamiento y accesorios", () => {
       expect(html).toContain("flag-missing");
     });
 
+    test("ancho sobre 2000 cm no se aprueba (mismo tope que al guardar)", async () => {
+      const html = await review(priced, roller({ widthCm: "2001" }));
+      expect(html).toContain("Debe ser un número entero entre 1 y 2000.");
+    });
+
+    test("refresh motorizada sin motor: el aviso sale una vez (sin el del motor de precios)", async () => {
+      const prices = createExtractView({
+        llm: async () => "{}",
+        resolve: products,
+        accessories: async (c) => [...(await accessories(c))],
+        checkLines: async (lines) => lines.map((l) => (l ? "MOTOR_REQUIRED" : null)),
+      });
+      const html = await (
+        await prices.request(
+          "/quotes/new/line/refresh",
+          form([...roller({ motorized: "si" }), ["refresh", "l0000000a"]]),
+        )
+      ).text();
+      expect(html.split("Es motorizada: elige el motor.")).toHaveLength(2);
+    });
+
     test("al motor le llega la línea con motor y accesorios; sin modelo, null", async () => {
       seen.length = 0;
       await review(priced, [
