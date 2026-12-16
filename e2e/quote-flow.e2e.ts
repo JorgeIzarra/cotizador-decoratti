@@ -150,3 +150,46 @@ test("AC-34: producto ambiguo → la dueña elige el modelo del catálogo y se g
   await expect(page.getByText(customer)).toBeVisible();
   await expect(page.getByText(/Ripple Fold/).first()).toBeVisible();
 });
+
+test("varias líneas: en PC un riel muestra una a la vez; en el teléfono van apiladas", async ({
+  page,
+}, testInfo) => {
+  const { email, password } = loadCredentials();
+  await page.goto("/login");
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Cotizaciones", level: 1 })).toBeVisible();
+
+  await page.goto("/quotes/new");
+  await page.getByLabel("Pedido").fill("1 roller demo de 1.27 x 1.52 para la sala");
+  await page.getByRole("button", { name: "Interpretar pedido" }).click();
+  await page.getByRole("button", { name: "Agregar línea" }).click();
+
+  const rail = page.getByRole("navigation", { name: "Líneas de la cotización" });
+  const first = page.getByRole("group", { name: "Línea 1" });
+  const second = page.getByRole("group", { name: "Línea 2" });
+  if (testInfo.project.name !== "pc") {
+    await expect(rail).toBeHidden();
+    await expect(first).toBeVisible();
+    await expect(second).toBeVisible();
+    return;
+  }
+  // La línea agregada queda a la vista; la otra, a un clic en su pestaña.
+  await expect(rail.getByRole("button")).toHaveText(["Línea 1 · Roller Línea Demo", "Línea 2"]);
+  await expect(second).toBeVisible();
+  await expect(first).toBeHidden();
+  await rail.getByRole("button", { name: /Línea 1/ }).click();
+  await expect(first).toBeVisible();
+  await expect(second).toBeHidden();
+
+  // Aprobar con la línea 2 vacía: el riel lleva a ella y la marca con «Falta».
+  await page.getByRole("button", { name: "Aprobar líneas" }).click();
+  await expect(rail.getByRole("button", { name: /Línea 2/ })).toContainText("Falta");
+  await expect(page.getByRole("group", { name: "Línea 2" })).toBeVisible();
+  await expect(page.getByRole("group", { name: "Línea 1" })).toBeHidden();
+  // Quitarla deja una sola línea: sin riel.
+  await page.getByRole("button", { name: "Quitar línea 2" }).click();
+  await expect(rail).toBeHidden();
+  await expect(page.getByRole("group", { name: "Línea 1" })).toBeVisible();
+});

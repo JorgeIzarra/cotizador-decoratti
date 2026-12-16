@@ -402,6 +402,7 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
     // aparecen motor, cenefa y accesorios del modelo sin esperar a «Aprobar líneas».
     <fieldset
       class="line-card"
+      data-line={id}
       hx-post="/quotes/new/line/refresh"
       hx-trigger={`change[target.matches('${refreshFields}')]`}
       hx-vals={JSON.stringify({ refresh: id, n })}
@@ -494,6 +495,8 @@ const ReviewForm = ({ drafts, alert }: { drafts: Draft[]; alert?: string }) => (
     <p class="review-lead">
       Revisa lo marcado, corrige y aprueba. Los precios los calcula el sistema, no la IA.
     </p>
+    {/* PC: app.js pone una pestaña por línea y muestra una tarjeta a la vez; teléfono: apiladas. */}
+    <nav id="line-rail" class="cat-tabs line-rail" aria-label="Líneas de la cotización" />
     <div id="lines">
       {drafts.map((d, i) => (
         <LineCard draft={d} n={i + 1} />
