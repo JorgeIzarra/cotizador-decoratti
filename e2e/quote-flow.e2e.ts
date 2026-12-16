@@ -203,3 +203,37 @@ test("varias líneas: en PC un riel muestra una a la vez; en el teléfono van ap
   await expect(rail).toBeHidden();
   await expect(page.getByRole("group", { name: "Línea 1" })).toBeVisible();
 });
+
+test("medida fuera de la tabla: avisa al escribirla, no deja aprobar y se puede volver a editar", async ({
+  page,
+}) => {
+  const { email, password } = loadCredentials();
+  await page.goto("/login");
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Cotizaciones", level: 1 })).toBeVisible();
+
+  await page.goto("/quotes/new");
+  await page.getByLabel("Pedido").fill("1 roller demo de 1.27 x 1.52 para la sala");
+  await page.getByRole("button", { name: "Interpretar pedido" }).click();
+  const width = page.getByLabel("Ancho (cm)");
+  await width.fill("900");
+  await width.blur();
+  await expect(
+    page.getByText("Fuera de la tabla de precios de este modelo.").first(),
+  ).toBeVisible();
+  // El input se conserva (hx-preserve) pero el lector de pantalla también se entera.
+  await expect(width).toHaveAttribute("aria-invalid", "true");
+
+  await page.getByRole("button", { name: "Aprobar líneas" }).click();
+  await expect(page.getByText("Completa los datos marcados.")).toBeVisible();
+  await expect(page.getByLabel("Ancho (cm)")).toHaveAttribute("aria-invalid", "true");
+
+  await page.getByLabel("Ancho (cm)").fill("127");
+  await page.getByRole("button", { name: "Aprobar líneas" }).click();
+  await expect(page.getByRole("heading", { name: "1 línea aprobada" })).toBeVisible();
+  await page.getByRole("button", { name: "Editar líneas" }).click();
+  await expect(page.getByRole("heading", { name: "Líneas propuestas" })).toBeVisible();
+  await expect(page.getByLabel("Ancho (cm)")).toHaveValue("127");
+});
