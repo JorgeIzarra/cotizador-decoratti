@@ -145,43 +145,85 @@ const GroupForm = ({ group, alert, done, values }: GroupFormProps) => (
   </details>
 );
 
-const CatalogList = ({ list, groups }: { list: ProductRow[]; groups: GroupRow[] }) => (
-  <>
-    <PageHeader title="Catálogo" lead="Toca una línea para cambiar sus precios." />
-    {Object.entries(categoryLabels).map(([category, label]) => {
-      const items = list.filter((p) => p.category === category);
-      return items.length ? (
+const DISCOUNTS = "descuentos";
+
+/** Una sola sección a la vez (`?ver=`): una categoría o los descuentos por grupo. */
+const CatalogList = ({
+  list,
+  groups,
+  view,
+}: {
+  list: ProductRow[];
+  groups: GroupRow[];
+  view: string | undefined;
+}) => {
+  const sections = Object.entries(categoryLabels)
+    .map(([category, label]) => ({
+      category,
+      label,
+      items: list.filter((p) => p.category === category),
+    }))
+    .filter((s) => s.items.length);
+  const current =
+    view === DISCOUNTS || sections.some((s) => s.category === view)
+      ? view
+      : (sections[0]?.category ?? DISCOUNTS);
+  const chip = (key: string, label: string, count?: number) => (
+    <a
+      class="chip"
+      href={`/catalog?ver=${key}`}
+      aria-current={key === current ? "true" : undefined}
+    >
+      {label}
+      {count === undefined ? null : <small>{count}</small>}
+    </a>
+  );
+  return (
+    <>
+      <PageHeader
+        title="Catálogo"
+        lead="Elige una categoría y toca una línea para cambiar sus precios."
+      />
+      <nav class="chips" aria-label="Secciones del catálogo">
+        {sections.map((s) => chip(s.category, s.label, s.items.length))}
+        {chip(DISCOUNTS, "Descuentos")}
+      </nav>
+      {sections.map(({ category, label, items }) =>
+        category === current ? (
+          <section class="catalog-section">
+            <h2>{label}</h2>
+            <ul class="product-list">
+              {items.map((p) => (
+                <li>
+                  <a href={`/catalog/${p.id}`}>
+                    <span>{p.name}</span>
+                    <small>
+                      {modelLabel[p.pricingModel]}
+                      {p.active ? "" : " · Inactivo"}
+                    </small>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ) : null,
+      )}
+      {current === DISCOUNTS ? (
         <section class="catalog-section">
-          <h2>{label}</h2>
-          <ul class="product-list">
-            {items.map((p) => (
-              <li>
-                <a href={`/catalog/${p.id}`}>
-                  <span>{p.name}</span>
-                  <small>
-                    {modelLabel[p.pricingModel]}
-                    {p.active ? "" : " · Inactivo"}
-                  </small>
-                </a>
-              </li>
+          <h2>Descuentos por grupo</h2>
+          <p class="page-lead">
+            «Estándar» es el descuento con que se cotiza; «máximo», el tope del descuento total.
+          </p>
+          <div class="group-list">
+            {groups.map((g) => (
+              <GroupForm group={g} />
             ))}
-          </ul>
+          </div>
         </section>
-      ) : null;
-    })}
-    <section class="catalog-section">
-      <h2>Descuentos por grupo</h2>
-      <p class="page-lead">
-        «Estándar» es el descuento con que se cotiza; «máximo», el tope del descuento total.
-      </p>
-      <div class="group-list">
-        {groups.map((g) => (
-          <GroupForm group={g} />
-        ))}
-      </div>
-    </section>
-  </>
-);
+      ) : null}
+    </>
+  );
+};
 
 const gridUnit = (grid: GridRow) => (grid.unit === "inch" ? '"' : " cm");
 
@@ -480,7 +522,9 @@ export function createCatalogAdmin(db: Db) {
       db.select().from(products).orderBy(asc(products.name)),
       db.select().from(discountGroups).orderBy(asc(discountGroups.name)),
     ]);
-    return c.html(page("Catálogo", <CatalogList list={list} groups={groups} />));
+    return c.html(
+      page("Catálogo", <CatalogList list={list} groups={groups} view={c.req.query("ver")} />),
+    );
   });
 
   route.post("/catalog/groups/:id", async (c) => {

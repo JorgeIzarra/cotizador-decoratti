@@ -99,7 +99,7 @@ describe.skipIf(!reachable)("administración del catálogo (BD real)", () => {
   const token = (html: string) => html.match(/name="token" value="([^"]+)"/)?.[1] ?? "";
 
   test("AC-33: /catalog lista productos y grupos de descuento dentro del layout", async () => {
-    const res = await get("/catalog");
+    const res = await get("/catalog?ver=roller");
     expect(res.status).toBe(200);
     const html = await res.text();
     expect(html.startsWith("<!DOCTYPE html>")).toBe(true);
@@ -108,8 +108,19 @@ describe.skipIf(!reachable)("administración del catálogo (BD real)", () => {
     expect(html).toMatch(/<a[^>]*href="\/catalog"[^>]*aria-current="page"/);
     expect(html).toContain(`href="/catalog/${ROLLER}"`);
     expect(html).toContain("Roller Línea Demo");
-    expect(html).toContain("Rollers [DEMO]");
-    expect(html).toContain(`hx-post="/catalog/groups/${ROLLERS_GROUP}"`);
+    // Botones de categoría: solo se ve la elegida; los descuentos van en su propia sección.
+    expect(html).toMatch(/<a[^>]*href="\/catalog\?ver=roller"[^>]*aria-current="true"/);
+    expect(html).not.toContain(`hx-post="/catalog/groups/${ROLLERS_GROUP}"`);
+    const discounts = await (await get("/catalog?ver=descuentos")).text();
+    expect(discounts).toContain("Rollers [DEMO]");
+    expect(discounts).toContain(`hx-post="/catalog/groups/${ROLLERS_GROUP}"`);
+    expect(discounts).not.toContain(`href="/catalog/${ROLLER}"`);
+    // Sin ?ver (o con uno inválido) abre la primera categoría con productos.
+    for (const url of ["/catalog", "/catalog?ver=nada"]) {
+      expect(await (await get(url)).text()).toMatch(
+        /<a[^>]*href="\/catalog\?ver=roller"[^>]*aria-current="true"/,
+      );
+    }
   });
 
   test("/catalog/:id muestra la tabla con sus precios; id inexistente → 404", async () => {
@@ -241,7 +252,7 @@ describe.skipIf(!reachable)("administración del catálogo (BD real)", () => {
     // Revisión #76: tras el swap el foco vuelve al grupo, no al <body>.
     expect(saved).toMatch(/<summary[^>]*autofocus/);
     expect(saved).toMatch(/<summary[\s\S]*estándar 35 %[\s\S]*máximo 45.5 %[\s\S]*<\/summary>/);
-    expect(await (await get("/catalog")).text()).toMatch(
+    expect(await (await get("/catalog?ver=descuentos")).text()).toMatch(
       /<details class="group"><summary>[\s\S]*?Rollers \[DEMO\]/,
     );
     let group = (await catalog()).discountGroups.find((g) => g.id === ROLLERS_GROUP);
