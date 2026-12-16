@@ -1,43 +1,61 @@
 /* Administración del catálogo (#18). Usa los tokens y .field/.pair/.alert/.notice de app.css. */
-/* Botones de categoría: una sección a la vez para no mostrar el catálogo entero. */
-.chips {
+/* Pestañas de categoría: una sección a la vez. La línea beige es la franja de marca del encabezado. */
+.cat-tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-bottom: 24px;
+  gap: 4px;
+  margin: 0 0 28px;
+  border-bottom: 2px solid var(--beige);
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.chip {
+.cat-tab {
   display: inline-flex;
+  flex: none;
   align-items: center;
   gap: 8px;
   min-height: var(--tap);
-  padding: 0 16px;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.chip small {
+  margin-bottom: -2px;
+  padding: 0 10px;
+  border-bottom: 3px solid transparent;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
   color: var(--ink-muted);
-  font-size: 0.875rem;
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out;
 }
 
-.chip[aria-current="true"] {
-  border-color: var(--primary);
-  background: var(--primary);
-  color: var(--bg);
+.cat-tab small {
+  min-width: 1.5rem;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--surface);
+  font-size: 0.8125rem;
+  text-align: center;
 }
 
-.chip[aria-current="true"] small {
-  color: inherit;
+.cat-tab[aria-current="true"] {
+  border-bottom-color: var(--primary);
+  color: var(--primary);
+}
+
+.cat-tab[aria-current="true"] small {
+  background: var(--primary-wash);
+}
+
+/* PC: si no caben en una fila, pasan a la siguiente (no se esconde «Descuentos» a la derecha). */
+@media (min-width: 768px) {
+  .cat-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
 }
 
 @media (hover: hover) {
-  .chip:not([aria-current]):hover {
+  .cat-tab:not([aria-current]):hover {
     background: var(--surface);
+    color: var(--ink);
   }
 }
 
