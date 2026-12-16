@@ -123,6 +123,13 @@ describe.skipIf(!reachable)("administración del catálogo (BD real)", () => {
     }
   });
 
+  test("/catalog oculta los productos inactivos (p. ej. los DEMO tras importar el real)", async () => {
+    await client.sql`UPDATE products SET active = false WHERE id = ${ROLLER}`;
+    const html = await (await get("/catalog?ver=roller")).text();
+    expect(html).not.toContain(`href="/catalog/${ROLLER}"`);
+    expect(html).not.toContain("Inactivo");
+  });
+
   test("/catalog/:id muestra la tabla con sus precios; id inexistente → 404", async () => {
     const html = await (await get(`/catalog/${ROLLER}`)).text();
     expect(html).toContain("<h1>Roller Línea Demo</h1>");

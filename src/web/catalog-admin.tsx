@@ -161,7 +161,8 @@ const CatalogList = ({
     .map(([category, label]) => ({
       category,
       label,
-      items: list.filter((p) => p.category === category),
+      // Los inactivos (p. ej. los DEMO tras importar el catálogo real) no se listan.
+      items: list.filter((p) => p.active && p.category === category),
     }))
     .filter((s) => s.items.length);
   const current =
@@ -197,10 +198,7 @@ const CatalogList = ({
                 <li>
                   <a href={`/catalog/${p.id}`}>
                     <span>{p.name}</span>
-                    <small>
-                      {modelLabel[p.pricingModel]}
-                      {p.active ? "" : " · Inactivo"}
-                    </small>
+                    <small>{modelLabel[p.pricingModel]}</small>
                   </a>
                 </li>
               ))}
@@ -581,7 +579,7 @@ export function createCatalogAdmin(db: Db) {
       page(
         product.name,
         <>
-          <a class="back-link" href="/catalog">
+          <a class="back-link" href={`/catalog?ver=${product.category}`}>
             ← Catálogo
           </a>
           <PageHeader
