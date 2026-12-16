@@ -43,12 +43,17 @@ export const QuotesPage = ({ quotes, status }: Props) => (
       </EmptyState>
     ) : (
       <>
-        <nav class="quote-filters" aria-label="Filtrar por estado">
-          <a href="/" aria-current={status ? undefined : "true"}>
+        {/* Mismo riel que el catálogo (.cat-tabs en catalog.css). */}
+        <nav class="cat-tabs" aria-label="Filtrar por estado">
+          <a class="cat-tab" href="/" aria-current={status ? undefined : "true"}>
             Todas
           </a>
           {quoteStatuses.map((s) => (
-            <a href={`/?status=${s}`} aria-current={s === status ? "true" : undefined}>
+            <a
+              class="cat-tab"
+              href={`/?status=${s}`}
+              aria-current={s === status ? "true" : undefined}
+            >
               {filterLabels[s]}
             </a>
           ))}
