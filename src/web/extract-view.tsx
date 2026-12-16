@@ -36,7 +36,21 @@ type Draft = Record<(typeof draftFields)[number], string> & {
   candidates: Candidate[];
   accessoryIds: string[];
   options: AccessoryOption[];
+  /** Solo en el refresco: lo que la dueña escribe mientras tanto no se pisa (hx-preserve). */
+  preserve?: boolean;
 };
+// El refresco no cambia estos campos: si llega tarde, se quedan los del navegador.
+const kept = new Set([
+  "room",
+  "fabric",
+  "quantity",
+  "widthCm",
+  "heightCm",
+  "notes",
+  "valance",
+  "twoWay",
+]);
+const preserveOf = (d: Draft, name: string) => (d.preserve && kept.has(name) ? "true" : undefined);
 type AccessoryLister = (category: string) => Promise<AccessoryOption[]>;
 type ViewDeps = ExtractDeps & { accessories?: AccessoryLister };
 
@@ -202,6 +216,7 @@ const Field = ({
           step={numeric ? "1" : undefined}
           aria-invalid={kind === "missing" ? "true" : undefined}
           aria-describedby={kind ? `${inputId}-flag` : undefined}
+          hx-preserve={preserveOf(draft, name)}
           // El productId resuelto deja de valer si la dueña cambia el producto.
           oninput={
             name === "productQuery"
@@ -286,6 +301,7 @@ const Toggle = ({
         name={name}
         aria-invalid={kind === "missing" ? "true" : undefined}
         aria-describedby={kind ? `${selectId}-flag` : undefined}
+        hx-preserve={preserveOf(draft, name)}
       >
         <option value="no" selected={draft[name] !== "si"}>
           {off}
@@ -332,7 +348,15 @@ const Checks = ({
  */
 const MotorBlock = ({ id, draft }: { id: string; draft: Draft }) => {
   const motors = draft.options.filter((o) => pickable(o) && isMotor(o));
-  if (!motors.length) return <input type="hidden" name="motorId" value="" />;
+  if (!motors.length)
+    return (
+      <>
+        <input type="hidden" name="motorId" value="" />
+        {draft.productId ? null : (
+          <p class="line-motor line-extra">Elige el modelo del catálogo para ver sus motores.</p>
+        )}
+      </>
+    );
   const { kind } = flagsOf(draft, ["motorId"]);
   const selectId = `${id}-motorId`;
   return (
@@ -363,6 +387,9 @@ const MotorBlock = ({ id, draft }: { id: string; draft: Draft }) => {
   );
 };
 
+const refreshFields = ["productQuery", "productId", "category", "motorized"]
+  .map((f) => `[name=${f}]`)
+  .join(",");
 const shownFlagFields = new Set<string>([...draftFields, "productId"]);
 const hasKind = (d: Draft, kind: AccessoryOption["kind"]) => d.options.some((o) => o.kind === kind);
 
@@ -371,7 +398,18 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
   const other = draft.flags.filter((f) => !shownFlagFields.has(f.field));
   const extra = extraSummary(parseExtra(draft.extra));
   return (
-    <fieldset class="line-card">
+    // Al cambiar producto, modelo, categoría o accionamiento, la tarjeta se vuelve a pedir y
+    // aparecen motor, cenefa y accesorios del modelo sin esperar a «Aprobar líneas».
+    <fieldset
+      class="line-card"
+      hx-post="/quotes/new/line/refresh"
+      hx-trigger={`change[target.matches('${refreshFields}')]`}
+      hx-vals={JSON.stringify({ refresh: id, n })}
+      // Un segundo cambio antes de la respuesta cancela el primero y se envía con todo al día.
+      hx-sync="this:replace"
+      hx-target="this"
+      hx-swap="outerHTML"
+    >
       <legend>Línea {n}</legend>
       {draft.candidates.length ? null : (
         <input type="hidden" name="productId" value={draft.productId} />
@@ -548,6 +586,8 @@ const accessoryFlags = (d: Draft): Flag[] => {
   ];
 };
 
+const optionFields = new Set<string>([...toggles, "motorId"]);
+
 /** Flags de lo que falta o sobra para aprobar una línea; vacío = lista. */
 const missingToApprove = (d: Draft): Flag[] => [
   ...(d.productQuery.trim() ? [] : [missing("productQuery", "Indica el producto.")]),
@@ -619,6 +659,45 @@ async function loadOptions(d: Draft, deps: ViewDeps) {
   d.motorId = motorized && motor ? motor.id : "";
 }
 
+/** Fija el modelo (y su categoría) y carga sus accesorios: sin categoría no hay motores. */
+async function prepare(d: Draft, deps: ViewDeps) {
+  await checkProduct(d, deps);
+  await loadOptions(d, deps);
+}
+
+type Body = Record<string, string | File | (string | File)[]>;
+/** Formulario de revisión → borradores, alineados por índice (cada línea envía todos sus campos). */
+function parseDrafts(body: Body) {
+  const values = (k: string) => [body[k] ?? []].flat().map((v) => (typeof v === "string" ? v : ""));
+  const all = values("productQuery");
+  // Casillas `acc` = "<lineKey>:<accessoryId>": una casilla sin marcar no se envía.
+  const picked = new Map<string, string[]>();
+  for (const v of values("acc").slice(0, MAX_LINES * 10)) {
+    const [key = "", accId = ""] = v.split(":");
+    picked.set(key, [...new Set([...(picked.get(key) ?? []), accId])].slice(0, 9));
+  }
+  const drafts: Draft[] = all.slice(0, MAX_LINES).map((_, i) => {
+    const d: Draft = {
+      ...(Object.fromEntries(draftFields.map((f) => [f, values(f)[i] ?? ""])) as Omit<
+        Draft,
+        "flags" | "aiFlags" | "candidates" | "accessoryIds" | "options" | "preserve"
+      >),
+      flags: [],
+      aiFlags: parseFlags(values("flags")[i]),
+      candidates: [],
+      accessoryIds: [],
+      options: [],
+    };
+    d.accessoryIds = picked.get(d.lineKey) ?? [];
+    if (!/^l[0-9a-f]{8}$/.test(d.lineKey)) d.lineKey = newKey();
+    // Sin select (formulario anterior): vale lo que dijo la IA en `extra`.
+    const extra = parseExtra(d.extra);
+    for (const t of toggles) d[t] = d[t] === "si" || d[t] === "no" ? d[t] : yesNo(extra[t]);
+    return d;
+  });
+  return { drafts, total: all.length };
+}
+
 /**
  * Vista de extracción (AC-34): texto → líneas editables con flags → aprobar.
  * Siempre responde 200: htmx no muestra respuestas 4xx/5xx por defecto.
@@ -632,7 +711,7 @@ export function createExtractView(deps: ViewDeps) {
     try {
       const lines = await extractLines(text.data, deps);
       const drafts = lines.length ? lines.map(toDraft) : [emptyDraft()];
-      await Promise.all(drafts.map((d) => loadOptions(d, deps)));
+      await Promise.all(drafts.map((d) => prepare(d, deps)));
       return c.html(<ReviewForm drafts={drafts} />);
     } catch (err) {
       // Cualquier fallo deja la carga manual: un 500 htmx no lo mostraría.
@@ -655,49 +734,38 @@ export function createExtractView(deps: ViewDeps) {
     return c.html(<LineCard draft={emptyDraft()} n={n} />);
   });
 
-  route.post("/quotes/new/review", async (c) => {
+  // Una tarjeta: htmx envía todo el formulario; se devuelve solo la línea `refresh`, sin
+  // validarla (eso es de «Aprobar líneas»), con lo que el modelo elegido no tiene.
+  route.post("/quotes/new/line/refresh", async (c) => {
     const body = await c.req.parseBody({ all: true });
-    const values = (k: string) =>
-      [body[k] ?? []].flat().map((v) => (typeof v === "string" ? v : ""));
-    const all = values("productQuery");
-    // Casillas `acc` = "<lineKey>:<accessoryId>": una casilla sin marcar no se envía.
-    const picked = new Map<string, string[]>();
-    for (const v of values("acc").slice(0, MAX_LINES * 10)) {
-      const [key = "", accId = ""] = v.split(":");
-      picked.set(key, [...new Set([...(picked.get(key) ?? []), accId])].slice(0, 9));
-    }
-    const drafts: Draft[] = all.slice(0, MAX_LINES).map((_, i) => {
-      const d: Draft = {
-        ...(Object.fromEntries(draftFields.map((f) => [f, values(f)[i] ?? ""])) as Omit<
-          Draft,
-          "flags" | "aiFlags" | "candidates" | "accessoryIds" | "options"
-        >),
-        flags: [],
-        aiFlags: parseFlags(values("flags")[i]),
-        candidates: [],
-        accessoryIds: [],
-        options: [],
-      };
-      d.accessoryIds = picked.get(d.lineKey) ?? [];
-      if (!/^l[0-9a-f]{8}$/.test(d.lineKey)) d.lineKey = newKey();
-      // Sin select (formulario anterior): vale lo que dijo la IA en `extra`.
-      const extra = parseExtra(d.extra);
-      for (const t of toggles) d[t] = d[t] === "si" || d[t] === "no" ? d[t] : yesNo(extra[t]);
-      return d;
-    });
+    const { drafts } = parseDrafts(body);
+    const i = drafts.findIndex((d) => d.lineKey === body.refresh);
+    const d = drafts[i];
+    if (!d) return c.body(null, 204);
+    await prepare(d, deps);
+    const n = z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_LINES)
+      .catch(i + 1)
+      .parse(body.n);
+    // Los avisos de accionamiento los recalcula accessoryFlags; los de la IA en esos campos sobran.
+    const aiFlags = d.aiFlags.filter((f) => !(f.kind === "missing" && optionFields.has(f.field)));
+    const flags = [...aiFlags, ...accessoryFlags(d)];
+    return c.html(<LineCard draft={{ ...d, flags, preserve: true }} n={n} />);
+  });
+
+  route.post("/quotes/new/review", async (c) => {
+    const { drafts, total } = parseDrafts(await c.req.parseBody({ all: true }));
     if (!drafts.length)
       return c.html(<ReviewForm drafts={[emptyDraft()]} alert="Agrega al menos una línea." />);
-    if (all.length > MAX_LINES)
+    if (total > MAX_LINES)
       return c.html(
         <ReviewForm drafts={drafts} alert={`Máximo ${MAX_LINES} líneas; se quitaron las demás.`} />,
       );
 
-    await Promise.all(
-      drafts.map(async (d) => {
-        await checkProduct(d, deps);
-        await loadOptions(d, deps);
-      }),
-    );
+    await Promise.all(drafts.map((d) => prepare(d, deps)));
     const errors = drafts.map(missingToApprove);
     if (errors.some((e) => e.length)) {
       // Los flags de la IA siguen visibles; sus `missing` en campos validados aquí se recalculan.

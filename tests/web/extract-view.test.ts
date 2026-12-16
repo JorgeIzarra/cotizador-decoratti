@@ -449,6 +449,89 @@ describe("UI de extracción: accionamiento y accesorios", () => {
   const roller = (o: Partial<Record<string, string>> = {}) =>
     line({ productQuery: "roller linea demo", lineKey: "l0000000a", ...o });
 
+  const refresh = async (fields: [string, string][], key = "l0000000a") =>
+    (await route.request("/quotes/new/line/refresh", form([...fields, ["refresh", key]]))).text();
+
+  test("al elegir «Motorizado» la tarjeta se actualiza sola con el motor del modelo", async () => {
+    const html = await refresh(roller({ motorized: "si" }));
+
+    expect(html).toContain("<legend>Línea 1</legend>");
+    expect(html).toContain(`<option value="${MOTOR}">Motor Demo</option>`);
+    expect(selected(html, "motorized")).toBe("si");
+    expect(html).toContain("Es motorizada: elige el motor.");
+    expect(html).not.toContain("Líneas propuestas"); // solo la tarjeta, no el formulario
+  });
+
+  test("refresh: devuelve solo la línea pedida, con su número", async () => {
+    const html = await refresh(
+      [...roller({ lineKey: "l0000000a" }), ...roller({ lineKey: "l0000000b", motorized: "si" })],
+      "l0000000b",
+    );
+    expect(html).toContain("<legend>Línea 2</legend>");
+    expect(html.match(/<fieldset class="line-card"/g)).toHaveLength(1);
+    expect(html).toContain('id="l0000000b-motorId"');
+  });
+
+  test("refresh: lo que no cambia queda con hx-preserve (no pisa lo escrito); aprobar no lo usa", async () => {
+    const html = await refresh(roller({ room: "sala" }));
+    expect(inputTag(html, "room")).toContain("hx-preserve");
+    expect(inputTag(html, "widthCm")).toContain("hx-preserve");
+    expect(inputTag(html, "productQuery")).not.toContain("hx-preserve");
+    expect(html).toContain('hx-sync="this:replace"');
+    expect(inputTag(await review(route, roller({ widthCm: "" })), "room")).not.toContain(
+      "hx-preserve",
+    );
+  });
+
+  test("refresh: conserva el número que muestra la tarjeta", async () => {
+    const html = await refresh([...roller(), ["n", "3"]]);
+    expect(html).toContain("<legend>Línea 3</legend>");
+  });
+
+  test("refresh: una línea desconocida no cambia nada (204)", async () => {
+    const res = await route.request(
+      "/quotes/new/line/refresh",
+      form([...roller(), ["refresh", "l0000000f"]]),
+    );
+    expect(res.status).toBe(204);
+  });
+
+  test("refresh sin modelo: avisa que hay que elegirlo para ver motores", async () => {
+    const html = await refresh(roller({ productQuery: "nada parecido", motorized: "si" }));
+    expect(html).toContain("Elige el modelo del catálogo para ver sus motores.");
+  });
+
+  test("extract: la IA sin categoría igual carga los motores del modelo", async () => {
+    const llm = async () =>
+      JSON.stringify({
+        lines: [
+          {
+            room: null,
+            productQuery: "roller linea demo",
+            category: null,
+            fabric: null,
+            quantity: 1,
+            widthCm: 180,
+            heightCm: 200,
+            rail: null,
+            motorized: true,
+            valance: null,
+            twoWay: null,
+            notes: null,
+            flags: [],
+          },
+        ],
+      });
+    const r = createExtractView({
+      llm,
+      resolve: products,
+      accessories: async (c) => [...(await accessories(c))],
+    });
+    const html = await (await extract(r, "1 roller motorizado")).text();
+    expect(html).toContain(`<option value="${MOTOR}">Motor Demo</option>`);
+    expect(selected(html, "category")).toBe("roller");
+  });
+
   test("motorizada sin motor: pide el motor en su select y ofrece lo del modelo", async () => {
     const html = await review(route, roller({ motorized: "si" }));
 

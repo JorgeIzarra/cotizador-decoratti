@@ -39,6 +39,11 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
   await expect(page.getByLabel("Cantidad", { exact: true })).toHaveValue("1");
   await expect(page.getByLabel("Ancho (cm)")).toHaveValue("127");
   await expect(page.getByLabel("Alto (cm)")).toHaveValue("152");
+  // Al elegir «Motorizado» la tarjeta se actualiza sola: el motor aparece sin aprobar.
+  await page.getByLabel("Accionamiento").selectOption({ label: "Motorizado" });
+  await expect(page.getByLabel("Motor", { exact: true })).toBeVisible();
+  await page.getByLabel("Accionamiento").selectOption({ label: "Manual" });
+  await expect(page.getByLabel("Motor", { exact: true })).toBeHidden();
   await page.getByLabel("Ambiente").fill("Sala E2E");
 
   // 4. Aprobar las líneas y guardar el borrador.
@@ -127,7 +132,13 @@ test("AC-34: producto ambiguo → la dueña elige el modelo del catálogo y se g
     "Velo Demo – Hotelero",
     "Velo Demo – Ripple Fold",
   ]);
+  // Sin modelo no se sabe qué opciones lleva; al elegirlo la tarjeta trae las de cortinas.
+  await expect(page.getByLabel("Riel de dos vías")).toHaveCount(0);
   await choice.selectOption({ label: "Velo Demo – Ripple Fold" });
+  // Lo escrito mientras la tarjeta se actualiza no se pierde (hx-preserve).
+  await page.getByLabel("Ambiente").fill("Cuarto E2E");
+  await expect(page.getByLabel("Riel de dos vías")).toBeVisible();
+  await expect(page.getByLabel("Ambiente")).toHaveValue("Cuarto E2E");
 
   await page.getByRole("button", { name: "Aprobar líneas" }).click();
   await expect(page.getByRole("heading", { name: "1 línea aprobada" })).toBeVisible();
