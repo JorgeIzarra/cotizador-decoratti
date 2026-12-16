@@ -169,7 +169,7 @@ const CatalogList = ({
     view === DISCOUNTS || sections.some((s) => s.category === view)
       ? view
       : (sections[0]?.category ?? DISCOUNTS);
-  const chip = (key: string, label: string, count?: number) => (
+  const tab = (key: string, label: string, count?: number) => (
     <a
       class="cat-tab"
       href={`/catalog?ver=${key}`}
@@ -186,8 +186,8 @@ const CatalogList = ({
         lead="Elige una categoría y toca una línea para cambiar sus precios."
       />
       <nav class="cat-tabs" aria-label="Secciones del catálogo">
-        {sections.map((s) => chip(s.category, s.label, s.items.length))}
-        {chip(DISCOUNTS, "Descuentos")}
+        {sections.map((s) => tab(s.category, s.label, s.items.length))}
+        {tab(DISCOUNTS, "Descuentos")}
       </nav>
       {sections.map(({ category, label, items }) =>
         category === current ? (

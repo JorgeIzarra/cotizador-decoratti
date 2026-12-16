@@ -4,7 +4,8 @@
   display: flex;
   gap: 4px;
   margin: 0 0 28px;
-  border-bottom: 2px solid var(--beige);
+  /* Sombra y no borde: con overflow-x:auto un borde recortaba la barra activa en el teléfono. */
+  box-shadow: inset 0 -2px 0 var(--beige);
   overflow-x: auto;
   scrollbar-width: none;
 }
@@ -15,7 +16,6 @@
   align-items: center;
   gap: 8px;
   min-height: var(--tap);
-  margin-bottom: -2px;
   padding: 0 10px;
   border-bottom: 3px solid transparent;
   border-radius: var(--radius-sm) var(--radius-sm) 0 0;
@@ -24,6 +24,11 @@
   white-space: nowrap;
   text-decoration: none;
   transition: color 160ms ease-out, border-color 160ms ease-out, background-color 160ms ease-out;
+}
+
+/* Anillo de foco por dentro: el contenedor desplazable recortaría uno por fuera. */
+.cat-tab:focus-visible {
+  outline-offset: -3px;
 }
 
 .cat-tab small {
