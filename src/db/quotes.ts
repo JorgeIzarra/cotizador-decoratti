@@ -101,6 +101,25 @@ function parse<T>(schema: z.ZodType<T>, input: unknown): T {
 type ParsedLine = z.infer<typeof lineSchema>;
 type StoredInput = LineInput & { room?: string; fabric?: string };
 
+/**
+ * Revisión antes de guardar: por línea, el código del motor si no se puede cotizar (p. ej.
+ * MEASURE_OUT_OF_RANGE) o null (también si la línea es null: aún sin modelo). Mismo cálculo que
+ * al guardar; no devuelve montos.
+ */
+export async function lineProblems(database: Db, lines: readonly (ParsedLine | null)[]) {
+  const catalog = await loadCatalog(database);
+  return lines.map((line) => {
+    if (!line) return null;
+    try {
+      priceLines(catalog, [line]);
+      return null;
+    } catch (e) {
+      if (e instanceof QuoteError) return e.code;
+      throw e;
+    }
+  });
+}
+
 /** Precio de cada línea con el catálogo vigente; el error dice qué línea falló. */
 function priceLines(catalog: Catalog, lines: readonly ParsedLine[]) {
   return lines.map((line, i) => {

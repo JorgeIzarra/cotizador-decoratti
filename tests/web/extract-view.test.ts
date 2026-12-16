@@ -532,6 +532,96 @@ describe("UI de extracción: accionamiento y accesorios", () => {
     expect(selected(html, "category")).toBe("roller");
   });
 
+  describe("medida fuera de la tabla (motor de precios)", () => {
+    const seen: unknown[] = [];
+    const priced = createExtractView({
+      llm: async () => "{}",
+      resolve: products,
+      accessories: async (c) => [...(await accessories(c))],
+      checkLines: async (lines) => {
+        seen.push(...lines);
+        return lines.map((l) => (l && l.widthCm > 250 ? "MEASURE_OUT_OF_RANGE" : null));
+      },
+    });
+
+    test("aprobar: no aprueba y marca ancho y alto en rojo", async () => {
+      const html = await review(priced, roller({ widthCm: "300", heightCm: "200" }));
+      expect(html).not.toContain("línea aprobada");
+      expect(html).toContain("Fuera de la tabla de precios de este modelo.");
+      expect(inputTag(html, "widthCm")).toContain('aria-invalid="true"');
+      expect(inputTag(html, "heightCm")).toContain('aria-invalid="true"');
+    });
+
+    test("aprobar: con cenefa, el aviso la menciona; dentro de la tabla se aprueba", async () => {
+      const html = await review(priced, roller({ widthCm: "300", valance: "si" }));
+      expect(html).toContain("de este modelo o de su cenefa.");
+      expect(await review(priced, roller({ widthCm: "180" }))).toContain("1 línea aprobada");
+    });
+
+    test("al escribir la medida la tarjeta ya avisa (refresh)", async () => {
+      const html = await (
+        await priced.request(
+          "/quotes/new/line/refresh",
+          form([...roller({ widthCm: "300" }), ["refresh", "l0000000a"]]),
+        )
+      ).text();
+      expect(html).toContain("Fuera de la tabla de precios de este modelo.");
+      expect(html).toContain("flag-missing");
+    });
+
+    test("al motor le llega la línea con motor y accesorios; sin modelo, null", async () => {
+      seen.length = 0;
+      await review(priced, [
+        ...roller({ motorized: "si", motorId: MOTOR }),
+        ["acc", `l0000000a:${CONTROL}`],
+        ...line({ productQuery: "nada", lineKey: "l0000000b" }),
+      ]);
+      expect(seen[0]).toEqual({
+        productId: "p-roller",
+        quantity: 1,
+        widthCm: 180,
+        heightCm: 210,
+        motorized: true,
+        accessoryIds: [MOTOR, CONTROL],
+      });
+      expect(seen[1]).toBeNull();
+    });
+
+    test("si el chequeo falla, no frena la aprobación (guardar vuelve a calcular)", async () => {
+      const broken = createExtractView({
+        llm: async () => "{}",
+        resolve: products,
+        checkLines: async () => {
+          throw new Error("BD caída");
+        },
+      });
+      expect(await review(broken, roller())).toContain("1 línea aprobada");
+    });
+  });
+
+  test("«Editar líneas» devuelve lo aprobado a las tarjetas, con motor y accesorios", async () => {
+    const approved = await review(route, [
+      ...roller({ room: "sala", motorized: "si", motorId: MOTOR }),
+      ["acc", `l0000000a:${CONTROL}`],
+    ]);
+    expect(approved).toContain("Editar líneas");
+    const html = await (
+      await route.request("/quotes/new/edit", form([["lines", hidden(approved, "lines")]]))
+    ).text();
+    expect(html).toContain("Líneas propuestas");
+    expect(inputTag(html, "room")).toContain('value="sala"');
+    expect(selected(html, "motorized")).toBe("si");
+    expect(selected(html, "motorId")).toBe(MOTOR);
+    expect(html).toMatch(new RegExp(`value="l[0-9a-f]{8}:${CONTROL}"[^>]*checked`));
+  });
+
+  test("«Editar líneas» con un hidden manipulado: aviso y línea vacía", async () => {
+    const html = await (
+      await route.request("/quotes/new/edit", form([["lines", '[{"x":1}]']]))
+    ).text();
+    expect(html).toContain("No se pudieron recuperar las líneas.");
+  });
+
   test("motorizada sin motor: pide el motor en su select y ofrece lo del modelo", async () => {
     const html = await review(route, roller({ motorized: "si" }));
 
