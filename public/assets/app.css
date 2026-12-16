@@ -37,6 +37,7 @@
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --tap: 3rem;
+  --header-h: 4.75rem; /* PC: la barra lateral fija empieza bajo el encabezado */
   --z-header: 10;
   --z-nav: 20;
   --z-skip: 30;
@@ -177,10 +178,17 @@ a {
   height: 30px;
 }
 
-.top-nav {
+.side-nav {
   display: none;
+}
+
+.back-link {
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
+  min-height: var(--tap);
+  margin-bottom: 8px;
+  font-weight: 600;
+  text-decoration: none;
 }
 
 .top-link {
@@ -195,11 +203,6 @@ a {
   font-weight: 600;
   text-decoration: none;
   transition: background-color 160ms ease-out, color 160ms ease-out;
-}
-
-/* Pega la navegación al botón de salir, a la derecha. */
-.top-nav {
-  margin-left: auto;
 }
 
 .logout {
@@ -548,8 +551,43 @@ a {
     height: 34px;
   }
 
-  .top-nav {
+  /* PC: logo centrado arriba y barra lateral fija con las secciones y salir al pie. */
+  /* Solo con sesión: login y «Sin permiso» (sin barra lateral) siguen en una columna. */
+  .app:has(.side-nav) {
+    display: grid;
+    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-rows: auto 1fr;
+  }
+
+  .app-header {
+    grid-column: 1 / -1;
+    justify-content: center;
+    height: var(--header-h);
+    padding-block: 0;
+  }
+
+  .app-header .logout {
+    display: none;
+  }
+
+  .side-nav {
+    position: sticky;
+    top: var(--header-h);
     display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-self: start;
+    height: calc(100dvh - var(--header-h));
+    padding: 24px 16px;
+    border-right: 1px solid var(--line);
+  }
+
+  .side-nav .top-link {
+    width: 100%;
+  }
+
+  .side-nav .logout {
+    margin-top: auto;
   }
 
   .app-main {

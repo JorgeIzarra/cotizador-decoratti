@@ -44,6 +44,15 @@ const NavLinks = ({ current, variant }: NavLinksProps) => (
   </>
 );
 
+// Fuera de hx-boost: recarga completa para salir del shell con sesión.
+const Logout = () => (
+  <form class="logout" method="post" action="/logout" hx-boost="false">
+    <button class="top-link logout-button" type="submit">
+      <span>Cerrar sesión</span>
+    </button>
+  </form>
+);
+
 type LayoutProps = {
   title: string;
   /** Sección activa; sin ella (404) ninguna pestaña queda marcada. */
@@ -101,20 +110,15 @@ export const Layout = ({ title, current, nav = true, children }: LayoutProps) =>
           <a class="brand" href="/" aria-label="Decoratti, ir a Cotizaciones">
             <BrandMark />
           </a>
-          {nav ? (
-            <nav class="top-nav" aria-label="Navegación principal">
-              <NavLinks current={current} variant="top" />
-            </nav>
-          ) : null}
-          {nav ? (
-            // Fuera de hx-boost: recarga completa para salir del shell con sesión.
-            <form class="logout" method="post" action="/logout" hx-boost="false">
-              <button class="top-link logout-button" type="submit">
-                <span>Cerrar sesión</span>
-              </button>
-            </form>
-          ) : null}
+          {/* Teléfono: salir va arriba; en la PC va al pie de la barra lateral. */}
+          {nav ? <Logout /> : null}
         </header>
+        {nav ? (
+          <nav class="side-nav" aria-label="Navegación principal">
+            <NavLinks current={current} variant="top" />
+            <Logout />
+          </nav>
+        ) : null}
         <main id="contenido" class="app-main" tabindex={-1}>
           {children}
         </main>

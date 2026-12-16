@@ -410,6 +410,9 @@ export function createQuoteViews(db: Db, today: () => string = () => todayInPana
       page(
         `Cotización N.º ${quote.number}`,
         <>
+          <a class="back-link" href="/">
+            ← Cotizaciones
+          </a>
           <PageHeader
             title={`Cotización N.º ${quote.number}`}
             lead="El total, las líneas y el estado."

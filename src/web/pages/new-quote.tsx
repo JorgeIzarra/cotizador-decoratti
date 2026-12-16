@@ -2,6 +2,9 @@ import { PageHeader } from "../components";
 
 export const NewQuotePage = () => (
   <>
+    <a class="back-link" href="/">
+      ← Cotizaciones
+    </a>
     <PageHeader
       title="Nueva cotización"
       lead="Escribe o dicta el pedido como lo dirías en la visita; luego revisa cada línea."
