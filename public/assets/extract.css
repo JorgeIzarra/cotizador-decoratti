@@ -172,7 +172,8 @@ li.flag-missing {
 .line-rail .cat-tab {
   border-width: 0 0 3px;
   background: none;
-  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
   cursor: pointer;
 }
 

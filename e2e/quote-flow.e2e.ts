@@ -183,6 +183,16 @@ test("varias líneas: en PC un riel muestra una a la vez; en el teléfono van ap
   await expect(first).toBeVisible();
   await expect(second).toBeHidden();
 
+  await expect(rail.getByRole("button", { name: /Línea 2/ })).not.toHaveAttribute("aria-current");
+
+  // Una cantidad inválida en una línea oculta no frena «Aprobar» en silencio: se muestra esa línea.
+  await first.getByLabel("Cantidad", { exact: true }).fill("0");
+  await rail.getByRole("button", { name: /Línea 2/ }).click();
+  await expect(first).toBeHidden();
+  await page.getByRole("button", { name: "Aprobar líneas" }).click();
+  await expect(first).toBeVisible();
+  await first.getByLabel("Cantidad", { exact: true }).fill("1");
+
   // Aprobar con la línea 2 vacía: el riel lleva a ella y la marca con «Falta».
   await page.getByRole("button", { name: "Aprobar líneas" }).click();
   await expect(rail.getByRole("button", { name: /Línea 2/ })).toContainText("Falta");

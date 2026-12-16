@@ -17,6 +17,10 @@ document.addEventListener("htmx:historyRestore", anunciarPagina);
 // Revisión de líneas en PC (extract.css): una pestaña por tarjeta, se ve una a la vez. Las tarjetas
 // cambian por htmx (interpretar, agregar, refrescar, aprobar con errores) o al quitarlas, así que
 // el riel se rehace al cambiar el DOM; el CSS lo oculta en el teléfono.
+// Como en el catálogo: aria-current solo en la actual (el hover es para las que no lo tienen).
+const marcar = (b, actual) =>
+  actual ? b.setAttribute("aria-current", "true") : b.removeAttribute("aria-current");
+
 const armarRiel = () => {
   const riel = document.getElementById("line-rail");
   const lista = document.getElementById("lines");
@@ -42,11 +46,12 @@ const armarRiel = () => {
   for (const t of tarjetas) t.classList.toggle("is-current", t.dataset.line === riel.dataset.actual);
   // Sin cambios en las tarjetas no se toca el riel: el observer volvería a dispararse.
   if (riel.dataset.firma === firma) {
-    for (const b of riel.children)
-      b.setAttribute("aria-current", String(b.dataset.line === riel.dataset.actual));
+    for (const b of riel.children) marcar(b, b.dataset.line === riel.dataset.actual);
     return;
   }
   riel.dataset.firma = firma;
+  // Rehacer los botones no debe dejar al teclado sin foco.
+  const foco = document.activeElement?.closest?.("#line-rail .cat-tab")?.dataset.line;
   riel.replaceChildren(
     ...(tarjetas.length > 1 ? tarjetas : []).map((t) => {
       const b = document.createElement("button");
@@ -59,10 +64,11 @@ const armarRiel = () => {
         falta.textContent = "Falta";
         b.append(falta);
       }
-      b.setAttribute("aria-current", String(t.dataset.line === riel.dataset.actual));
+      marcar(b, t.dataset.line === riel.dataset.actual);
       return b;
     }),
   );
+  if (foco) riel.querySelector(`[data-line="${foco}"]`)?.focus();
 };
 
 document.addEventListener("click", (event) => {
@@ -74,3 +80,16 @@ document.addEventListener("click", (event) => {
 new MutationObserver(armarRiel).observe(document.body, { childList: true, subtree: true });
 // htmx, al asentar un swap, devuelve a #lines sus clases del servidor (sin has-rail).
 document.addEventListener("htmx:afterSettle", armarRiel);
+// Un campo inválido en una tarjeta oculta frenaría «Aprobar» sin aviso: se muestra esa tarjeta
+// para que el navegador la enfoque y diga qué falta.
+document.addEventListener(
+  "invalid",
+  (event) => {
+    const tarjeta = event.target.closest?.("#lines > .line-card");
+    const riel = document.getElementById("line-rail");
+    if (!tarjeta || !riel || tarjeta.classList.contains("is-current")) return;
+    riel.dataset.actual = tarjeta.dataset.line;
+    armarRiel();
+  },
+  true,
+);
