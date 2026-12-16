@@ -552,7 +552,8 @@ a {
   }
 
   /* PC: logo centrado arriba y barra lateral fija con las secciones y salir al pie. */
-  .app {
+  /* Solo con sesión: login y «Sin permiso» (sin barra lateral) siguen en una columna. */
+  .app:has(.side-nav) {
     display: grid;
     grid-template-columns: 15rem minmax(0, 1fr);
     grid-template-rows: auto 1fr;
