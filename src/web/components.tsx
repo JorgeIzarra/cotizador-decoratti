@@ -45,6 +45,7 @@ export const BackLink = ({ href, label }: { href: string; label: string }) => (
         stroke-width="2"
         stroke-linecap="round"
         stroke-linejoin="round"
+        aria-hidden="true"
         focusable="false"
       >
         <path d="M19 12H5M11 6l-6 6 6 6" />
