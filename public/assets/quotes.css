@@ -1,30 +1,4 @@
 /* Historial y detalle de cotización (#20). Usa los tokens y .field/.pair/.alert/.notice de app.css. */
-.quote-filters {
-  display: flex;
-  gap: 8px;
-  margin: 0 0 16px;
-  overflow-x: auto;
-}
-
-.quote-filters a {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  padding: 0 14px;
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.quote-filters a[aria-current="true"] {
-  border-color: var(--primary);
-  background: var(--primary-wash);
-  color: var(--primary);
-}
-
 .quote-list,
 .quote-lines {
   display: grid;
