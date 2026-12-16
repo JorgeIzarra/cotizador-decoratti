@@ -135,7 +135,10 @@ test("AC-34: producto ambiguo → la dueña elige el modelo del catálogo y se g
   // Sin modelo no se sabe qué opciones lleva; al elegirlo la tarjeta trae las de cortinas.
   await expect(page.getByLabel("Riel de dos vías")).toHaveCount(0);
   await choice.selectOption({ label: "Velo Demo – Ripple Fold" });
+  // Lo escrito mientras la tarjeta se actualiza no se pierde (hx-preserve).
+  await page.getByLabel("Ambiente").fill("Cuarto E2E");
   await expect(page.getByLabel("Riel de dos vías")).toBeVisible();
+  await expect(page.getByLabel("Ambiente")).toHaveValue("Cuarto E2E");
 
   await page.getByRole("button", { name: "Aprobar líneas" }).click();
   await expect(page.getByRole("heading", { name: "1 línea aprobada" })).toBeVisible();

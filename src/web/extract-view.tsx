@@ -36,7 +36,21 @@ type Draft = Record<(typeof draftFields)[number], string> & {
   candidates: Candidate[];
   accessoryIds: string[];
   options: AccessoryOption[];
+  /** Solo en el refresco: lo que la dueña escribe mientras tanto no se pisa (hx-preserve). */
+  preserve?: boolean;
 };
+// El refresco no cambia estos campos: si llega tarde, se quedan los del navegador.
+const kept = new Set([
+  "room",
+  "fabric",
+  "quantity",
+  "widthCm",
+  "heightCm",
+  "notes",
+  "valance",
+  "twoWay",
+]);
+const preserveOf = (d: Draft, name: string) => (d.preserve && kept.has(name) ? "true" : undefined);
 type AccessoryLister = (category: string) => Promise<AccessoryOption[]>;
 type ViewDeps = ExtractDeps & { accessories?: AccessoryLister };
 
@@ -202,6 +216,7 @@ const Field = ({
           step={numeric ? "1" : undefined}
           aria-invalid={kind === "missing" ? "true" : undefined}
           aria-describedby={kind ? `${inputId}-flag` : undefined}
+          hx-preserve={preserveOf(draft, name)}
           // El productId resuelto deja de valer si la dueña cambia el producto.
           oninput={
             name === "productQuery"
@@ -286,6 +301,7 @@ const Toggle = ({
         name={name}
         aria-invalid={kind === "missing" ? "true" : undefined}
         aria-describedby={kind ? `${selectId}-flag` : undefined}
+        hx-preserve={preserveOf(draft, name)}
       >
         <option value="no" selected={draft[name] !== "si"}>
           {off}
@@ -388,7 +404,9 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
       class="line-card"
       hx-post="/quotes/new/line/refresh"
       hx-trigger={`change[target.matches('${refreshFields}')]`}
-      hx-vals={JSON.stringify({ refresh: id })}
+      hx-vals={JSON.stringify({ refresh: id, n })}
+      // Un segundo cambio antes de la respuesta cancela el primero y se envía con todo al día.
+      hx-sync="this:replace"
       hx-target="this"
       hx-swap="outerHTML"
     >
@@ -568,6 +586,8 @@ const accessoryFlags = (d: Draft): Flag[] => {
   ];
 };
 
+const optionFields = new Set<string>([...toggles, "motorId"]);
+
 /** Flags de lo que falta o sobra para aprobar una línea; vacío = lista. */
 const missingToApprove = (d: Draft): Flag[] => [
   ...(d.productQuery.trim() ? [] : [missing("productQuery", "Indica el producto.")]),
@@ -660,7 +680,7 @@ function parseDrafts(body: Body) {
     const d: Draft = {
       ...(Object.fromEntries(draftFields.map((f) => [f, values(f)[i] ?? ""])) as Omit<
         Draft,
-        "flags" | "aiFlags" | "candidates" | "accessoryIds" | "options"
+        "flags" | "aiFlags" | "candidates" | "accessoryIds" | "options" | "preserve"
       >),
       flags: [],
       aiFlags: parseFlags(values("flags")[i]),
@@ -723,9 +743,17 @@ export function createExtractView(deps: ViewDeps) {
     const d = drafts[i];
     if (!d) return c.body(null, 204);
     await prepare(d, deps);
-    return c.html(
-      <LineCard draft={{ ...d, flags: [...d.aiFlags, ...accessoryFlags(d)] }} n={i + 1} />,
-    );
+    const n = z.coerce
+      .number()
+      .int()
+      .min(1)
+      .max(MAX_LINES)
+      .catch(i + 1)
+      .parse(body.n);
+    // Los avisos de accionamiento los recalcula accessoryFlags; los de la IA en esos campos sobran.
+    const aiFlags = d.aiFlags.filter((f) => !(f.kind === "missing" && optionFields.has(f.field)));
+    const flags = [...aiFlags, ...accessoryFlags(d)];
+    return c.html(<LineCard draft={{ ...d, flags, preserve: true }} n={n} />);
   });
 
   route.post("/quotes/new/review", async (c) => {

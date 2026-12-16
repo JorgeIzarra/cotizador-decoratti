@@ -472,6 +472,22 @@ describe("UI de extracción: accionamiento y accesorios", () => {
     expect(html).toContain('id="l0000000b-motorId"');
   });
 
+  test("refresh: lo que no cambia queda con hx-preserve (no pisa lo escrito); aprobar no lo usa", async () => {
+    const html = await refresh(roller({ room: "sala" }));
+    expect(inputTag(html, "room")).toContain("hx-preserve");
+    expect(inputTag(html, "widthCm")).toContain("hx-preserve");
+    expect(inputTag(html, "productQuery")).not.toContain("hx-preserve");
+    expect(html).toContain('hx-sync="this:replace"');
+    expect(inputTag(await review(route, roller({ widthCm: "" })), "room")).not.toContain(
+      "hx-preserve",
+    );
+  });
+
+  test("refresh: conserva el número que muestra la tarjeta", async () => {
+    const html = await refresh([...roller(), ["n", "3"]]);
+    expect(html).toContain("<legend>Línea 3</legend>");
+  });
+
   test("refresh: una línea desconocida no cambia nada (204)", async () => {
     const res = await route.request(
       "/quotes/new/line/refresh",
