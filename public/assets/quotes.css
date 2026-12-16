@@ -219,7 +219,7 @@ time {
 }
 
 /* Escritorio: formulario a la izquierda, resumen y total fijos a la derecha (UX P2-7). */
-@media (min-width: 1024px) {
+@media (min-width: 1200px) { /* 1200: la barra lateral (15rem) deja poco ancho a 1024 */
   .app-main:has(#quote) {
     max-width: 72rem;
   }

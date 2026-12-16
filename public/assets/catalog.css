@@ -12,15 +12,6 @@
   font-size: 1.0625rem;
 }
 
-.back-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: var(--tap);
-  margin-bottom: 8px;
-  font-weight: 600;
-  text-decoration: none;
-}
-
 .product-list {
   margin: 0;
   padding: 0;
