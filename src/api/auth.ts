@@ -45,9 +45,12 @@ export const passwordSchema = z
 const TEMP_ALPHABET = "23456789abcdefghjkmnpqrstuvwxyz";
 /** Contraseña temporal tipo `k7qp-m3ax-rt9w`; cumple `passwordSchema` por los guiones. */
 export function generateTempPassword(): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(12));
-  // 256 % 31 ≠ 0: el sesgo es < 1 %, irrelevante para una clave de un solo uso que se cambia.
-  const chars = [...bytes].map((b) => TEMP_ALPHABET[b % TEMP_ALPHABET.length]).join("");
+  const n = TEMP_ALPHABET.length;
+  const limit = 256 - (256 % n); // muestreo con rechazo: sin sesgo hacia los primeros símbolos
+  let chars = "";
+  while (chars.length < 12)
+    for (const b of crypto.getRandomValues(new Uint8Array(16)))
+      if (b < limit && chars.length < 12) chars += TEMP_ALPHABET[b % n];
   return chars.match(/.{4}/g)?.join("-") ?? chars;
 }
 
