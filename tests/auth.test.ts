@@ -366,6 +366,16 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     expect((await get("/", await staff())).status).toBe(200);
   });
 
+  test("sesión: una cookie sin versión deja de servir cuando la versión sube", async () => {
+    const [row] = await client.db.select().from(users).where(eq(users.email, STAFF.email));
+    const { serializeSigned } = await import("hono/utils/cookie");
+    const old = (
+      await serializeSigned("session", `${row?.id}.${Date.now() + 60_000}`, SECRET)
+    ).split(";")[0];
+    expect(row?.sessionVersion).toBeGreaterThan(0); // la subió el logout de las pruebas de arriba
+    expect((await get("/", old)).status).toBe(302);
+  });
+
   test("cuenta desactivada: no entra (401 genérico) y su sesión abierta muere", async () => {
     const email = "inactiva@example.test";
     await addUser(email, STAFF.password);

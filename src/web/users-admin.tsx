@@ -36,7 +36,8 @@ const Done = ({ children }: { children: Child }) => (
 
 /** Se muestra una sola vez, en la respuesta del POST: no se guarda ni se puede volver a ver. */
 const TempPassword = ({ name, password }: Created) => (
-  <div class="temp-password" role="status">
+  // hx-history="false": htmx no guarda esta página en su caché de historial (localStorage).
+  <div class="temp-password" role="status" hx-history="false">
     <p>
       Contraseña temporal de <strong>{name}</strong>:
     </p>

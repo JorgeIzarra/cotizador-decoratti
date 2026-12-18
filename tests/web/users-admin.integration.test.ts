@@ -103,6 +103,7 @@ describe.skipIf(!reachable)("Usuarios: gestión por la administración (BD real)
     expect(res.headers.get("cache-control")).toBe("no-store");
     expect(password).toMatch(/^[2-9a-z]{4}-[2-9a-z]{4}-[2-9a-z]{4}$/);
     expect(html).toContain("Solo se muestra esta vez");
+    expect(html).toContain('hx-history="false"'); // fuera del caché de historial de htmx
     const row = await byEmail("ana@example.test");
     expect(row?.role).toBe("staff");
     expect(row?.mustChangePassword).toBe(true);
