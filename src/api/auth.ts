@@ -8,6 +8,7 @@ import type { createClient } from "../db/client";
 import { users } from "../db/schema";
 import { accountPage } from "../web/auth/account";
 import { forbiddenPage, loginPage } from "../web/auth/login";
+import { createLimiter } from "./limiter";
 
 const COOKIE = "session";
 // La cookie lleva users.session_version: subirla (logout, cambio o reseteo de contraseña,
@@ -15,6 +16,8 @@ const COOKIE = "session";
 // suelto; pasar a tabla de sesiones si hace falta.
 const TTL_SECONDS = 7 * 24 * 60 * 60;
 const MAX_ATTEMPTS = 5;
+/** Fallos de login desde una misma IP (varias cuentas), antes de frenar esa IP. */
+const MAX_IP_FAILURES = 20;
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 
 export type AuthDeps = {
@@ -56,6 +59,14 @@ export function requireSecret(secret: string | undefined): string {
 }
 
 export const isApiPath = (c: Context) => /^\/(api|mcp)(\/|$)/.test(c.req.path);
+
+/**
+ * IP del cliente según Cloudflare (Render la pone delante de todos sus servicios). No se usa
+ * X-Forwarded-For: Render agrega al valor que manda el cliente, así que se puede falsificar.
+ * Sin la cabecera (local, pruebas) no hay límite por IP; el límite por cuenta sigue.
+ */
+export const clientIp = (c: Context) =>
+  c.req.header("CF-Connecting-IP")?.trim().slice(0, 64) || undefined;
 
 function unauthorized(c: Context) {
   if (c.req.header("HX-Request")) {
@@ -125,17 +136,11 @@ export function createAuthRoutes({ db, secret, secure }: AuthDeps) {
   // Se verifica contra este hash cuando el correo no existe, para no delatarlo por el tiempo.
   let dummyHash: Promise<string> | undefined;
 
-  // shortcut: memoria, una sola instancia; pasar a BD o Redis si hay más instancias.
-  const attempts = new Map<string, { count: number; resetAt: number }>();
-  /** Cuenta el intento antes de verificar, para que las peticiones simultáneas no se cuelen. */
-  function tooManyAttempts(email: string): boolean {
-    const now = Date.now();
-    for (const [key, entry] of attempts) if (entry.resetAt <= now) attempts.delete(key);
-    const entry = attempts.get(email) ?? { count: 0, resetAt: now + ATTEMPT_WINDOW_MS };
-    if (entry.count >= MAX_ATTEMPTS) return true;
-    attempts.set(email, { ...entry, count: entry.count + 1 });
-    return false;
-  }
+  // Por cuenta: cuenta cada intento antes de verificar (un acierto lo reinicia).
+  const attempts = createLimiter(MAX_ATTEMPTS, ATTEMPT_WINDOW_MS);
+  // Por IP: solo fallos, para frenar a un bot que prueba muchas cuentas desde un mismo lugar.
+  const ipFailures = createLimiter(MAX_IP_FAILURES, ATTEMPT_WINDOW_MS);
+  const tooMany = (c: Context) => c.html(loginPage("Demasiados intentos. Espera 15 minutos."), 429);
 
   async function issueSession(c: Context, user: { id: string; sessionVersion: number }) {
     const value = `${user.id}.${Date.now() + TTL_SECONDS * 1000}.${user.sessionVersion}`;
@@ -148,10 +153,10 @@ export function createAuthRoutes({ db, secret, secure }: AuthDeps) {
   routes.get("/login", (c) => c.html(loginPage()));
 
   routes.post("/login", async (c) => {
+    const ip = clientIp(c);
+    if (ip && ipFailures.blocked(ip)) return tooMany(c);
     const parsed = credentials.safeParse(await c.req.parseBody().catch(() => ({})));
-    if (parsed.success && tooManyAttempts(parsed.data.email)) {
-      return c.html(loginPage("Demasiados intentos. Espera 15 minutos."), 429);
-    }
+    if (parsed.success && attempts.take(parsed.data.email)) return tooMany(c);
     const [user] = parsed.success
       ? await db.select().from(users).where(eq(users.email, parsed.data.email))
       : [];
@@ -161,9 +166,11 @@ export function createAuthRoutes({ db, secret, secure }: AuthDeps) {
       user?.passwordHash ?? (await dummyHash),
     );
     // Desactivado: el mismo mensaje genérico, después de verificar (no delata la cuenta).
-    if (!user || !valid || !user.active)
+    if (!user || !valid || !user.active) {
+      if (ip) ipFailures.hit(ip);
       return c.html(loginPage("Correo o contraseña incorrectos"), 401);
-    attempts.delete(user.email);
+    }
+    attempts.reset(user.email);
     await issueSession(c, user);
     return c.redirect(user.mustChangePassword ? "/account" : "/");
   });
@@ -206,11 +213,11 @@ export function createAuthRoutes({ db, secret, secure }: AuthDeps) {
     if (password !== confirm) return fail("La contraseña nueva y su confirmación no coinciden");
     if (password === current) return fail("La contraseña nueva debe ser distinta de la actual");
     // Mismo límite que el login: una sesión robada no prueba contraseñas sin freno.
-    if (tooManyAttempts(`account:${row.id}`))
+    if (attempts.take(`account:${row.id}`))
       return fail("Demasiados intentos. Espera 15 minutos.", 429);
     if (!(await Bun.password.verify(current, row.passwordHash)))
       return fail("La contraseña actual no es correcta");
-    attempts.delete(`account:${row.id}`);
+    attempts.reset(`account:${row.id}`);
     const [updated] = await db
       .update(users)
       .set({

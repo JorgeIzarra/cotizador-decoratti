@@ -489,7 +489,7 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
       <button
         type="button"
         class="button button-secondary"
-        onclick="this.closest('fieldset').remove()"
+        data-remove-line
         aria-label={`Quitar línea ${n}`}
       >
         Quitar línea
@@ -497,6 +497,9 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
     </fieldset>
   );
 };
+
+/** Revisión vacía con un aviso: la carga manual cuando la IA no se puede usar. */
+export const manualReview = (alert: string) => <ReviewForm drafts={[emptyDraft()]} alert={alert} />;
 
 const Alert = ({ children }: { children: string }) => (
   <p class="alert" role="alert">
@@ -530,7 +533,7 @@ const ReviewForm = ({ drafts, alert }: { drafts: Draft[]; alert?: string }) => (
         hx-get="/quotes/new/line"
         hx-target="#lines"
         hx-swap="beforeend"
-        hx-vals='js:{n: document.querySelectorAll(".line-card").length + 1}'
+        data-next-line
       >
         Agregar línea
       </button>

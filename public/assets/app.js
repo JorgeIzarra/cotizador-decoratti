@@ -122,3 +122,12 @@ document.addEventListener("click", async (event) => {
     boton.textContent = "Selecciónala y cópiala";
   }
 });
+
+// Sin código en atributos (CSP script-src 'self'): quitar una línea y el número de la nueva.
+document.addEventListener("click", (event) => {
+  event.target.closest?.("[data-remove-line]")?.closest("fieldset")?.remove();
+});
+document.addEventListener("htmx:configRequest", (event) => {
+  if (event.detail.elt.matches?.("[data-next-line]"))
+    event.detail.parameters.n = document.querySelectorAll(".line-card").length + 1;
+});

@@ -1,6 +1,18 @@
 import { expect, test } from "@playwright/test";
 import { loadCredentials } from "./credentials";
 
+// La CSP (script-src/style-src 'self', sin eval) no debe bloquear nada del flujo.
+let cspViolations: string[] = [];
+test.beforeEach(({ page }) => {
+  cspViolations = [];
+  page.on("console", (m) => {
+    if (/Content Security Policy|Refused to/i.test(m.text())) cspViolations.push(m.text());
+  });
+});
+test.afterEach(() => {
+  expect(cspViolations).toEqual([]);
+});
+
 test("AC-33: sin sesión, /quotes/new redirige a /login y los assets se sirven", async ({
   page,
 }) => {
