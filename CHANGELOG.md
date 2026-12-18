@@ -6,7 +6,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 - Gestión de usuarios (solo admin, `/users`): crear cuentas con una contraseña temporal que se muestra una sola vez, cambiar el rol, desactivar/reactivar y generar otra temporal; siempre queda al menos una cuenta admin activa.
 - «Mi cuenta» (`/account`): cambiar la contraseña (obligatorio al entrar con una temporal; mientras tanto la app, la API y el MCP quedan cerrados) y enlace a Usuarios para admin.
 - Revocación de sesiones en el servidor (`users.session_version`, migración 0006): cerrar sesión, cambiar o resetear la contraseña y desactivar la cuenta invalidan todas las cookies del usuario.
+- Límite de intentos de login por IP (20 en 15 minutos, por `CF-Connecting-IP`), además del límite por cuenta.
+- Cabeceras de seguridad en toda respuesta (anti-clickjacking, nosniff, referrer same-origin, HSTS en producción) y CSP estricta en el HTML (solo scripts y estilos propios, sin eval).
+- Límite de 1 MB por petición (413) y cuota de 30 interpretaciones con IA por usuario y hora.
 ### Cambiado
+- «Quitar línea», «Agregar línea» y el refresco de la tarjeta ya no usan código en atributos (`onclick`, `hx-vals="js:"`, filtro `change[...]`): lo hace `app.js`, para que la CSP no necesite `unsafe-inline` ni `unsafe-eval`.
 - Regla de contraseñas: 12+ caracteres y al menos un símbolo (seed del admin, cambio de contraseña y temporales).
 - Teléfono: el botón de la esquina del encabezado pasa a «Cuenta»; «Cerrar sesión» queda dentro de Mi cuenta. En la PC, Cuenta y Cerrar sesión al pie de la barra lateral.
 - Botón «Cerrar sesión» en el encabezado, en teléfono y PC (#88).

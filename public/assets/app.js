@@ -122,3 +122,19 @@ document.addEventListener("click", async (event) => {
     boton.textContent = "Selecciónala y cópiala";
   }
 });
+
+// Sin código en atributos (CSP script-src 'self'): quitar una línea y el número de la nueva.
+document.addEventListener("click", (event) => {
+  event.target.closest?.("[data-remove-line]")?.closest("fieldset")?.remove();
+});
+document.addEventListener("htmx:configRequest", (event) => {
+  if (event.detail.elt.matches?.("[data-next-line]"))
+    event.detail.parameters.n = document.querySelectorAll(".line-card").length + 1;
+});
+// Tarjeta de línea: solo los campos de data-refresh-fields (producto, modelo, categoría,
+// accionamiento) la vuelven a pedir; el resto no viaja al servidor.
+document.addEventListener("change", (event) => {
+  const tarjeta = event.target.closest?.(".line-card[data-refresh-fields]");
+  if (tarjeta && event.target.matches(tarjeta.dataset.refreshFields))
+    htmx.trigger(tarjeta, "refresh-line");
+});

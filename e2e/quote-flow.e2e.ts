@@ -1,6 +1,20 @@
 import { expect, test } from "@playwright/test";
 import { loadCredentials } from "./credentials";
 
+// La CSP (script-src/style-src 'self', sin eval) no debe bloquear nada del flujo.
+let cspViolations: string[] = [];
+test.beforeEach(({ page }) => {
+  cspViolations = [];
+  // Cualquier error de consola: también htmx:evalDisallowedError (un filtro que necesita eval).
+  page.on("console", (m) => {
+    if (m.type() === "error" || /Content Security Policy|Refused to/i.test(m.text()))
+      cspViolations.push(m.text());
+  });
+});
+test.afterEach(() => {
+  expect(cspViolations).toEqual([]);
+});
+
 test("AC-33: sin sesión, /quotes/new redirige a /login y los assets se sirven", async ({
   page,
 }) => {
@@ -236,4 +250,35 @@ test("medida fuera de la tabla: avisa al escribirla, no deja aprobar y se puede 
   await page.getByRole("button", { name: "Editar líneas" }).click();
   await expect(page.getByRole("heading", { name: "Líneas propuestas" })).toBeVisible();
   await expect(page.getByLabel("Ancho (cm)")).toHaveValue("127");
+});
+
+test("tarjeta de línea: solo los campos de precio la refrescan (sin eval en el filtro)", async ({
+  page,
+}) => {
+  const { email, password } = loadCredentials();
+  await page.goto("/login");
+  await page.getByLabel("Correo").fill(email);
+  await page.getByLabel("Contraseña").fill(password);
+  await page.getByRole("button", { name: "Entrar" }).click();
+  await expect(page.getByRole("heading", { name: "Cotizaciones", level: 1 })).toBeVisible();
+
+  await page.goto("/quotes/new");
+  await page.getByLabel("Pedido").fill("1 roller demo de 1.27 x 1.52 para la sala");
+  await page.getByRole("button", { name: "Interpretar pedido" }).click();
+  const refreshes: string[] = [];
+  page.on("request", (r) => {
+    if (r.url().includes("/quotes/new/line/refresh")) refreshes.push(r.url());
+  });
+  const notes = page.getByLabel("Notas");
+  await notes.fill("Instalar el lunes");
+  await notes.blur();
+  await page.getByLabel("Ambiente").fill("Sala principal");
+  await page.getByLabel("Ambiente").blur();
+  await page.waitForTimeout(300);
+  expect(refreshes).toHaveLength(0);
+
+  const width = page.getByLabel("Ancho (cm)");
+  await width.fill("130");
+  await width.blur();
+  await expect.poll(() => refreshes.length).toBe(1);
 });

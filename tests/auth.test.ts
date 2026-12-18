@@ -2,7 +2,7 @@ import { afterAll, beforeAll, describe, expect, setSystemTime, spyOn, test } fro
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
 import { type AuthEnv, generateTempPassword, passwordSchema, requireRole } from "../src/api/auth";
-import { createApp } from "../src/app";
+import { AI_PER_HOUR, CSP, createApp } from "../src/app";
 import { createClient, dbReachable, sql as server } from "../src/db/client";
 import { runMigrations } from "../src/db/migrate";
 import { users } from "../src/db/schema";
@@ -482,5 +482,95 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
       confirm: next,
     });
     expect(blocked.status).toBe(429);
+  });
+  test("login por IP: 20 intentos desde una IP (varias cuentas, en paralelo) la frenan; otra IP sigue", async () => {
+    const limited = createApp({ db: client.db, secret: SECRET, secure: false });
+    const from = (ip: string, email: string, password: string) =>
+      limited.request("/login", {
+        method: "POST",
+        headers: { Origin: ORIGIN, "CF-Connecting-IP": ip },
+        body: new URLSearchParams({ email, password }),
+      });
+    // Ráfaga en paralelo con correos distintos (el límite por cuenta no salta): pasan 20, el resto 429.
+    const burst = await Promise.all(
+      Array.from({ length: 25 }, (_, i) => from("203.0.113.7", `bot${i}@example.test`, "x")),
+    );
+    expect(burst.map((r) => r.status).sort()).toEqual([
+      ...Array<number>(20).fill(401),
+      ...Array<number>(5).fill(429),
+    ]);
+    const blocked = await from("203.0.113.7", STAFF.email, STAFF.password);
+    expect(blocked.status).toBe(429);
+    expect(blocked.headers.get("set-cookie")).toBeNull();
+    expect((await from("198.51.100.2", STAFF.email, STAFF.password)).status).toBe(302);
+    // X-Forwarded-For no cuenta: se puede falsificar detrás de Render.
+    const spoof = await limited.request("/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN, "X-Forwarded-For": "203.0.113.7" },
+      body: new URLSearchParams({ email: STAFF.email, password: STAFF.password }),
+    });
+    expect(spoof.status).toBe(302);
+  });
+
+  test("cabeceras de seguridad: CSP en HTML, anti-clickjacking, nosniff y referrer same-origin", async () => {
+    const page = await get("/login");
+    expect(page.headers.get("content-security-policy")).toBe(CSP);
+    expect(CSP).not.toMatch(/unsafe-(inline|eval)/);
+    expect(page.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+    expect(page.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(page.headers.get("referrer-policy")).toBe("same-origin");
+    expect(page.headers.get("strict-transport-security")).toBeNull();
+    const health = await get("/health");
+    expect(health.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(health.headers.get("content-security-policy")).toBeNull();
+    const prod = createApp({ db: client.db, secret: SECRET, secure: true });
+    expect((await prod.request("/login")).headers.get("strict-transport-security")).toContain(
+      "max-age=31536000",
+    );
+  });
+
+  test("tamaño: un cuerpo de más de 1 MB → 413, también sin sesión", async () => {
+    const big = "x".repeat(1024 * 1024 + 1);
+    const api = await app.request("/api/extract", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Cookie: await staff() },
+      body: big,
+    });
+    expect(api.status).toBe(413);
+    expect(await api.json()).toMatchObject({ error: { code: "PAYLOAD_TOO_LARGE" } });
+    const form = await app.request("/login", {
+      method: "POST",
+      headers: { Origin: ORIGIN, "Content-Type": "application/x-www-form-urlencoded" },
+      body: big,
+    });
+    expect(form.status).toBe(413);
+  });
+
+  test("cuota de IA: 30 por hora y usuario, compartida entre la API y la vista", async () => {
+    const quota = createApp({ db: client.db, secret: SECRET, secure: false });
+    const cookie = await staff();
+    const other = await admin();
+    // Cuerpos inválidos: cuentan sin llegar al LLM.
+    const api = (c: string) =>
+      quota.request("/api/extract", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Cookie: c },
+        body: "{}",
+      });
+    const view = (c: string) =>
+      quota.request("/quotes/new/extract", {
+        method: "POST",
+        headers: { Origin: ORIGIN, Cookie: c },
+        body: new URLSearchParams({ text: "" }),
+      });
+    for (let i = 0; i < AI_PER_HOUR; i++)
+      expect((await (i % 2 ? api : view)(cookie)).status).toBeLessThan(429);
+    const blocked = await api(cookie);
+    expect(blocked.status).toBe(429);
+    expect(await blocked.json()).toMatchObject({ error: { code: "RATE_LIMITED" } });
+    const html = await (await view(cookie)).text();
+    expect(html).toContain("límite de 30 interpretaciones");
+    expect(html).toContain('class="review-form"'); // queda la carga manual
+    expect((await api(other)).status).toBe(400); // otro usuario no se ve afectado
   });
 });

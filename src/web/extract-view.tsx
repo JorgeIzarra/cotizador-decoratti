@@ -425,7 +425,9 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
       class="line-card"
       data-line={id}
       hx-post="/quotes/new/line/refresh"
-      hx-trigger={`change[target.matches('${refreshFields}')]`}
+      // El filtro va en app.js: un filtro `change[...]` de htmx necesita eval (bloqueado por la CSP).
+      hx-trigger="refresh-line"
+      data-refresh-fields={refreshFields}
       hx-vals={JSON.stringify({ refresh: id, n })}
       // Un segundo cambio antes de la respuesta cancela el primero y se envía con todo al día.
       hx-sync="this:replace"
@@ -489,7 +491,7 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
       <button
         type="button"
         class="button button-secondary"
-        onclick="this.closest('fieldset').remove()"
+        data-remove-line
         aria-label={`Quitar línea ${n}`}
       >
         Quitar línea
@@ -497,6 +499,9 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
     </fieldset>
   );
 };
+
+/** Revisión vacía con un aviso: la carga manual cuando la IA no se puede usar. */
+export const manualReview = (alert: string) => <ReviewForm drafts={[emptyDraft()]} alert={alert} />;
 
 const Alert = ({ children }: { children: string }) => (
   <p class="alert" role="alert">
@@ -530,7 +535,7 @@ const ReviewForm = ({ drafts, alert }: { drafts: Draft[]; alert?: string }) => (
         hx-get="/quotes/new/line"
         hx-target="#lines"
         hx-swap="beforeend"
-        hx-vals='js:{n: document.querySelectorAll(".line-card").length + 1}'
+        data-next-line
       >
         Agregar línea
       </button>
@@ -600,6 +605,8 @@ const Approved = ({ lines, names }: { lines: ApprovedLine[]; names: Map<string, 
           hx-post="/quotes/new/edit"
           hx-target="#review"
           hx-swap="innerHTML show:#review:top"
+          // Sin esto hereda el «find button» del formulario y htmx avisa que no encuentra nada.
+          hx-disabled-elt="this"
         >
           Editar líneas
         </button>

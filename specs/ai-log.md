@@ -567,3 +567,14 @@
 - **Problemas de la IA:** el helper de una prueba buscaba el correo sin normalizar; en la primera captura el foco caía al `<body>` tras el swap y se veía «Saltar al contenido».
 - **Intervención humana:** Jorge eligió el flujo (admin crea la cuenta, sin registro público) y aceptó que cerrar sesión cierre todos los dispositivos.
 - **Tiempo aprox.:** 2 h
+
+### 2026-12-18 — Hardening parte 2: límites por IP, cabeceras, tamaño y cuota de IA
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend
+- **Fase:** mejora post-entrega
+- **Qué se pidió:** Jorge aprobó el PR 2 del hardening: rate limit por IP, cabeceras de seguridad, límite de tamaño y límite de uso de `/api/extract`.
+- **Qué produjo:** `src/api/limiter.ts` (un limitador para login por cuenta, por IP, cambio de contraseña y cuota de IA), 20 fallos/15 min por IP vía `CF-Connecting-IP`, `secureHeaders` + CSP estricta solo en HTML, `bodyLimit` de 1 MB, 30 interpretaciones por usuario y hora; `onclick` y `hx-vals="js:"` pasados a `app.js`; los E2E fallan si el navegador reporta un bloqueo de la CSP.
+- **Skills / MCP usados:** ponytail, verification-before-completion (prueba en rojo: con el `onclick` de vuelta, el E2E de varias líneas falla), requesting-code-review, búsqueda web (cabecera de IP en Render).
+- **Problemas de la IA:** `Referrer-Policy: no-referrer` (el valor por defecto de Hono) haría que los formularios lleguen con `Origin: null` y el CSRF los rechace; se usó `same-origin`. La prueba de 20 fallos por IP excedía 5 s en serie (argon2); se lanzó en paralelo. Render no documenta oficialmente `CF-Connecting-IP`: hay que confirmarla en producción.
+- **Revisión:** el revisor (subagente) encontró que la CSP sin eval dejaba sin efecto el filtro `change[...]` de la tarjeta de línea (cualquier cambio la refrescaba) y que el límite por IP se podía saltar en paralelo (contaba tras verificar). Se pasó el filtro a `app.js` con un evento propio, el límite por IP cuenta antes de verificar, y el E2E ahora falla con cualquier error de consola; eso destapó un aviso previo de htmx («find button» heredado por «Editar líneas»), también corregido. Ambas pruebas nuevas verificadas en rojo.
+- **Intervención humana:** Jorge pidió hacerlo («Hazlo»).
+- **Tiempo aprox.:** 1 h

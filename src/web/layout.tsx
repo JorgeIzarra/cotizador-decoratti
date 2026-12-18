@@ -90,6 +90,9 @@ export const Layout = ({ title, current, nav = true, children }: LayoutProps) =>
       <meta
         name="htmx-config"
         content={JSON.stringify({
+          // CSP sin 'unsafe-eval' ni estilos en línea: htmx sin eval y sin su <style> de indicadores.
+          allowEval: false,
+          includeIndicatorStyles: false,
           responseHandling: [
             { code: "204", swap: false },
             { code: "[23]..", swap: true },
