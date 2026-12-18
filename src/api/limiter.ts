@@ -3,10 +3,16 @@
 // más instancias.
 export function createLimiter(max: number, windowMs: number) {
   const hits = new Map<string, { count: number; resetAt: number }>();
+  let sweptAt = 0;
   const live = (key: string) => {
     const now = Date.now();
-    for (const [k, entry] of hits) if (entry.resetAt <= now) hits.delete(k);
-    return hits.get(key);
+    // Barrido de vencidas como mucho una vez por minuto: no O(n) en cada petición.
+    if (now - sweptAt > 60_000) {
+      sweptAt = now;
+      for (const [k, entry] of hits) if (entry.resetAt <= now) hits.delete(k);
+    }
+    const entry = hits.get(key);
+    return entry && entry.resetAt > now ? entry : undefined;
   };
   const blocked = (key: string) => (live(key)?.count ?? 0) >= max;
   const hit = (key: string) => {

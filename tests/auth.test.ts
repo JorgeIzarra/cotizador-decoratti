@@ -483,7 +483,7 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     });
     expect(blocked.status).toBe(429);
   });
-  test("login por IP: 20 fallos desde una IP (varias cuentas) la frenan; otra IP sigue", async () => {
+  test("login por IP: 20 intentos desde una IP (varias cuentas, en paralelo) la frenan; otra IP sigue", async () => {
     const limited = createApp({ db: client.db, secret: SECRET, secure: false });
     const from = (ip: string, email: string, password: string) =>
       limited.request("/login", {
@@ -491,11 +491,14 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
         headers: { Origin: ORIGIN, "CF-Connecting-IP": ip },
         body: new URLSearchParams({ email, password }),
       });
-    // Correos distintos: el límite por cuenta (5) no llega a saltar. En paralelo: argon2 es lento.
-    const failures = await Promise.all(
-      Array.from({ length: 20 }, (_, i) => from("203.0.113.7", `bot${i}@example.test`, "x")),
+    // Ráfaga en paralelo con correos distintos (el límite por cuenta no salta): pasan 20, el resto 429.
+    const burst = await Promise.all(
+      Array.from({ length: 25 }, (_, i) => from("203.0.113.7", `bot${i}@example.test`, "x")),
     );
-    expect(failures.every((r) => r.status === 401)).toBe(true);
+    expect(burst.map((r) => r.status).sort()).toEqual([
+      ...Array<number>(20).fill(401),
+      ...Array<number>(5).fill(429),
+    ]);
     const blocked = await from("203.0.113.7", STAFF.email, STAFF.password);
     expect(blocked.status).toBe(429);
     expect(blocked.headers.get("set-cookie")).toBeNull();

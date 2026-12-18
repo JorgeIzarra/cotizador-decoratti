@@ -16,8 +16,8 @@ const COOKIE = "session";
 // suelto; pasar a tabla de sesiones si hace falta.
 const TTL_SECONDS = 7 * 24 * 60 * 60;
 const MAX_ATTEMPTS = 5;
-/** Fallos de login desde una misma IP (varias cuentas), antes de frenar esa IP. */
-const MAX_IP_FAILURES = 20;
+/** Intentos de login desde una misma IP (cualquier cuenta) antes de frenarla. */
+const MAX_IP_ATTEMPTS = 20;
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 
 export type AuthDeps = {
@@ -138,8 +138,9 @@ export function createAuthRoutes({ db, secret, secure }: AuthDeps) {
 
   // Por cuenta: cuenta cada intento antes de verificar (un acierto lo reinicia).
   const attempts = createLimiter(MAX_ATTEMPTS, ATTEMPT_WINDOW_MS);
-  // Por IP: solo fallos, para frenar a un bot que prueba muchas cuentas desde un mismo lugar.
-  const ipFailures = createLimiter(MAX_IP_FAILURES, ATTEMPT_WINDOW_MS);
+  // Por IP: cada intento, contado antes de verificar (un acierto no lo reinicia): frena a un bot
+  // que prueba muchas cuentas, también con peticiones en paralelo.
+  const ipAttempts = createLimiter(MAX_IP_ATTEMPTS, ATTEMPT_WINDOW_MS);
   const tooMany = (c: Context) => c.html(loginPage("Demasiados intentos. Espera 15 minutos."), 429);
 
   async function issueSession(c: Context, user: { id: string; sessionVersion: number }) {
@@ -154,7 +155,7 @@ export function createAuthRoutes({ db, secret, secure }: AuthDeps) {
 
   routes.post("/login", async (c) => {
     const ip = clientIp(c);
-    if (ip && ipFailures.blocked(ip)) return tooMany(c);
+    if (ip && ipAttempts.take(ip)) return tooMany(c);
     const parsed = credentials.safeParse(await c.req.parseBody().catch(() => ({})));
     if (parsed.success && attempts.take(parsed.data.email)) return tooMany(c);
     const [user] = parsed.success
@@ -166,10 +167,8 @@ export function createAuthRoutes({ db, secret, secure }: AuthDeps) {
       user?.passwordHash ?? (await dummyHash),
     );
     // Desactivado: el mismo mensaje genérico, después de verificar (no delata la cuenta).
-    if (!user || !valid || !user.active) {
-      if (ip) ipFailures.hit(ip);
+    if (!user || !valid || !user.active)
       return c.html(loginPage("Correo o contraseña incorrectos"), 401);
-    }
     attempts.reset(user.email);
     await issueSession(c, user);
     return c.redirect(user.mustChangePassword ? "/account" : "/");

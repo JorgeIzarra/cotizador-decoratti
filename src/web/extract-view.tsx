@@ -425,7 +425,9 @@ export const LineCard = ({ draft, n }: { draft: Draft; n: number }) => {
       class="line-card"
       data-line={id}
       hx-post="/quotes/new/line/refresh"
-      hx-trigger={`change[target.matches('${refreshFields}')]`}
+      // El filtro va en app.js: un filtro `change[...]` de htmx necesita eval (bloqueado por la CSP).
+      hx-trigger="refresh-line"
+      data-refresh-fields={refreshFields}
       hx-vals={JSON.stringify({ refresh: id, n })}
       // Un segundo cambio antes de la respuesta cancela el primero y se envía con todo al día.
       hx-sync="this:replace"
@@ -603,6 +605,8 @@ const Approved = ({ lines, names }: { lines: ApprovedLine[]; names: Map<string, 
           hx-post="/quotes/new/edit"
           hx-target="#review"
           hx-swap="innerHTML show:#review:top"
+          // Sin esto hereda el «find button» del formulario y htmx avisa que no encuentra nada.
+          hx-disabled-elt="this"
         >
           Editar líneas
         </button>
