@@ -1,0 +1,2 @@
+# Falso positivo: contraseña de prueba sin símbolo (no es un secreto) en el commit 8d30466; el literal ya cambió.
+8d304665bb1494f6dc1afa83be2da3e43e0f4713:tests/auth.test.ts:generic-api-key:77

@@ -74,11 +74,11 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     for (const env of [
       { ADMIN_EMAIL: "x@example.test" },
       { ADMIN_EMAIL: "x@example.test", ADMIN_PASSWORD: "corta" },
-      { ADMIN_EMAIL: "x@example.test", ADMIN_PASSWORD: "sinsimbolo12345" },
+      { ADMIN_EMAIL: "x@example.test", ADMIN_PASSWORD: "sin simbolo doce" },
     ]) {
       const error = await seedAdmin(client.db, env).catch((e: Error) => e);
       expect(error).toBeInstanceOf(Error);
-      expect(String(error)).not.toMatch(/corta|sinsimbolo/);
+      expect(String(error)).not.toMatch(/corta|sin simbolo/);
     }
     expect(await client.db.select().from(users)).toHaveLength(2);
   });
@@ -345,7 +345,7 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
   }
 
   test("contraseña: 12+ caracteres y un símbolo; las temporales cumplen y no se repiten", () => {
-    for (const bad of ["corta-1", "sinsimbolo12345", "con espacios sin símbolo"])
+    for (const bad of ["corta-1", "sinsimbolodoce", "con espacios sin símbolo"])
       expect(passwordSchema.safeParse(bad).success).toBe(false);
     expect(passwordSchema.safeParse("persiana-azul-2026").success).toBe(true);
     const temps = Array.from({ length: 200 }, generateTempPassword);

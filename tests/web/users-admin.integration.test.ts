@@ -143,7 +143,8 @@ describe.skipIf(!reachable)("Usuarios: gestión por la administración (BD real)
     const second = html.match(TEMP)?.[1] ?? "";
     expect(second).not.toBe("");
     expect(second).not.toBe(first);
-    expect((await get("/", session)).status).toBe(302);
+    // /login (revocada), no /account (lo que daría la temporal pendiente si siguiera viva).
+    expect((await get("/", session)).headers.get("location")).toBe("/login");
     expect((await login("beto@example.test", first)).status).toBe(401);
     expect((await login("beto@example.test", second)).headers.get("location")).toBe("/account");
   });
@@ -153,12 +154,16 @@ describe.skipIf(!reachable)("Usuarios: gestión por la administración (BD real)
     const session = await cookieFor(id);
     const off = await post(`/users/${id}/active`, { active: "false" });
     expect(await off.text()).toContain("Cuenta desactivada");
-    expect((await get("/", session)).status).toBe(302);
+    expect((await get("/", session)).headers.get("location")).toBe("/login");
     expect((await login("caro@example.test", password)).status).toBe(401);
+    // Sin `active` (o con otro valor) no se toca la cuenta.
+    expect(await (await post(`/users/${id}/active`)).text()).toContain("Acción no válida");
 
     const on = await post(`/users/${id}/active`, { active: "true" });
     expect(await on.text()).toContain("Cuenta reactivada");
     expect((await login("caro@example.test", password)).status).toBe(302);
+    // Reactivar no revive la sesión cortada.
+    expect((await get("/", session)).headers.get("location")).toBe("/login");
   });
 
   test("rol: se cambia; un rol inválido no; la propia cuenta no se toca desde aquí", async () => {

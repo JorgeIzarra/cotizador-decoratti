@@ -332,6 +332,7 @@ export function createUsersAdmin(db: Db) {
         set = { role: role.data };
         done = `Rol cambiado a ${roleLabels[role.data]}.`;
       } else if (action === "active") {
+        if (body.active !== "true" && body.active !== "false") return keep("Acción no válida.");
         const active = body.active === "true";
         if (active === row.active) return { row, alert: undefined, done: "Sin cambios." };
         if (!active && lastAdmin) return keep(LAST_ADMIN);
