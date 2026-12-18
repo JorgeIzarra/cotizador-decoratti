@@ -87,6 +87,9 @@ erDiagram
     text email UK
     text password_hash
     text role "admin | staff"
+    boolean active "false = no entra; se desactiva, no se borra"
+    boolean must_change_password "contraseña temporal pendiente"
+    integer session_version "va en la cookie; subirla cierra sus sesiones (migración 0006)"
   }
   catalog_changes {
     uuid id PK

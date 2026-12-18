@@ -184,6 +184,11 @@ export const users = pgTable(
     email: text("email").notNull().unique(),
     passwordHash: text("password_hash").notNull(),
     role: text("role", { enum: ["admin", "staff"] }).notNull(),
+    active: active(),
+    /** Contraseña temporal: hasta cambiarla solo puede entrar a /account. */
+    mustChangePassword: boolean("must_change_password").notNull().default(false),
+    /** Va en la cookie; subirla cierra todas las sesiones del usuario. */
+    sessionVersion: integer("session_version").notNull().default(0),
   },
   (t) => [check("users_role", sql`${t.role} IN ('admin','staff')`)],
 );

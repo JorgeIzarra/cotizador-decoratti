@@ -13,7 +13,7 @@ El catálogo real no se sube al repo ni a la imagen. Se usa la **External Databa
 ```bash
 # Ajustes, encabezado desde $PRIVATE_DATA_DIR/company.json (si existe) y admin inicial
 DATABASE_URL="<External Database URL>?sslmode=require" PRIVATE_DATA_DIR="<ruta privada>" \
-  ADMIN_EMAIL="<correo>" ADMIN_PASSWORD="<contraseña de 12+ caracteres>" bun run db:seed
+  ADMIN_EMAIL="<correo>" ADMIN_PASSWORD="<contraseña de 12+ caracteres con un símbolo>" bun run db:seed
 # Catálogo real digitalizado en $PRIVATE_DATA_DIR/catalog/ (#9): sobrescribe grupos y servicios con las mismas keys
 # del DEMO y desactiva los productos DEMO cargados antes
 DATABASE_URL="<External Database URL>?sslmode=require" PRIVATE_DATA_DIR="<ruta privada>" bun run catalog:import
@@ -23,7 +23,7 @@ En Windows PowerShell 5.1 (sin `-MaskInput`, que mostraría la contraseña en pa
 $env:DATABASE_URL = "<External Database URL>?sslmode=require"
 $env:PRIVATE_DATA_DIR = "<ruta privada>"
 $env:ADMIN_EMAIL = "<correo>"
-$p = Read-Host "Contraseña del admin (12+ caracteres)" -AsSecureString
+$p = Read-Host "Contraseña del admin (12+ caracteres y un símbolo)" -AsSecureString
 $env:ADMIN_PASSWORD = [System.Net.NetworkCredential]::new("", $p).Password
 bun run db:seed
 Remove-Item Env:DATABASE_URL, Env:ADMIN_PASSWORD, Env:ADMIN_EMAIL, Env:PRIVATE_DATA_DIR; Remove-Variable p

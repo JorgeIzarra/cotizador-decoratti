@@ -110,3 +110,15 @@ document.addEventListener("htmx:afterSettle", () => {
     else input.removeAttribute("aria-describedby");
   }
 });
+
+// Usuarios: copiar la contraseña temporal. Si el portapapeles no está, queda seleccionable a mano.
+document.addEventListener("click", async (event) => {
+  const boton = event.target.closest?.("[data-copy]");
+  if (!boton) return;
+  try {
+    await navigator.clipboard.writeText(boton.dataset.copy);
+    boton.textContent = "Copiada";
+  } catch {
+    boton.textContent = "Selecciónala y cópiala";
+  }
+});

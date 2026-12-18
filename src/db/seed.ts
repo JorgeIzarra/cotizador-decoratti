@@ -1,7 +1,7 @@
 // Seed mínimo [DEMO]: ajustes generales, catálogo DEMO (si no hay catálogo) y admin inicial.
 import { join } from "node:path";
 import { z } from "zod";
-import { normalizeEmail } from "../api/auth";
+import { normalizeEmail, passwordSchema } from "../api/auth";
 import { companyFileSchema, PUBLIC_HEADER, PUBLIC_SELLER } from "../pdf/document";
 import { DEMO_CATALOG_DIR, importCatalog, readCatalogDir } from "./catalog";
 import { db, sql } from "./client";
@@ -55,7 +55,7 @@ export async function seedDemo(database = db, env: Record<string, string | undef
 
 const adminEnv = z.object({
   ADMIN_EMAIL: normalizeEmail,
-  ADMIN_PASSWORD: z.string().min(12).max(200),
+  ADMIN_PASSWORD: passwordSchema,
   ADMIN_NAME: z.string().trim().optional(),
 });
 

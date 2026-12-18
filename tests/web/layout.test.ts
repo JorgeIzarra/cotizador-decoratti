@@ -5,6 +5,7 @@ import type { AuthDeps, AuthUser } from "../../src/api/auth";
 import { createApp } from "../../src/app";
 
 const SECRET = "test-only-session-secret-0123456789";
+const SESSION_FIELDS = { active: true, mustChangePassword: false, sessionVersion: 0 };
 const ADMIN: AuthUser = { id: crypto.randomUUID(), name: "Admin DEMO", role: "admin" };
 const STAFF: AuthUser = { id: crypto.randomUUID(), name: "Staff DEMO", role: "staff" };
 
@@ -12,7 +13,7 @@ const STAFF: AuthUser = { id: crypto.randomUUID(), name: "Staff DEMO", role: "st
 const appAs = (user: AuthUser) =>
   createApp({
     db: {
-      select: () => ({ from: () => ({ where: async () => [user] }) }),
+      select: () => ({ from: () => ({ where: async () => [{ ...user, ...SESSION_FIELDS }] }) }),
     } as unknown as AuthDeps["db"],
     secret: SECRET,
     secure: false,
@@ -59,6 +60,11 @@ describe("layout base", () => {
       expect(html).toContain('<a class="back-link" href="/">');
       expect(html).toMatch(/<form[^>]*method="post"[^>]*action="\/logout"[^>]*hx-boost="false"/);
       expect(html).toContain("Cerrar sesión");
+      // Cuenta: en el encabezado (teléfono) y al pie de la barra lateral (PC), junto a salir.
+      expect(html).toMatch(/<header class="app-header">.*?href="\/account".*?<\/header>/s);
+      expect(html).toMatch(
+        /<div class="side-nav-foot">.*?href="\/account".*?action="\/logout".*?<\/div>/s,
+      );
       expect(html).toContain('hx-boost="true"');
       expect(html).toMatch(/<script src="\/assets\/htmx\.min\.js" integrity="sha384-[^"]+"/);
       expect(html).toContain('<script src="/assets/app.js" defer');

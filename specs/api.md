@@ -29,13 +29,26 @@ Cambió en #15/#18: la importación de la lista digitalizada no tiene ruta web (
 
 ## Sesión y roles (#16)
 - Contraseñas con `Bun.password` (argon2id). Correo sin distinguir mayúsculas. Credenciales malas → 401 con un mensaje genérico (no revela si el correo existe).
-- Sesión: cookie `session` **firmada** (HMAC-SHA256 con `SESSION_SECRET`, mínimo 32 caracteres; p. ej. `openssl rand -base64 32`) con id de usuario y vencimiento (7 días, verificado en el servidor); `HttpOnly`, `SameSite=Lax`, `Secure` en producción. El usuario y su rol se leen de la BD en cada petición.
-- Límite conocido: no hay revocación en el servidor. `/logout` borra la cookie del navegador; una copia robada sirve hasta vencer. Rotar `SESSION_SECRET` cierra todas las sesiones.
+- Sesión: cookie `session` **firmada** (HMAC-SHA256 con `SESSION_SECRET`, mínimo 32 caracteres; p. ej. `openssl rand -base64 32`) con id de usuario, vencimiento (7 días, verificado en el servidor) y `users.session_version` (una cookie sin versión cuenta como 0); `HttpOnly`, `SameSite=Lax`, `Secure` en producción. El usuario, su rol, si está activo y su versión se leen de la BD en cada petición.
+- Revocación: la cookie solo sirve si su versión coincide con `users.session_version`. Suben la versión (y cierran **todas** las sesiones del usuario): `POST /logout`, cambiar la contraseña (el dispositivo que la cambia recibe una cookie nueva), resetearla y desactivar la cuenta. No se cierra un dispositivo suelto. Rotar `SESSION_SECRET` cierra las de todos.
+- Contraseñas: al menos 12 caracteres (máximo 200) y un símbolo (un carácter que no sea letra, número ni espacio). Se aplica al admin del seed, al cambio de contraseña y a las temporales.
+- Cuenta desactivada (`users.active = false`): el login responde el mismo 401 genérico (después de verificar la contraseña) y su sesión abierta deja de servir.
+- Contraseña temporal (`users.must_change_password`): tras el login va a `/account`; hasta cambiarla solo se permiten `/account`, `/account/password` y `/logout`. Lo demás → 302 a `/account` (htmx: 403 con `HX-Redirect: /account`; `/api/*` y `/mcp`: 403 `PASSWORD_CHANGE_REQUIRED`).
 - Sin sesión: `/api/*` y `/mcp` → 401 `UNAUTHORIZED`; el resto → 302 a `/login` (peticiones htmx: 401 con `HX-Redirect: /login`).
 - Roles: `/catalog` y `/catalog/*` solo `admin`; `staff` → 403 (página HTML; JSON `FORBIDDEN` solo bajo `/api/*` y `/mcp`).
 - Los formularios `POST` de otro origen se rechazan con 403 (CSRF). El origen público se toma de `APP_ORIGIN` o, si está vacío, de `RENDER_EXTERNAL_URL`; sin ninguno se compara con la URL de la petición (desarrollo local).
 - Límite de intentos: tras 5 fallos en 15 minutos para un mismo correo, `POST /login` responde 429 hasta que pase la ventana; un acierto reinicia el contador. Se guarda en memoria (una sola instancia).
-- Usuario admin inicial: `bun run db:seed` lo crea desde `ADMIN_EMAIL`, `ADMIN_PASSWORD` (mínimo 12 caracteres) y `ADMIN_NAME` (opcional). Si el correo ya existe no lo modifica.
+- Usuario admin inicial: `bun run db:seed` lo crea desde `ADMIN_EMAIL`, `ADMIN_PASSWORD` (regla de contraseñas de arriba) y `ADMIN_NAME` (opcional). Si el correo ya existe no lo modifica.
+
+## Mi cuenta y Usuarios
+- `GET /account` (toda sesión): nombre, correo y rol; formulario de contraseña; con contraseña temporal, la vista «Elige tu contraseña» sin navegación. Admin ve el enlace a `/users`.
+- `POST /account/password` `{ current, password, confirm }`: valida la regla, que coincidan y que la nueva sea distinta; verifica la actual (5 fallos en 15 minutos → 429, en memoria como el login). Éxito: guarda el hash, quita `must_change_password`, sube la versión, emite cookie nueva y redirige a `/` (si era temporal) o a `/account?listo=1`. Errores → 400 con la página y el aviso.
+- `/users` y `/users/*`: solo `admin` (staff → 403, como el catálogo). Fragmentos htmx con 200 también en error.
+  - `GET /users`: lista (activas primero) con rol y estado; la propia cuenta sin acciones.
+  - `POST /users` `{ name, email, role }`: crea la cuenta con una **contraseña temporal** generada (`xxxx-xxxx-xxxx`, alfabeto sin 0/o/1/l/i, ≈ 59 bits) y `must_change_password`. La temporal se muestra **una sola vez** en la respuesta (`Cache-Control: no-store`), nunca se guarda en claro ni se registra. Correo repetido o inválido, nombre vacío → aviso y conserva lo escrito.
+  - `POST /users/:id/role` `{ role }`, `POST /users/:id/active` `{ active: "true" | "false" }`, `POST /users/:id/reset` (nueva temporal, `must_change_password`, cierra sesiones). Desactivar también cierra sesiones. Ninguna acción sobre la propia cuenta (se usa Mi cuenta).
+  - Siempre queda al menos una cuenta admin activa: la transacción bloquea (`FOR UPDATE`) las cuentas admin activas antes de quitar un rol o desactivar, así dos cambios simultáneos no las dejan en cero.
+  - No se borran usuarios: sus cotizaciones y cambios de catálogo los referencian; se desactivan.
 
 ## Administración del catálogo (#18, AC-15, AC-16, AC-17)
 - Solo `admin` (guardia en `/catalog/*`), formularios con CSRF. Los fragmentos htmx responden **200** también con errores de validación (`role="alert"`): htmx no muestra 4xx.

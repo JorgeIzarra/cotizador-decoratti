@@ -292,7 +292,13 @@ describe("UI de extracción en la app", () => {
   const SECRET = "test-only-session-secret-0123456789";
   const USER: AuthUser = { id: crypto.randomUUID(), name: "Staff DEMO", role: "staff" };
   const fakeDb = {
-    select: () => ({ from: () => ({ where: async () => [USER] }) }),
+    select: () => ({
+      from: () => ({
+        where: async () => [
+          { ...USER, active: true, mustChangePassword: false, sessionVersion: 0 },
+        ],
+      }),
+    }),
   } as unknown as AuthDeps["db"];
   const app = createApp({ db: fakeDb, secret: SECRET, secure: false });
 

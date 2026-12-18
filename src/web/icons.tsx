@@ -62,3 +62,21 @@ export const CatalogIcon = () => (
     <rect x="13" y="13" width="7" height="7" rx="1.5" />
   </svg>
 );
+
+export const AccountIcon = () => (
+  <svg
+    viewBox="0 0 24 24"
+    width="24"
+    height="24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    aria-hidden="true"
+    focusable="false"
+  >
+    <circle cx="12" cy="8.5" r="3.5" />
+    <path d="M5 19.5c1.2-3.2 3.8-5 7-5s5.8 1.8 7 5" />
+  </svg>
+);

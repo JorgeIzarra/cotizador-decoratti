@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, describe, expect, setSystemTime, spyOn, test } from "bun:test";
 import { eq } from "drizzle-orm";
 import { Hono } from "hono";
-import { type AuthEnv, requireRole } from "../src/api/auth";
+import { type AuthEnv, generateTempPassword, passwordSchema, requireRole } from "../src/api/auth";
 import { createApp } from "../src/app";
 import { createClient, dbReachable, sql as server } from "../src/db/client";
 import { runMigrations } from "../src/db/migrate";
@@ -74,10 +74,11 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     for (const env of [
       { ADMIN_EMAIL: "x@example.test" },
       { ADMIN_EMAIL: "x@example.test", ADMIN_PASSWORD: "corta" },
+      { ADMIN_EMAIL: "x@example.test", ADMIN_PASSWORD: "sinsimbolo12345" },
     ]) {
       const error = await seedAdmin(client.db, env).catch((e: Error) => e);
       expect(error).toBeInstanceOf(Error);
-      expect(String(error)).not.toContain("corta");
+      expect(String(error)).not.toMatch(/corta|sinsimbolo/);
     }
     expect(await client.db.select().from(users)).toHaveLength(2);
   });
@@ -321,5 +322,155 @@ describe.skipIf(!reachable)("autenticación y roles (BD real)", () => {
     expect(res.status).toBe(500);
     expect(res.headers.get("set-cookie")).toBeNull();
     expect((await broken.request("/health")).status).toBe(200);
+  });
+  const post = (path: string, cookie: string, fields: Record<string, string> = {}) =>
+    app.request(path, {
+      method: "POST",
+      headers: { Origin: ORIGIN, Cookie: cookie },
+      body: new URLSearchParams(fields),
+    });
+  const cookieOf = (res: Response) => res.headers.get("set-cookie")?.split(";")[0] ?? "";
+  async function addUser(
+    email: string,
+    password: string,
+    extra: Partial<typeof users.$inferInsert> = {},
+  ) {
+    await client.db.insert(users).values({
+      name: "Persona DEMO",
+      email,
+      passwordHash: await Bun.password.hash(password),
+      role: "staff",
+      ...extra,
+    });
+  }
+
+  test("contraseña: 12+ caracteres y un símbolo; las temporales cumplen y no se repiten", () => {
+    for (const bad of ["corta-1", "sinsimbolo12345", "con espacios sin símbolo"])
+      expect(passwordSchema.safeParse(bad).success).toBe(false);
+    expect(passwordSchema.safeParse("persiana-azul-2026").success).toBe(true);
+    const temps = Array.from({ length: 200 }, generateTempPassword);
+    for (const t of temps) {
+      expect(t).toMatch(/^[2-9a-z]{4}-[2-9a-z]{4}-[2-9a-z]{4}$/);
+      expect(t).not.toMatch(/[01ilo]/);
+      expect(passwordSchema.safeParse(t).success).toBe(true);
+    }
+    expect(new Set(temps).size).toBe(temps.length);
+  });
+
+  test("logout: una copia de la cookie deja de servir (revocación en el servidor)", async () => {
+    const cookie = await staff();
+    const copy = await staff(); // otro dispositivo
+    expect((await post("/logout", cookie)).status).toBe(302);
+    expect((await get("/", cookie)).status).toBe(302);
+    expect((await get("/", copy)).status).toBe(302);
+    expect((await get("/", await staff())).status).toBe(200);
+  });
+
+  test("cuenta desactivada: no entra (401 genérico) y su sesión abierta muere", async () => {
+    const email = "inactiva@example.test";
+    await addUser(email, STAFF.password);
+    const cookie = await sessionFor(email, STAFF.password);
+    await client.db.update(users).set({ active: false }).where(eq(users.email, email));
+    expect((await get("/", cookie)).status).toBe(302);
+    const res = await login(email, STAFF.password);
+    expect(res.status).toBe(401);
+    expect(await res.text()).toContain("Correo o contraseña incorrectos");
+  });
+
+  test("contraseña temporal: solo deja ver /account hasta cambiarla", async () => {
+    const email = "temporal@example.test";
+    const temp = generateTempPassword();
+    await addUser(email, temp, { mustChangePassword: true });
+    const res = await login(email, temp);
+    expect(res.status).toBe(302);
+    expect(res.headers.get("location")).toBe("/account");
+    const cookie = cookieOf(res);
+
+    for (const path of ["/", "/quotes/new", "/catalog"])
+      expect((await get(path, cookie)).headers.get("location")).toBe("/account");
+    for (const path of ["/api/quotes", "/mcp"]) {
+      const api = await get(path, cookie);
+      expect(api.status).toBe(403);
+      expect(await api.json()).toMatchObject({ error: { code: "PASSWORD_CHANGE_REQUIRED" } });
+    }
+    const htmx = await get("/quotes/new", cookie, { "HX-Request": "true" });
+    expect(htmx.headers.get("HX-Redirect")).toBe("/account");
+
+    const page = await get("/account", cookie);
+    expect(page.status).toBe(200);
+    const html = await page.text();
+    expect(html).toContain("Elige tu contraseña");
+    expect(html).not.toContain('class="side-nav"');
+    expect(html).toContain('action="/logout"');
+
+    const change = (fields: Record<string, string>) => post("/account/password", cookie, fields);
+    const next = "persiana-azul-2026";
+    for (const [fields, message] of [
+      [{ current: temp, password: "corta", confirm: "corta" }, "al menos 12 caracteres"],
+      [{ current: temp, password: next, confirm: `${next}x` }, "no coinciden"],
+      [{ current: "otra-cosa-mala", password: next, confirm: next }, "actual no es correcta"],
+    ] as const) {
+      const bad = await change(fields);
+      expect(bad.status).toBe(400);
+      expect(await bad.text()).toContain(message);
+    }
+
+    const ok = await change({ current: temp, password: next, confirm: next });
+    expect(ok.status).toBe(302);
+    expect(ok.headers.get("location")).toBe("/");
+    expect((await get("/", cookie)).status).toBe(302); // la cookie vieja quedó revocada
+    expect((await get("/", cookieOf(ok))).status).toBe(200);
+    const [row] = await client.db.select().from(users).where(eq(users.email, email));
+    expect(row?.mustChangePassword).toBe(false);
+    expect((await login(email, temp)).status).toBe(401);
+    expect((await login(email, next)).headers.get("location")).toBe("/");
+  });
+
+  test("Mi cuenta: staff cambia su contraseña; solo admin ve el enlace a Usuarios", async () => {
+    const email = "cuenta@example.test";
+    const first = "cortina-roja-2026";
+    await addUser(email, first);
+    const cookie = await sessionFor(email, first);
+    const page = await (await get("/account", cookie)).text();
+    expect(page).toContain("<h1>Mi cuenta</h1>");
+    expect(page).toContain(email);
+    expect(page).not.toContain('href="/users"');
+    expect(await (await get("/account", await admin())).text()).toContain('href="/users"');
+
+    const same = await post("/account/password", cookie, {
+      current: first,
+      password: first,
+      confirm: first,
+    });
+    expect(await same.text()).toContain("distinta de la actual");
+    const next = "cortina-roja-2027";
+    const ok = await post("/account/password", cookie, {
+      current: first,
+      password: next,
+      confirm: next,
+    });
+    expect(ok.headers.get("location")).toBe("/account?listo=1");
+    expect(await (await get("/account?listo=1", cookieOf(ok))).text()).toContain(
+      "Contraseña cambiada",
+    );
+  });
+
+  test("Mi cuenta: 5 contraseñas actuales erradas → 429", async () => {
+    const email = "fuerza@example.test";
+    await addUser(email, STAFF.password);
+    const cookie = await sessionFor(email, STAFF.password);
+    const next = "persiana-azul-2026";
+    for (let i = 0; i < 5; i++)
+      await post("/account/password", cookie, {
+        current: "mala-mala-1",
+        password: next,
+        confirm: next,
+      });
+    const blocked = await post("/account/password", cookie, {
+      current: STAFF.password,
+      password: next,
+      confirm: next,
+    });
+    expect(blocked.status).toBe(429);
   });
 });

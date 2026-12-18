@@ -1,7 +1,7 @@
 import type { Child, FC } from "hono/jsx";
-import { BrandMark, CatalogIcon, PlusIcon, QuotesIcon } from "./icons";
+import { AccountIcon, BrandMark, CatalogIcon, PlusIcon, QuotesIcon } from "./icons";
 
-export type Section = "quotes" | "new-quote" | "catalog";
+export type Section = "quotes" | "new-quote" | "catalog" | "account";
 
 type NavigationItem = {
   section: Section;
@@ -42,6 +42,17 @@ const NavLinks = ({ current, variant }: NavLinksProps) => (
       );
     })}
   </>
+);
+
+const AccountLink = ({ current }: { current?: Section }) => (
+  <a
+    class="top-link account-link"
+    href="/account"
+    aria-current={current === "account" ? "page" : undefined}
+  >
+    <AccountIcon />
+    <span>Cuenta</span>
+  </a>
 );
 
 // Fuera de hx-boost: recarga completa para salir del shell con sesión.
@@ -110,13 +121,16 @@ export const Layout = ({ title, current, nav = true, children }: LayoutProps) =>
           <a class="brand" href="/" aria-label="Decoratti, ir a Cotizaciones">
             <BrandMark />
           </a>
-          {/* Teléfono: salir va arriba; en la PC va al pie de la barra lateral. */}
-          {nav ? <Logout /> : null}
+          {/* Teléfono: Cuenta arriba (ahí está salir); en la PC, Cuenta y salir al pie de la barra lateral. */}
+          {nav ? <AccountLink current={current} /> : null}
         </header>
         {nav ? (
           <nav class="side-nav" aria-label="Navegación principal">
             <NavLinks current={current} variant="top" />
-            <Logout />
+            <div class="side-nav-foot">
+              <AccountLink current={current} />
+              <Logout />
+            </div>
           </nav>
         ) : null}
         <main id="contenido" class="app-main" tabindex={-1}>
