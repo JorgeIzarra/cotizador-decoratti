@@ -557,3 +557,13 @@
 - **Problemas de la IA:** el primer export marcó 7 commits «sin trailer» porque git no reconoce la línea `Agent:` de OpenCode fuera del último párrafo; se pasó a leerla del cuerpo completo (178 Claude Code, 16 OpenCode, 4 Dependabot). Un chequeo de los 135 enlaces relativos no encontró ninguno roto.
 - **Intervención humana:** Jorge pidió la carpeta y revisa antes del merge.
 - **Tiempo aprox.:** 40 min
+
+### 2026-12-18 — Hardening de autenticación: gestión de usuarios y revocación de sesiones
+- **Agente / modelo:** claude-code / claude-opus-5-5, rol backend + UX
+- **Fase:** mejora post-entrega
+- **Qué se pidió:** Jorge propuso un hardening (rol validado en el servidor, OTP, cookie httpOnly, rate limiting, contraseñas fuertes). Claude auditó lo existente (rol, cookie y hash ya estaban bien; faltaban revocación, límite por IP y la regla del símbolo) y Jorge decidió: sin OTP por ahora y, antes de endurecer, poder crear usuarios y cambiar contraseñas, con la administración aprobando quién entra.
+- **Qué produjo:** `/users` (admin crea cuentas con contraseña temporal mostrada una vez, rol, desactivar/reactivar, resetear; último admin protegido con `FOR UPDATE`), `/account` (cambio de contraseña, obligatorio con temporal, con la API/MCP cerradas mientras tanto), `session_version` para revocar sesiones (logout cierra todos los dispositivos), regla de 12+ caracteres con un símbolo, migración 0006, 14 pruebas nuevas.
+- **Skills / MCP usados:** impeccable (registro product, capturas a 390 px y PC con Playwright: foco tras el swap htmx al botón «Copiar» o al campo con error), ponytail, advisor (revisó el plan: cookies falsas en pruebas, compuerta en `requireSession`, bloqueo del último admin).
+- **Problemas de la IA:** el helper de una prueba buscaba el correo sin normalizar; en la primera captura el foco caía al `<body>` tras el swap y se veía «Saltar al contenido».
+- **Intervención humana:** Jorge eligió el flujo (admin crea la cuenta, sin registro público) y aceptó que cerrar sesión cierre todos los dispositivos.
+- **Tiempo aprox.:** 2 h

@@ -3,6 +3,12 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 
 ## [Unreleased]
 ### Añadido
+- Gestión de usuarios (solo admin, `/users`): crear cuentas con una contraseña temporal que se muestra una sola vez, cambiar el rol, desactivar/reactivar y generar otra temporal; siempre queda al menos una cuenta admin activa.
+- «Mi cuenta» (`/account`): cambiar la contraseña (obligatorio al entrar con una temporal; mientras tanto la app, la API y el MCP quedan cerrados) y enlace a Usuarios para admin.
+- Revocación de sesiones en el servidor (`users.session_version`, migración 0006): cerrar sesión, cambiar o resetear la contraseña y desactivar la cuenta invalidan todas las cookies del usuario.
+### Cambiado
+- Regla de contraseñas: 12+ caracteres y al menos un símbolo (seed del admin, cambio de contraseña y temporales).
+- Teléfono: el botón de la esquina del encabezado pasa a «Cuenta»; «Cerrar sesión» queda dentro de Mi cuenta. En la PC, Cuenta y Cerrar sesión al pie de la barra lateral.
 - Botón «Cerrar sesión» en el encabezado, en teléfono y PC (#88).
 - Revisión de líneas: accionamiento, cenefa y riel de dos vías editables; con «Motorizado» aparece el select del motor y las casillas de control/cargador (solo lo del catálogo del modelo; en manual no se cobra). Se valida antes de aprobar: falta el motor, modelo sin motores, cenefa o dos vías que no aplican (#92).
 - Carpeta `entregables/` en la raíz: los 12 entregables de la guía en su orden, con copias de specs, AI log, CHANGELOG, modelo de datos y diagramas, y exportes de ramas, issues, commits y PRs para el profesor.

@@ -21,6 +21,7 @@ import { createExtractView } from "./web/extract-view";
 import { notFoundPage } from "./web/pages/not-found";
 import { createQuoteViews } from "./web/quote-views";
 import { web } from "./web/routes";
+import { createUsersAdmin } from "./web/users-admin";
 
 export const isProduction = (env: NodeJS.ProcessEnv = process.env) =>
   env.NODE_ENV === "production" || !!env.RENDER;
@@ -50,6 +51,7 @@ export function createApp(
   app.use(csrf(deps.origin ? { origin: new URL(deps.origin).origin } : undefined));
   app.use(requireSession(deps));
   app.use("/catalog/*", requireRole("admin")); // incluye /catalog (AC-17)
+  app.use("/users/*", requireRole("admin")); // incluye /users
   app.route("/", health);
   app.route("/", createAuthRoutes(deps));
   app.route("/", extract);
@@ -66,6 +68,7 @@ export function createApp(
     }),
   );
   app.route("/", createCatalogAdmin(deps.db));
+  app.route("/", createUsersAdmin(deps.db));
   app.route("/", web);
   app.notFound((c) =>
     isApiPath(c)

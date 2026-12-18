@@ -107,7 +107,7 @@ Variables que lee la app (`.env`):
 |---|---|
 | `DATABASE_URL` | PostgreSQL local (credenciales en `docker-compose.yml`) |
 | `SESSION_SECRET` | firma de la cookie de sesión: 32+ caracteres; obligatoria en producción |
-| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | admin que crea `db:seed` (contraseña de 12+ caracteres); sin ellas no hay con quién entrar |
+| `ADMIN_EMAIL`, `ADMIN_PASSWORD` | admin que crea `db:seed` (contraseña de 12+ caracteres con un símbolo); sin ellas no hay con quién entrar |
 | `OPENROUTER_API_KEY`, `OPENROUTER_MODEL` | la extracción con IA; recomendado `deepseek/deepseek-v4.1-flash` ([evals](docs/evals/2026-12-11.md)) |
 | `PRIVATE_DATA_DIR` | opcional: carpeta **fuera del repo** con el catálogo real; si está definida, `db:seed` no carga el catálogo DEMO. Las pruebas que la usan se saltan si no existe |
 | `LLM_MODE=fake` | solo para pruebas E2E: IA simulada sin OpenRouter; la app no arranca con ella en producción |
