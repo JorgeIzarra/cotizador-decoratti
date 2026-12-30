@@ -2,6 +2,8 @@
 Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versionado semántico.
 
 ## [Unreleased]
+### Documentación
+- Diseño de la v2 (`docs/v2/diseno.md`) y guía de versiones (`docs/versiones.md`). Los specs indican que describen la v1.x; `CONTEXTO_PROYECTO.md` marca qué decisiones cambian y qué preguntas ya respondió la dueña.
 ### Eliminado
 - Material de la entrega académica y métricas del proceso: `entregables/`, `docs/original/`, `docs/entregables.md`, `docs/ai-log-resumen.md`, `docs/arquitectura-comparacion.md`, `backlog/`, `scripts/create-backlog.sh` y la skill `ai-dev-log`. El proyecto sigue como proyecto personal, con un flujo más corto (revisión de otro agente solo en cambios delicados; `specs/ai-log.md` queda cerrado).
 ### Añadido

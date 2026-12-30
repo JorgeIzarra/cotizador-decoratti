@@ -39,7 +39,7 @@ const assertMeasures = (widthCm: number, heightCm: number): void => {
   }
 };
 
-// Smallest column/row ≥ measure (provisional P-16). Integer compare: cm×100 vs in×254, or cm vs cm.
+// Smallest column/row ≥ measure (P-16). Integer compare: cm×100 vs in×254, or cm vs cm.
 const pickIndex = (values: number[], cm: number, unit: PriceGrid["unit"]): number => {
   const i =
     unit === "inch"

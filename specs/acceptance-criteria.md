@@ -1,5 +1,6 @@
-# Criterios de aceptación — v2
+# Criterios de aceptación
 
+> Describe lo que `main` hace **hoy** (v1.x). Los cambios de la v2 están en [`docs/v2/diseno.md`](../docs/v2/diseno.md) y pasan aquí cuando se construyen.
 > Formato Dado/Cuando/Entonces. Cada AC necesita al menos una prueba con su ID en el nombre (`test("AC-07: ...")`).
 > Estado: ⬜ sin prueba · 🟨 prueba escrita · ✅ pasa en CI. Las pruebas del motor usan un **catálogo fixture [DEMO]**, nunca la lista real (repo público).
 
@@ -7,7 +8,7 @@
 | ID | Criterio | Estado |
 |---|---|---|
 | AC-01 | **Dado** un roller de una línea `grid` con medida exacta de columna y fila (ej. 50" × 60"), **entonces** el precio de lista es el de esa celda. | ✅ |
-| AC-02 | **Dado** una medida entre columnas/filas (ej. 139 cm = 54.7"), **entonces** se usa la siguiente medida mayor (55"). *(provisional P-16)* | ✅ |
+| AC-02 | **Dado** una medida entre columnas/filas (ej. 139 cm = 54.7"), **entonces** se usa la siguiente medida mayor (55"). *(P-16, confirmada)* | ✅ |
 | AC-03 | **Dado** una medida mayor al máximo de la tabla o en celda vacía, **entonces** se obtiene `MEASURE_OUT_OF_RANGE` / `MEASURE_NOT_AVAILABLE` y se permite precio manual marcado. | 🟨 |
 | AC-04 | **Entonces** el precio neto de cada componente = lista × (1 − descuento estándar de su grupo), al centavo. | ✅ |
 | AC-05 | **Dado** un roller con cenefa, **entonces** se suma la cenefa del menor tramo ≥ ancho; **dado** motorizado, se suma el motor elegido. | ✅ |

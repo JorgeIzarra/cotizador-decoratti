@@ -7,17 +7,17 @@ Cotizador web para DECORATTI (persianas, cortinas, papel solar, toldos): **la IA
 Proyecto personal de Jorge Izarra, en uso y en mejora continua. Release actual: `v1.0.0`.
 
 ## Fuentes de verdad (en este orden)
-1. `CONTEXTO_PROYECTO.md` — decisiones y pendientes
-2. `specs/` — outcome, arquitectura, reglas de negocio, API, criterios de aceptación, modelo de datos
+1. `CONTEXTO_PROYECTO.md` — decisiones y pendientes. Qué versión describe cada documento: `docs/versiones.md`
+2. `specs/` — outcome, arquitectura, reglas de negocio, API, criterios de aceptación, modelo de datos: lo que `main` hace **hoy**. A dónde vamos: `docs/v2/diseno.md`
 3. El issue de GitHub, si lo hay
 Si algo no está definido, **no lo inventes**: déjalo como `[[PENDIENTE: ...]]` y avísalo en el PR.
 
-## Stack (D-25)
+## Stack (D-22)
 Bun · TypeScript (`strict`) · Hono (+ vistas JSX) · htmx · PostgreSQL · Drizzle ORM · Zod · SDK MCP TypeScript · grammY · Biome · `bun test` · fast-check · Playwright.
 No agregues dependencias nuevas sin justificarlo en el PR.
 
 ## Reglas de oro (no negociables)
-1. **La IA nunca define precios ni descuentos.** Todo monto sale del motor de precios a partir del catálogo (tablas por medida, m², fijos; ver `specs/business-rules.md` v2).
+1. **La IA nunca define precios ni descuentos.** Todo monto sale del motor de precios a partir del catálogo (tablas por medida, m², fijos; ver `specs/business-rules.md`).
 2. **Dinero en centavos enteros, porcentajes en puntos básicos, áreas en cm², nunca float.** Redondeo **al centavo** half-up (BR-10).
 3. **Medidas en centímetros** en entrada y en base de datos; la conversión a pulgadas/metros es solo para buscar en las tablas.
 3b. **El repo es PÚBLICO.** Nunca escribas en el repo (código, specs, pruebas, commits, PRs, issues) precios de lista reales, descuentos estándar/máximos reales, costos de instalación, márgenes, datos de contacto/RUC del negocio ni datos de clientes. Usa valores **[DEMO]**. Única excepción: el logo y el encabezado público de la empresa (`public/assets/logo-decoratti.png`, `src/pdf/company.json`; addendum 2026-12-12 de ADR-0003). Los datos reales solo se leen desde `process.env.PRIVATE_DATA_DIR` (fuera del repo) y las pruebas que los usan se saltan si no existe. Ver ADR-0003. El CI bloquea filtraciones.

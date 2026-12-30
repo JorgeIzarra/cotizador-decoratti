@@ -1,4 +1,4 @@
-// Modelo de datos v2 (specs/data-model.md). Dinero en centavos, medidas en cm/cm², porcentajes en bp.
+// Modelo de datos (specs/data-model.md). Dinero en centavos, medidas en cm/cm², porcentajes en bp.
 import { sql } from "drizzle-orm";
 import {
   boolean,

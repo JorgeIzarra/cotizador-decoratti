@@ -1,5 +1,6 @@
 # API y herramientas MCP
 
+> Describe lo que `main` hace **hoy** (v1.x). Los cambios de la v2 están en [`docs/v2/diseno.md`](../docs/v2/diseno.md) y pasan aquí cuando se construyen.
 > Las vistas usan htmx: muchas rutas devuelven fragmentos HTML. Las rutas `/api/*` devuelven JSON (para pruebas, integración y, a futuro, el bot de Telegram, pendiente en #29).
 > Todas requieren sesión salvo `/login`, `/health` y los estáticos de `/assets/*` (CSS, favicon; sin datos). Entradas validadas con Zod.
 

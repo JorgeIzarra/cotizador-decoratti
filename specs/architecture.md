@@ -1,5 +1,7 @@
 # Arquitectura
 
+> Describe lo que `main` hace **hoy** (v1.x). Los cambios de la v2 están en [`docs/v2/diseno.md`](../docs/v2/diseno.md) y pasan aquí cuando se construyen.
+
 ## Principio
 **La IA interpreta, el código calcula, la dueña aprueba.**
 

@@ -1,4 +1,4 @@
-# Pruebas manuales en producción (Render)
+# Pruebas manuales de la v1 en producción (Render)
 
 Pruebas de Jorge en <https://cotizador-decoratti.onrender.com> desde el 2026-12-13, con el texto de cada cotización pegado en **Nueva cotización → Pedido**. Clientes, teléfonos y direcciones son **ficticios**. Los montos no se anotan aquí (el repo es público).
 

@@ -23,6 +23,9 @@ Proyecto personal de Jorge Izarra para un negocio real, desarrollado con varios 
 > [!NOTE]
 > El repositorio es **público**: los precios, descuentos y datos de clientes que se ven aquí son **[DEMO]**. La lista de precios real vive fuera del repo ([ADR-0003](specs/adr/0003-repositorio-publico-datos-privados-fuera.md)).
 
+> [!IMPORTANT]
+> Este README describe la **v1.x**, lo que hay hoy. La **v2** está en diseño: la dueña cotizará chateando con Claude y tendrá un panel nuevo. Ver [versiones](docs/versiones.md) y [diseño](docs/v2/diseno.md).
+
 ## Capturas
 Teléfono a 390 px, catálogo [DEMO] y cotizaciones de `bun run db:demo-quotes`.
 
@@ -174,6 +177,8 @@ docs/          arranque, despliegue, evals, auditoría UX y capturas
 | Documento | Contenido |
 |---|---|
 | [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md) | Decisiones y pendientes (fuente de verdad) |
+| [docs/versiones.md](docs/versiones.md) | Qué hace cada versión y dónde está documentada |
+| [docs/v2/diseno.md](docs/v2/diseno.md) | Diseño de la v2 |
 | [specs/outcome.md](specs/outcome.md) | Problema, resultado e indicadores |
 | [specs/architecture.md](specs/architecture.md) | Arquitectura y componentes |
 | [specs/business-rules.md](specs/business-rules.md) | Reglas del motor de precios |
