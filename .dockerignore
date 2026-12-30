@@ -22,7 +22,6 @@ test-results/
 .impeccable/
 .vscode/
 .idea/
-backlog/
 docs/
 specs/
 tests/

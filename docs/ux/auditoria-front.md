@@ -1,4 +1,4 @@
-# Auditoría visual y de UX del front — previa a la demo (16 dic 2026)
+# Auditoría visual y de UX del front — diciembre de 2026
 
 > Alcance: solo diagnóstico. No se cambió código de la app. Datos y precios: catálogo **[DEMO]** (`data/catalog-demo`), BD aislada `decoratti_uxaudit_e2e`, `LLM_MODE=fake`.
 > Método: skill *impeccable* (`critique` + `audit`) contra `PRODUCT.md` y `DESIGN.md`, recorrido completo con Playwright a **390×844** (teléfono, iPhone 13) y **1440×900**, más el detector `detect.mjs` sobre `src/web` y `public/assets`.

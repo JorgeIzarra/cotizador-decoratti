@@ -1,15 +1,15 @@
 # AGENTS.md — Reglas para todos los agentes (Claude Code, OpenCode, Copilot)
 
-> Lee esto completo antes de cualquier tarea. Después lee `CONTEXTO_PROYECTO.md` y el spec relacionado con tu issue.
+> Lee esto completo antes de cualquier tarea. Después lee `CONTEXTO_PROYECTO.md` y el spec relacionado con la tarea.
 
 ## El proyecto en una línea
 Cotizador web para DECORATTI (persianas, cortinas, papel solar, toldos): **la IA interpreta, el código calcula, la dueña aprueba.**
-Proyecto final de Tópicos Especiales II (UTP). Entrega: **16 dic 2026, 5:30 PM**.
+Proyecto personal de Jorge Izarra, en uso y en mejora continua. Release actual: `v1.0.0`.
 
 ## Fuentes de verdad (en este orden)
-1. `CONTEXTO_PROYECTO.md` — decisiones, pendientes, plan
+1. `CONTEXTO_PROYECTO.md` — decisiones y pendientes
 2. `specs/` — outcome, arquitectura, reglas de negocio, API, criterios de aceptación, modelo de datos
-3. El issue de GitHub asignado
+3. El issue de GitHub, si lo hay
 Si algo no está definido, **no lo inventes**: déjalo como `[[PENDIENTE: ...]]` y avísalo en el PR.
 
 ## Stack (D-25)
@@ -30,33 +30,20 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 8. Mínimo código posible (Ponytail), **pero nunca** a costa de pruebas, validación, reglas de negocio o seguridad.
 9. Idioma: código e identificadores en **inglés**; textos de la interfaz, specs, commits y PRs en **español**.
 
-## Flujo de trabajo por issue
-1. Lee el issue y el spec. Si el spec no cubre el caso → actualízalo primero (skill `spec-first`).
-2. Crea la rama según la skill `git-agent-workflow`: `agent/<claude|opencode|copilot>/<rol>/<issue>-<slug>`.
-3. Planea (Superpowers `writing-plans`) → TDD → implementa.
+## Flujo de trabajo
+1. Lee el spec. Si no cubre el caso → actualízalo primero (skill `spec-first`). El issue es opcional: úsalo para lo que no se hace ahora.
+2. Crea la rama desde `main` según la skill `git-agent-workflow`.
+3. TDD → implementa. Para cambios grandes, un plan corto primero.
 4. Corre localmente: `bun run check` (lint + tipos + pruebas).
 5. Commits con trailers de agente (ver skill `git-agent-workflow`).
-6. Abre PR con la plantilla y `Closes #N`. Necesita **dos revisiones con veredicto** según la tabla de la skill `git-agent-workflow`.
-7. Registra la tarea en `specs/ai-log.md` (skill `ai-dev-log`).
-8. **No hagas merge** (salvo el coordinador cuando Jorge lo pide). Jorge decide cada merge; regla completa en la skill `git-agent-workflow`.
-
-## Roles
-| Rol | Herramienta | Tareas típicas |
-|---|---|---|
-| Arquitecto / Planner | Claude Code | specs, modelo de datos, ADRs, desglose en issues |
-| Backend dev | Claude Code | motor de precios, API, BD, módulo IA, servidor MCP, bot Telegram |
-| Reviewer | Claude Code ↔ OpenCode | revisión cruzada de PRs |
-| Reviewer 2 | Copilot (relevo: subagente revisor de Claude) | segunda revisión según la tabla de `git-agent-workflow` (bugs, pruebas, fugas de datos privados) |
-| QA | Claude Code (diseño) + OpenCode (casos) + Copilot (apoyo) | pruebas unitarias, propiedades, E2E |
-| Frontend / UX | OpenCode | vistas, responsive, Impeccable |
-| DevOps | OpenCode | CI, Dockerfile, despliegue |
-| Doc writer | OpenCode | README, CHANGELOG, AI log |
-| Tareas pequeñas | Copilot | fixes acotados, casos de prueba, chores que Claude le delegue |
+6. Abre el PR con la plantilla. El CI debe quedar en verde.
+7. **Cambio delicado** (motor de precios, login/sesiones/permisos, migraciones o datos privados): pide además la revisión de otro agente, sin el contexto del autor, con `Veredicto: aprobado`.
+8. **No hagas merge** salvo que Jorge lo pida para ese PR.
 
 Copilot (GitHub Copilot CLI) no lee `.claude/skills/` por sí solo: cuando trabaje, lee este archivo y la skill que aplique (`.claude/skills/<skill>/SKILL.md`) como texto.
 
 ## Precedencia entre skills
-`CONTEXTO_PROYECTO.md`/`specs/` > reglas de calidad (TDD, Git, AI log) > Superpowers > Impeccable > Ponytail.
+`CONTEXTO_PROYECTO.md`/`specs/` > reglas de calidad (TDD, Git) > Superpowers > Impeccable > Ponytail.
 **Orca maneja ramas y worktrees**: si ya estás en un worktree creado por Orca, no crees otro (`using-git-worktrees` no aplica).
 
 ## Comandos
@@ -74,4 +61,4 @@ Copilot (GitHub Copilot CLI) no lee `.claude/skills/` por sí solo: cuando traba
 *(Comandos de BD confirmados en el issue #6.)*
 
 ## Skills del proyecto (`.claude/skills/`)
-`decoratti-pricing` · `git-agent-workflow` · `ai-dev-log` · `spec-first` · `llm-extraction` · `mcp-tool`
+`decoratti-pricing` · `git-agent-workflow` · `spec-first` · `llm-extraction` · `mcp-tool`
