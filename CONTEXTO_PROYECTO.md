@@ -174,7 +174,7 @@ Con el método de la dueña (2026-12-30): P-16 sube a la siguiente medida, y si 
 | 2026-12-13 | Cotizaciones de ejemplo también en Render (PR #89, propuesto) | **No**: `db:demo-quotes` sigue solo local; Jorge crea las de prueba a mano en la app | Consumen números correlativos reales y no se pueden borrar desde la app |
 | 2026-12-05 | Mallas sin área mínima definida (P-23); tablas de toldos en cm | Mallas: mínimo **4 m²**; piezas de una línea de m² suman áreas; toldos: entrada en cm y tabla guardada en cm enteros (D-06, D-11) | Respuestas de la dueña; sin float en medidas (AGENTS.md) |
 | 2026-12-30 | La web es la entrada principal; Render; htmx | Claude por MCP como entrada, panel en React y Azure (D-40 a D-44) | La dueña ya cotiza con Claude; la app aporta cálculo exacto |
-| 2026-12-30 | Dos revisiones por PR, roles fijos por agente y AI log obligatorio | Revisión solo en cambios delicados; sin roles fijos; AI log cerrado (D-30) | Pasa a ser un proyecto personal: menos proceso, mismas reglas de calidad |
+| 2026-12-30 | Dos revisiones por PR, roles fijos por agente y AI log obligatorio | Revisión solo en cambios delicados; sin roles fijos; AI log cerrado y retirado; se lee en la etiqueta `v1.0.0` (D-30) | Pasa a ser un proyecto personal: menos proceso, mismas reglas de calidad |
 
 ## 10. Estado (2026-12-30)
 - **`main`:** v1.x, desplegada en <https://cotizador-decoratti.onrender.com> (plan gratis: tarda ~1 min en despertar). Los datos son de prueba.
