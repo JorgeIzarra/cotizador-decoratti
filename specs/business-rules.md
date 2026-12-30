@@ -24,7 +24,7 @@ Los productos no se borran: se desactivan.
 - Las medidas de entrada son centímetros **enteros ≥ 1** (vienen de la dueña o de la IA); cero, negativos, decimales o NaN → error `INVALID_MEASURE` (aplica también a `per_m2`).
 - Conversión desde cm: pulgadas = cm / 2.54; metros = cm / 100. Para evitar float se compara en enteros (`cm × 100` contra `pulgadas × 254`; en tablas en cm, `cm` contra `cm`). Los toldos también se ingresan en cm (D-11).
 - Selección (P-16, confirmada por la dueña): se toma la **menor columna ≥ ancho** y la **menor fila ≥ alto**.
-- Si la medida supera el máximo de la tabla → error `MEASURE_OUT_OF_RANGE`; si la celda está vacía → `MEASURE_NOT_AVAILABLE`. La dueña puede entonces cargar un precio manual en la línea (queda marcado `manual_price`).
+- Si la medida supera el máximo de la tabla → error `MEASURE_OUT_OF_RANGE`; si la celda está vacía → `MEASURE_NOT_AVAILABLE`. El precio manual no está implementado: la columna `manual_price` existe, pero nada la usa.
 - **Ripple Fold** = precio de la tabla **Hotelero** de la misma colección **+ recargo %** configurable (tabla derivada: `derived_from` + `derived_markup_bp`).
 
 ## BR-03 Modelo `per_m2`

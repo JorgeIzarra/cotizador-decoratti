@@ -95,7 +95,7 @@ Con el método de la dueña (2026-12-30): P-16 sube a la siguiente medida, y si 
 ## 6. Skills, plugins y MCP de desarrollo
 | Skill | Uso | Configuración |
 |---|---|---|
-| Superpowers | Metodología: writing-plans → TDD → subagentes → code review → finishing-a-development-branch | El brainstorming ya se hizo; arrancar desde `specs/`. Orca manda sobre worktrees. |
+| Superpowers | Metodología: writing-plans → TDD → subagentes → code review → finishing-a-development-branch | Lo nuevo empieza con brainstorming y un spec aprobado; lo ya definido, desde `specs/`. Orca manda sobre worktrees. |
 | Impeccable | UX/UI: `init` (PRODUCT.md), `document` (DESIGN.md), `critique`, `audit`, `adapt`, `polish` | Instalada por proyecto para ambos agentes |
 | Ponytail | Mínimo código; `/ponytail-review` como segundo revisor | `lite`/`full`; nunca recorta pruebas, validación ni reglas |
 | Propias (5) | Ver D-31; viven en `.claude/skills/` | – |

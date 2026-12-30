@@ -2,7 +2,9 @@
 
 Pruebas de Jorge en <https://cotizador-decoratti.onrender.com> desde el 2026-12-13, con el texto de cada cotización pegado en **Nueva cotización → Pedido**. Clientes, teléfonos y direcciones son **ficticios**. Los montos no se anotan aquí (el repo es público).
 
-Cómo seguir: pegar el texto, «Interpretar pedido», revisar cada línea (modelo, accionamiento, motor, cenefa), «Aprobar líneas», escribir el cliente y «Guardar borrador». Anotar el resultado en la tabla del final.
+> Pausadas el 2026-12-30. Los 10 pedidos sirven también como base para probar la v2.
+
+Cómo se hacen: pegar el texto, «Interpretar pedido», revisar cada línea (modelo, accionamiento, motor, cenefa), «Aprobar líneas», escribir el cliente y «Guardar borrador». Anotar el resultado en la tabla del final.
 
 ## Las 10 cotizaciones de prueba
 
@@ -32,7 +34,7 @@ Qué esperar: en la 7, 210 × 240 cm y ~122 × 152 cm; en la 8, alto y medidas m
 | 2026-12-13 | — | ❌ → ✅ | Parpadeo sin estilos al cambiar de sección/filtro → hojas de estilo en el `<head>` (#91). |
 | — | 3–10 | Pendiente | |
 
-## Pendientes para la próxima sesión
+## Lo que quedó sin comprobar en la v1
 - Re-probar la #2 con el motor (después del deploy de #92) y seguir con la 3 a la 10.
 - Confirmar en Render → **Catálogo** que está el catálogo real (si los productos dicen «Demo», cargarlo con `catalog:import`, ver `docs/despliegue.md`).
 - Descargar un PDF en Render y revisar logo, encabezado y vendedora.

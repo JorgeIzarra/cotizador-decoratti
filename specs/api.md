@@ -13,6 +13,8 @@
 | GET | `/quotes/new` | Formulario: cliente + texto libre |
 | POST | `/quotes/new/extract` | Texto → líneas propuestas por la IA (fragmento htmx; si la IA falla, carga manual). Cambió en #22: antes `/quotes/extract` |
 | GET | `/quotes/new/line?n=` | Tarjeta de línea vacía para agregar a mano (fragmento htmx) |
+| POST | `/quotes/new/line/refresh` | Una tarjeta al cambiar el modelo o el accionamiento: devuelve las opciones de ese modelo, sin validar (fragmento htmx) |
+| POST | `/quotes/new/edit` | «Editar líneas»: devuelve lo aprobado a las tarjetas y lo vuelve a comprobar contra el catálogo (fragmento htmx) |
 | POST | `/quotes/new/review` | Líneas editadas → validación en el servidor y líneas aprobadas (fragmento htmx) |
 | POST | `/quotes/new/save` | `customerName` + `lines` (JSON de las líneas aprobadas) → crea el borrador y responde `HX-Redirect: /quotes/:id`; sin cliente o con una línea sin producto del catálogo, aviso y no crea nada |
 | GET/POST | `/quotes/:id` | Ver / editar borrador (cliente, vigencia, visitas extra y descuento adicional por línea con su máximo permitido), recalcular y guardar; las líneas se recalculan desde su `price_snapshot.input` |
@@ -75,7 +77,7 @@ Cambió en #15/#18: la importación de la lista digitalizada no tiene ruta web (
 | GET | `/api/quotes/:id` | `Quote` |
 | PATCH | `/api/quotes/:id` | `{ customer?, lines?, zoneId?, extraVisits?, sourceText?, validUntil? }` → `Quote`; solo `draft`, si no 409 `INVALID_STATE` |
 | POST | `/api/quotes/:id/status` | `{ status: "sent" \| "accepted" \| "rejected" }` → `Quote`; transición inválida → 409 `INVALID_STATE` |
-| POST | `/api/quotes/:id/requote` | solo `expired` → 201 `Quote` nueva con precios vigentes |
+| POST | `/api/quotes/:id/requote` | solo `expired` → 201 `Quote` nueva con precios vigentes. Sin botón en la web |
 
 No implementadas (estaban en el borrador): `POST /api/quotes/preview` (la vista previa sin guardar existe solo como herramienta MCP `calcular_cotizacion`, #28) y `GET /api/catalog` (los productos activos se consultan con `buscar_producto` o en `/catalog`, solo admin). [[PENDIENTE: agregarlas solo si las pide el bot de Telegram (#29)]]
 
@@ -115,9 +117,11 @@ type ExtractedLine = {
 };  // Sin precios ni descuentos: si el LLM los devuelve, se descartan (BR-15)
 
 type LineInput = {                   // lo que la dueña confirma y se envía al motor
-  productId: string; quantity: number; widthCm: number; heightCm: number;
-  motorId?: string; valance?: boolean; twoWay?: boolean; profileMeters?: number;
-  uninstall?: boolean; extraDiscountBp?: number; manualPriceCents?: number; room?: string;
+  productId: string; quantity?: number; widthCm?: number; heightCm?: number;
+  pieces?: Piece[];                  // per_m2: medidas de cada pieza
+  motorized?: boolean; valance?: boolean; twoWay?: boolean;
+  accessoryIds?: string[];           // motor, control, cargador… (solo los de precio fijo)
+  extraDiscountBp?: number;
 };
 
 type QuoteTotals = {
@@ -132,12 +136,12 @@ type QuoteTotals = {
 ```
 
 ## Errores
-`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "INVALID_MEASURE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "INVALID_QUANTITY" | "INVALID_DISCOUNT" | "ACCESSORY_NOT_APPLICABLE" | "MOTOR_REQUIRED" | "DISCOUNT_ABOVE_MAX" | "AMOUNT_OUT_OF_RANGE" | "AI_UNAVAILABLE" | "UNAUTHORIZED" | "FORBIDDEN", message, details? } }`
+`{ error: { code: "VALIDATION_ERROR" | "NOT_FOUND" | "INVALID_STATE" | "INVALID_MEASURE" | "MEASURE_OUT_OF_RANGE" | "MEASURE_NOT_AVAILABLE" | "INVALID_QUANTITY" | "INVALID_DISCOUNT" | "ACCESSORY_NOT_APPLICABLE" | "MOTOR_REQUIRED" | "DISCOUNT_ABOVE_MAX" | "AMOUNT_OUT_OF_RANGE" | "AI_UNAVAILABLE" | "UNAUTHORIZED" | "FORBIDDEN" | "PASSWORD_CHANGE_REQUIRED" | "PAYLOAD_TOO_LARGE" | "RATE_LIMITED" | "INTERNAL" (solo MCP), message, details? } }`
 
 ## Servidor MCP (`/mcp`, transporte HTTP streamable)
 | Herramienta | Entrada | Salida |
 |---|---|---|
-| `buscar_producto` | `{ query }` (1–200 caracteres) | `{ products: { id, name, category }[] }`: productos **activos** cuyo nombre aparece completo en `query` (mismo resolver que `/api/extract`) |
+| `buscar_producto` | `{ query }` (1–200 caracteres) | `{ products: { id, name, category, partial? }[] }`: productos **activos** cuyo nombre aparece completo en `query` (mismo resolver que `/api/extract`); sin coincidencia exacta, sugerencias con `partial: true`, que no se usan sin que la dueña confirme |
 | `calcular_cotizacion` | `{ lines: QuoteLineInput[] sin extraDiscountBp, zoneId?, extraVisits? }` | `QuoteTotals` (no guarda) |
 | `crear_borrador` | `{ customer, lines: QuoteLineInput[] sin extraDiscountBp, zoneId? }` | `{ quoteId, code, totals }`: `code` = número correlativo; `totals` = montos de la cotización (sin líneas); el usuario sale de la sesión. No acepta `extraVisits`: las visitas extra se agregan al editar el borrador en la app |
 | `listar_cotizaciones` | `{ status? }` | `{ quotes: QuoteSummary[] }` (las 50 más recientes) |

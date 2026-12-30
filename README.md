@@ -73,10 +73,11 @@ flowchart LR
 ## Funcionalidades
 - **Pedido en lenguaje natural → líneas estructuradas**, con campos faltantes o dudosos marcados y selector cuando el producto es ambiguo.
 - **Motor de precios** con los modelos reales de la lista: tabla ancho × alto (`grid`), precio por m² (`per_m2`) y precio fijo (`fixed`); accesorios (motor, cenefa, dos vías), instalación, recargo por zona, visitas adicionales e ITBMS.
-- **Cotizaciones** con número correlativo sin huecos, vigencia, estados (borrador → enviada → aceptada/rechazada; vencida por fecha) y re-cotización de una vencida con precios vigentes.
+- **Cotizaciones** con número correlativo sin huecos, vigencia, estados (borrador → enviada → aceptada/rechazada; vencida por fecha) y re-cotización de una vencida con precios vigentes (por ahora solo por la API).
 - **Historial** filtrable por estado y **detalle** con el total, el desglose y el descuento máximo permitido por línea.
 - **PDF** con logo, cliente, líneas, totales y términos y condiciones.
-- **Catálogo para el admin**: ver las tablas de precios, editar una celda o un precio y ajuste masivo ±X % con vista previa. Dos roles: `admin` y `staff`.
+- **Catálogo para el admin**: ver las tablas de precios, editar una celda o un precio y ajuste masivo ±X % con vista previa.
+- **Usuarios** (solo admin): crear cuentas con contraseña temporal, cambiar el rol y desactivar. Dos roles: `admin` y `staff`.
 - **Servidor MCP** con las 5 herramientas del núcleo.
 
 ### Reglas de negocio que el código hace cumplir
