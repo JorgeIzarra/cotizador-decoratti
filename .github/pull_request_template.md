@@ -1,7 +1,7 @@
 ## Resumen
 <!-- Qué cambia y por qué, en 2–3 líneas -->
 
-Closes #
+<!-- Closes #N, si hay issue -->
 
 ## Autoría
 - [ ] Humano (Jorge)
@@ -17,10 +17,9 @@ Closes #
 - [ ] Pruebas primero (TDD) y en verde (`bun run check`)
 - [ ] Sin secretos, precios/descuentos reales, datos de contacto del negocio ni datos de clientes (repo público)
 - [ ] Sin precios ni descuentos generados por IA
-- [ ] Entrada en `specs/ai-log.md`
 - [ ] CHANGELOG actualizado si cambia el comportamiento
 
-## Revisiones (dos comentarios según la tabla de `git-agent-workflow`; cada uno termina con `Veredicto: aprobado` o `Veredicto: requiere cambios`)
+## Revisión de otro agente (solo cambios delicados: precios, login, migraciones, datos privados)
 - [ ] Cumple el spec y los AC del issue
 - [ ] Las pruebas fallarían si el código estuviera mal
 - [ ] Dinero en centavos, redondeo al centavo (BR-10), descuentos con tope (BR-06)

@@ -20,7 +20,7 @@ La dueña **entrega la cotización durante la misma visita**, desde su teléfono
 ## Indicadores de éxito
 | Indicador | Antes | Meta | Cómo se mide |
 |---|---|---|---|
-| Tiempo hasta entregar la cotización | ~1 día | **< 10 min**, en la visita | Prueba con la dueña (día 7), cronometrada |
+| Tiempo hasta entregar la cotización | ~1 día | **< 10 min**, en la visita | Prueba con la dueña, cronometrada |
 | Cálculos manuales | Todos | **0** | Todo total sale del motor de precios (pruebas + casos dorados) |
 | Cotizaciones registradas | Sin historial | **100 %** consultables | Historial con estados |
 | Actualizar un precio (o una línea completa ±X %) | N/A | **< 1 min**, reflejado en cotizaciones nuevas | `AC-15`, `AC-16` + prueba con la dueña |
@@ -29,5 +29,5 @@ La dueña **entrega la cotización durante la misma visita**, desde su teléfono
 
 ## Alcance
 **Incluye:** catálogo administrable con la lista de precios real (tablas por medida, m², accesorios, política de descuentos), cotizaciones con vigencia y estados, generación con IA desde texto libre, PDF, web responsiva, despliegue, servidor MCP del núcleo.
-**Si da el tiempo:** bot de Telegram (prioridad alta tras el MVP). Estado al cierre: no implementado (#29, AC-31 ⬜); queda fuera de la entrega.
+**Más adelante:** bot de Telegram (#29, AC-31 ⬜), no implementado.
 **No incluye:** facturación, inventario, pagos en línea, WhatsApp Business, voz.

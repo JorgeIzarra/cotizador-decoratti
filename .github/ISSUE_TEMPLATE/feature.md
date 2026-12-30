@@ -1,6 +1,6 @@
 ---
 name: Funcionalidad / tarea
-about: Trabajo planificado del backlog
+about: Trabajo planificado
 labels: ''
 ---
 ## Contexto

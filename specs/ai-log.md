@@ -1,18 +1,6 @@
 # AI Development Log
 
-> Registro de cómo se usó la IA en cada fase. Lo mantienen los agentes (skill `ai-dev-log`) y lo revisa Jorge.
-> Una entrada por tarea/issue. Las métricas alimentan la lámina 5 de la presentación.
-
-## Resumen (actualizar al cierre)
-| Métrica | Valor |
-|---|---|
-| Issues cerrados por Claude Code / OpenCode / Copilot / humano | – / – / – / – |
-| PRs con revisión cruzada | – |
-| PRs con segunda revisión de Copilot | – |
-| % de PRs que pasaron CI al primer intento | – |
-| Errores de la IA atrapados por pruebas o revisión | – |
-| Costo aproximado (tokens / US$) | – |
-| Precisión de extracción (evals) por modelo | – |
+> Registro histórico de cómo se usó la IA para construir la v1.0.0. **Cerrado el 2026-12-30**: no se agregan entradas nuevas. Algunas entradas citan archivos que ya no están en el repo; siguen en el historial de Git.
 
 ## Entradas
 ### 2026-12-05 — Fase: descubrimiento y planificación

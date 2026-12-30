@@ -18,7 +18,7 @@
 
 La dueña de DECORATTI (persianas, cortinas, papel de protección solar y toldos) hoy mide en la visita y entrega la cotización **al día siguiente**. Con esta app la arma **durante la misma visita, desde el teléfono, en menos de 10 minutos**: dicta el pedido, la IA lo convierte en líneas, el sistema calcula los precios con el catálogo y ella revisa, guarda y envía el PDF por WhatsApp.
 
-Proyecto final de **Tópicos Especiales II** (UTP · FISC · 1GS-241 · II-2026), Jorge Izarra. Desarrollado con varios agentes de IA orquestados con Orca ([cómo](#cómo-se-construyó)).
+Proyecto personal de Jorge Izarra para un negocio real, desarrollado con varios agentes de IA ([cómo](#cómo-se-construyó)).
 
 > [!NOTE]
 > El repositorio es **público**: los precios, descuentos y datos de clientes que se ven aquí son **[DEMO]**. La lista de precios real vive fuera del repo ([ADR-0003](specs/adr/0003-repositorio-publico-datos-privados-fuera.md)).
@@ -65,7 +65,7 @@ flowchart LR
 - **Servidor MCP** (`POST /mcp`, HTTP streamable sin estado, detrás de la misma sesión): `buscar_producto`, `calcular_cotizacion`, `crear_borrador`, `listar_cotizaciones` y `obtener_pdf`. Llaman al mismo dominio que la web y rechazan precios y descuentos en la entrada (AC-30).
 - La extracción de la web usa el mismo resolver de catálogo que `buscar_producto`, directamente, sin pasar por MCP.
 - Detalle en [specs/architecture.md](specs/architecture.md) y [specs/api.md](specs/api.md).
-- Diagrama final en draw.io y comparación con la arquitectura original: [docs/arquitectura-comparacion.md](docs/arquitectura-comparacion.md).
+- Diagrama en draw.io: [docs/arquitectura.drawio](docs/arquitectura.drawio) ([PNG](docs/arquitectura.png)).
 
 ## Funcionalidades
 - **Pedido en lenguaje natural → líneas estructuradas**, con campos faltantes o dudosos marcados y selector cuando el producto es ambiguo.
@@ -137,21 +137,13 @@ El CI ([`.github/workflows/`](.github/workflows/)) corre lint, tipos, migracione
 Primera carga del catálogo real, comandos para PowerShell y prueba de la imagen en local: [docs/despliegue.md](docs/despliegue.md).
 
 ## Cómo se construyó
-Jorge dirigió; el código lo escribieron agentes de IA, cada uno en su rama y su worktree, orquestados con **Orca**, un IDE multiagente.
+Jorge dirige y decide; el código lo escriben agentes de IA, cada uno en su rama.
 
-- **Agentes y roles** ([AGENTS.md](AGENTS.md)): **Claude Code** como coordinador y en lo complejo (motor de precios, IA, MCP, integración), con workers en Orca; **OpenCode** (DeepSeek) en frontend, DevOps y documentación; **GitHub Copilot CLI** como segundo revisor; **Codex** como revisión automática en GitHub.
-- **Revisión cruzada**: cada PR lleva dos revisiones con veredicto de agentes distintos del autor (Claude ↔ OpenCode, más Copilot o un subagente revisor), CI obligatorio y merge solo con la aprobación de Jorge. Ramas `agent/<agente>/<rol>/<issue>-<slug>` y commits con trailers `Agent:`/`Model:` ([git-agent-workflow](.claude/skills/git-agent-workflow/SKILL.md)).
+- **Agentes** ([AGENTS.md](AGENTS.md)): **Claude Code** como principal, con apoyo de **OpenCode** (DeepSeek) y **GitHub Copilot CLI**, coordinados con **Orca**, un IDE multiagente.
+- **Flujo**: rama → PR → CI en verde → Jorge decide el merge. Los cambios delicados (precios, login, migraciones, datos privados) los revisa además otro agente. Los commits llevan trailers `Agent:`/`Model:` ([git-agent-workflow](.claude/skills/git-agent-workflow/SKILL.md)).
 - **Spec-driven**: primero el spec ([specs/](specs/)), luego la prueba en rojo, luego el código. Los criterios de aceptación tienen IDs (`AC-xx`) que aparecen en el nombre de cada prueba.
-- **Skills del proyecto** ([.claude/skills/](.claude/skills/)): `decoratti-pricing`, `git-agent-workflow`, `ai-dev-log`, `spec-first`, `llm-extraction` y `mcp-tool`; además Superpowers (planes, TDD, revisión), Impeccable (UX) y Ponytail (código mínimo).
-- **AI Development Log**: cada tarea queda registrada en [specs/ai-log.md](specs/ai-log.md) (qué se pidió, qué produjo, problemas de la IA, revisiones).
-
-Algunas cifras al 2026-12-11 (corte `783352e`; detalle y cómo reproducirlas en [docs/ai-log-resumen.md](docs/ai-log-resumen.md)):
-| | |
-|---|---|
-| PRs mergeados | 31 (23 de Claude, 4 de OpenCode, 4 de Dependabot) |
-| PRs con revisión de un agente | 30 de 31; 13 pidieron correcciones antes del merge |
-| Commits de prueba (`test(...)`) | 46, 29 de ellos marcados «rojo» antes del código |
-| Cobertura del motor de precios | 100 % (se exige ≥ 95 %) |
+- **Skills del proyecto** ([.claude/skills/](.claude/skills/)): `decoratti-pricing`, `git-agent-workflow`, `spec-first`, `llm-extraction` y `mcp-tool`; además Superpowers (planes, TDD, revisión), Impeccable (UX) y Ponytail (código mínimo).
+- **Historial**: [specs/ai-log.md](specs/ai-log.md) registra tarea por tarea cómo se construyó la v1.0.0 y qué problemas tuvo la IA.
 
 Decisiones de arquitectura (ADR):
 [0001 TypeScript en lugar de Rust](specs/adr/0001-typescript-en-lugar-de-rust.md) ·
@@ -175,23 +167,23 @@ e2e/           pruebas Playwright
 tests/evals/   casos de las evals de IA
 scripts/       evals y utilidades
 specs/         spec del proyecto, ADRs y AI log
-docs/          resúmenes, evals, auditoría UX, capturas y material original del curso
+docs/          arranque, despliegue, evals, auditoría UX y capturas
 ```
 
 ## Documentación
 | Documento | Contenido |
 |---|---|
-| [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md) | Decisiones, pendientes y plan (fuente de verdad) |
+| [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md) | Decisiones y pendientes (fuente de verdad) |
 | [specs/outcome.md](specs/outcome.md) | Problema, resultado e indicadores |
-| [specs/architecture.md](specs/architecture.md) | Arquitectura original vs. final |
+| [specs/architecture.md](specs/architecture.md) | Arquitectura y componentes |
 | [specs/business-rules.md](specs/business-rules.md) | Reglas del motor de precios |
 | [specs/api.md](specs/api.md) | Rutas y herramientas MCP |
 | [specs/data-model.md](specs/data-model.md) | Modelo de datos |
 | [specs/acceptance-criteria.md](specs/acceptance-criteria.md) | Criterios de aceptación con IDs |
-| [specs/ai-log.md](specs/ai-log.md) · [docs/ai-log-resumen.md](docs/ai-log-resumen.md) | AI Development Log y sus métricas |
+| [specs/ai-log.md](specs/ai-log.md) | Historial de cómo se construyó la v1.0.0 con IA |
 | [docs/evals/2026-12-11.md](docs/evals/2026-12-11.md) | Comparación de modelos para la extracción |
-| [docs/ux/auditoria-front.md](docs/ux/auditoria-front.md) | Auditoría de UX previa a la demo |
+| [docs/ux/auditoria-front.md](docs/ux/auditoria-front.md) | Auditoría de UX (diciembre de 2026) |
+| [docs/SETUP.md](docs/SETUP.md) | Entorno de desarrollo: datos privados, key y agentes |
 | [docs/despliegue.md](docs/despliegue.md) | Despliegue en Render y carga de datos |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de cambios |
-| [AGENTS.md](AGENTS.md) | Reglas y roles de los agentes |
-| [docs/original/](docs/original/) | Guía del curso, propuesta y arquitectura original |
+| [AGENTS.md](AGENTS.md) | Reglas para los agentes |

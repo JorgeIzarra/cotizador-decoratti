@@ -1,6 +1,6 @@
 # Reglas de negocio — v2 (basadas en la lista de precios de dic. 2026)
 
-> Fuente: lista de precios interna y cotizaciones reales de DECORATTI (estructura en `CONTEXTO_PROYECTO.md` §11).
+> Fuente: lista de precios interna y cotizaciones reales de DECORATTI (estructura en `CONTEXTO_PROYECTO.md` §8).
 > **Repo público:** todos los montos y porcentajes de este documento son **[DEMO]** o ejemplos. Los valores reales viven en el catálogo privado (`PRIVATE_DATA_DIR`) y en la BD de producción. **Nunca copies valores reales aquí.**
 > `[[P-xx]]` = pendiente de confirmar con la dueña (tabla §8 del contexto). Mientras tanto se implementa la opción indicada como **provisional** y se deja configurable.
 > **Todo el dinero en centavos enteros. Todos los porcentajes en puntos básicos (1 % = 100 bp).**
