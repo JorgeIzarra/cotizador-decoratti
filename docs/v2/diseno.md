@@ -68,7 +68,7 @@ Como el PDF no lleva medidas, un error de medida no se ve ahí. Por eso el resum
 ## Datos
 - **Clientes** como entidad propia, con todas sus cotizaciones. Cada cotización guarda además una copia congelada de los datos del cliente: corregir un teléfono no altera un PDF ya entregado.
 - **Versiones de cotización:** un borrador se edita libremente. Desde que se entrega el PDF, cada corrección crea una versión nueva y la anterior no se modifica.
-- **Numeración** correlativa con el formato `COT-0001`; el número inicial está por confirmar.
+- **Numeración** correlativa con el formato `COT-0001`, desde el número 1 (confirmado por Jorge, 2026-12-30).
 
 ## Panel
 - **Secciones:** inicio, cotizaciones, clientes, productos y precios, ajustes.
@@ -122,7 +122,6 @@ Cada una tiene su spec aprobado antes de programar. Antes de la primera se pone 
 - Si sigue habiendo un descuento máximo y si aplica al descuento especial.
 - Precio definitivo de la cenefa metálica y de las visitas adicionales; recargos por zona.
 - Cómo se cotiza el Shutter Box, que no tiene lista.
-- Número con el que empieza la numeración.
 - Cómo identifica cada tela en sus catálogos físicos.
 - Si las maquetas del panel le resultan claras y si los plazos de seguimiento le sirven.
 
