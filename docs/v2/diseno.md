@@ -84,8 +84,8 @@ Azure for Students: contenedor en Container Apps y PostgreSQL administrado. Ries
 - La oferta está orientada a aprender y demostrar → la app usa Docker y PostgreSQL normales para poder mudarse.
 
 ## Etapas
-Cada una tiene su spec aprobado antes de programar.
-1. **Motor y clientes.** La app cotiza igual que la dueña. Incluye las mejoras de QA de Jorge.
+Cada una tiene su spec aprobado antes de programar. Antes de la primera se pone en marcha el [proceso de QA](../qa.md).
+1. **Motor y clientes.** La app cotiza igual que la dueña.
 2. **Claude.** Prueba de conexión, clave, crear, corregir, versiones y PDF nuevo.
 3. **Azure.** Publicación, respaldos y unos días cotizando en paralelo con el método actual.
 4. **Panel en React.** Maquetas, pantallas nuevas y retiro de las actuales.
@@ -105,6 +105,5 @@ Cada una tiene su spec aprobado antes de programar.
 - Cómo identifica cada tela en sus catálogos físicos.
 
 **Con Jorge**
-- Mejoras de QA que tiene anotadas.
 - Bot de Telegram (#29): en pausa, porque Claude cubre ese uso.
 - Interpretación con IA dentro de la app: se decide al diseñar el panel.
