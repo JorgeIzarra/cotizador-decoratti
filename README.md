@@ -179,6 +179,7 @@ docs/          versiones, diseño de la v2, arranque, despliegue, evals y prueba
 | [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md) | Decisiones y pendientes (fuente de verdad) |
 | [docs/versiones.md](docs/versiones.md) | Qué hace cada versión y dónde está documentada |
 | [docs/v2/diseno.md](docs/v2/diseno.md) | Diseño de la v2 |
+| [docs/qa.md](docs/qa.md) | Proceso de QA (por poner en marcha) |
 | [specs/outcome.md](specs/outcome.md) | Problema, resultado e indicadores |
 | [specs/architecture.md](specs/architecture.md) | Arquitectura y componentes |
 | [specs/business-rules.md](specs/business-rules.md) | Reglas del motor de precios |
