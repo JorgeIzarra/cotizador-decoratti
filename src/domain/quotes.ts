@@ -29,3 +29,5 @@ export function dateEs(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
   return `${d} ${MONTHS[(m as number) - 1]} ${y}`;
 }
+
+export const pruebaAny = (x: any) => x;
