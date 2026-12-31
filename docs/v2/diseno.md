@@ -74,7 +74,28 @@ Como el PDF no lleva medidas, un error de medida no se ve ahí. Por eso el resum
 - **Secciones:** inicio, cotizaciones, clientes, productos y precios, ajustes.
 - **Estilo:** herramienta precisa y moderna: limpia, rápida y con los números como protagonistas. Sin fotos de telas, porque la dueña enseña sus catálogos físicos. Se conservan la letra grande, el contraste y los botones amplios.
 - **Tecnología:** Vite, React y TypeScript; Hono queda como API. Se puede instalar como ícono en el teléfono.
-- Se diseña con maquetas aprobadas antes de programar.
+- **Maquetas:** Jorge eligió la dirección el 2026-12-30, con una maqueta interactiva de datos inventados. Falta probarla con la dueña antes de la etapa 4.
+
+### Distribución
+- **Computadora:** tres columnas a la vista: menú, lista y detalle. Al elegir algo en la lista cambia solo el detalle.
+- **Teléfono:** una columna con menú inferior. La lista abre el detalle y «volver» regresa a la sección de origen.
+- Franja de color con el nombre y el monto arriba de cada detalle; el resto, blanco y con líneas finas.
+
+### Pantallas
+| Pantalla | Qué resuelve |
+|---|---|
+| **Inicio** | Dar seguimiento: cotizaciones por vencer, sin respuesta y borradores, primero lo más urgente. En el teléfono van agrupadas |
+| **Cotizaciones** | Buscar por cliente, número o lugar y filtrar por estado |
+| **Detalle** | Mensaje sugerido para el cliente, compartir el PDF, marcar la respuesta, líneas con medidas y versiones |
+| **Clientes** | Datos, todas sus cotizaciones y cuánto ha aceptado |
+| **Productos y precios** | Escribir una medida, ver el precio que le toca y corregirlo. En la computadora, además, la tabla completa. Subir o bajar una tabla en un porcentaje, con un ejemplo antes de aplicarlo |
+| **Cotizar a mano** | Agregar productos con el total a la vista. También termina los borradores |
+| **Ajustes** | Conexión con Claude, plazos de seguimiento, datos del PDF, usuarios y cuenta |
+
+- **Filtro de estado:** en el teléfono, cuatro botones con su cantidad: Todas, En curso (borrador y enviada), Aceptadas y Perdidas (rechazada y vencida). En la computadora, un selector con cada estado por separado y su cantidad.
+- **Respuesta del cliente:** la marca la dueña; la app no lee WhatsApp. «Recordar en 3 días» la quita de Inicio hasta entonces.
+- **Plazos de seguimiento** *(propuesta)*: avisar 7 días antes de vencer y 7 días después de enviar sin respuesta. Se cambian en Ajustes.
+- Los cambios de precio valen para cotizaciones nuevas y se pueden deshacer.
 
 ## Alojamiento
 Azure for Students: contenedor en Container Apps y PostgreSQL administrado. Riesgos aceptados y cómo se cuidan:
@@ -103,6 +124,7 @@ Cada una tiene su spec aprobado antes de programar. Antes de la primera se pone 
 - Cómo se cotiza el Shutter Box, que no tiene lista.
 - Número con el que empieza la numeración.
 - Cómo identifica cada tela en sus catálogos físicos.
+- Si las maquetas del panel le resultan claras y si los plazos de seguimiento le sirven.
 
 **Con Jorge**
 - Bot de Telegram (#29): en pausa, porque Claude cubre ese uso.
