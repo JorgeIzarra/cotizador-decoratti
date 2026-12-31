@@ -52,7 +52,7 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
 
   // 3. Revisar las líneas propuestas: medidas en cm y producto resuelto del catálogo DEMO.
   await expect(page.getByRole("heading", { name: "Líneas propuestas" })).toBeVisible();
-  await expect(page.getByLabel("Producto")).toHaveValue("Roller Línea Demo");
+  await expect(page.getByLabel("Producto")).toHaveValue("ROTO A PROPÓSITO");
   await expect(page.getByLabel("Cantidad", { exact: true })).toHaveValue("1");
   await expect(page.getByLabel("Ancho (cm)")).toHaveValue("127");
   await expect(page.getByLabel("Alto (cm)")).toHaveValue("152");

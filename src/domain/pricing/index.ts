@@ -356,3 +356,12 @@ export function quoteTotals(
     totalCents: subtotalCents + itbms,
   };
 }
+
+export const pruebaA = (a: number): number => {
+  const b = a + 1;
+  return b * 2;
+};
+export const pruebaB = (a: number): number => {
+  const b = a - 1;
+  return b * 3;
+};
