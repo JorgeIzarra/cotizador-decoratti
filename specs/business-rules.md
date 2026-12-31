@@ -134,7 +134,7 @@ draft / sent → expired (automático por fecha)
 Solo `draft` es editable. `accepted`, `rejected` y `expired` son finales.
 
 ## BR-13 Numeración
-Correlativa, entera, sin huecos por cotización emitida, continuando la de la dueña. Inicial configurable (provisional **3056**, [[P-22]]: falta confirmar el número; la vendedora ya está resuelta).
+Correlativa, entera, sin huecos por cotización emitida, continuando la de la dueña. Inicial configurable (hoy **3056**; la v2 empieza en 1, D-43).
 El número se asigna al **crear el borrador**: se toma y avanza `settings.next_quote_number` con bloqueo de fila en la misma transacción que la cotización y sus líneas (sin `SEQUENCE`, que deja huecos al deshacer). Una creación rechazada no consume número. Sin ese ajuste la creación falla (correr `bun run db:seed`).
 
 ## BR-14 Documento (PDF)
