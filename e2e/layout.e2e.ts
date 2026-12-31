@@ -1,5 +1,6 @@
-import { expect, type Page, test } from "@playwright/test";
+import { expect, type Page, type TestInfo, test } from "@playwright/test";
 import { loadCredentials } from "./credentials";
+import { capture } from "./evidence";
 
 // Auditoría UX (PR 1): nada se desborda a lo ancho y los campos en pareja no se montan.
 // clientWidth y no innerWidth: en emulación móvil innerWidth crece con el desborde.
@@ -11,11 +12,12 @@ const noHorizontalOverflow = async (page: Page) => {
   expect(scroll).toBeLessThanOrEqual(width);
 };
 
-const login = async (page: Page) => {
+const login = async (page: Page, testInfo: TestInfo) => {
   const { email, password } = loadCredentials();
   await page.goto("/login");
   await expect(page.getByRole("heading", { name: "Iniciar sesión", level: 1 })).toBeVisible();
   await noHorizontalOverflow(page);
+  await capture(page, testInfo, "1-inicio-sesion");
   await page.getByLabel("Correo").fill(email);
   await page.getByLabel("Contraseña").fill(password);
   await page.getByRole("button", { name: "Entrar" }).click();
@@ -25,11 +27,12 @@ const login = async (page: Page) => {
 test("login, catálogo y detalle sin desborde; «Vigente hasta» y «Visitas extra» lado a lado sin montarse", async ({
   page,
 }, testInfo) => {
-  await login(page);
+  await login(page, testInfo);
 
   await page.goto("/catalog");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await noHorizontalOverflow(page);
+  await capture(page, testInfo, "6-catalogo");
 
   await page.goto("/quotes/new");
   await page.getByLabel("Pedido").fill("1 roller demo de 1.27 x 1.52 para la sala");

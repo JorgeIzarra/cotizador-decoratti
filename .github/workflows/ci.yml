@@ -41,6 +41,9 @@ jobs:
       - name: Pruebas + cobertura
         if: hashFiles('package.json') != ''
         run: bun test --coverage
+      - name: Cobertura mínima del motor de precios (95 %)
+        if: hashFiles('package.json') != ''
+        run: bun run coverage:pricing
       - name: Build
         if: hashFiles('package.json') != ''
         run: if grep -q '"build"' package.json; then bun run build; fi

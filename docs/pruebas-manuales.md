@@ -2,7 +2,7 @@
 
 Pruebas de Jorge en <https://cotizador-decoratti.onrender.com> desde el 2026-12-13, con el texto de cada cotización pegado en **Nueva cotización → Pedido**. Clientes, teléfonos y direcciones son **ficticios**. Los montos no se anotan aquí (el repo es público).
 
-> Pausadas el 2026-12-30. Los 10 pedidos sirven también como base para probar la v2.
+> **Historial.** Pausadas el 2026-12-30; los fallos nuevos van a issues ([proceso de QA](qa.md#6-registro-de-fallos)). Los 10 pedidos sirven también como base para probar la v2.
 
 Cómo se hacen: pegar el texto, «Interpretar pedido», revisar cada línea (modelo, accionamiento, motor, cenefa), «Aprobar líneas», escribir el cliente y «Guardar borrador». Anotar el resultado en la tabla del final.
 

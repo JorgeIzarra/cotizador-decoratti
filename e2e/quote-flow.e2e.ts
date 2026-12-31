@@ -1,5 +1,7 @@
+import { writeFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { loadCredentials } from "./credentials";
+import { capture, evidencePath } from "./evidence";
 
 // La CSP (script-src/style-src 'self', sin eval) no debe bloquear nada del flujo.
 let cspViolations: string[] = [];
@@ -45,6 +47,7 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
     .click();
   await expect(page.getByRole("heading", { name: "Nueva cotización", level: 1 })).toBeVisible();
   await page.getByLabel("Pedido").fill("1 roller demo de 1.27 x 1.52 para la sala");
+  await capture(page, testInfo, "3-nueva-cotizacion");
   await page.getByRole("button", { name: "Interpretar pedido" }).click();
 
   // 3. Revisar las líneas propuestas: medidas en cm y producto resuelto del catálogo DEMO.
@@ -59,6 +62,7 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
   await page.getByLabel("Accionamiento").selectOption({ label: "Manual" });
   await expect(page.getByLabel("Motor", { exact: true })).toBeHidden();
   await page.getByLabel("Ambiente").fill("Sala E2E");
+  await capture(page, testInfo, "4-revision-lineas");
 
   // 4. Aprobar las líneas y guardar el borrador.
   await page.getByRole("button", { name: "Aprobar líneas" }).click();
@@ -92,6 +96,7 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
   await expect(page.getByLabel("Descuento adicional (%)")).toHaveValue("5");
   await expect(page.getByText("$59.96", { exact: true })).toBeVisible();
   await expect(page.getByText("$62.27", { exact: true })).toHaveCount(0);
+  await capture(page, testInfo, "5-detalle");
 
   // 6. Cambio de estado: borrador → enviada → aceptada (BR-12).
   await page.getByRole("button", { name: "Marcar como enviada" }).click();
@@ -103,6 +108,8 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
 
   // 7. Historial filtrable por estado (AC-22).
   await page.goto("/");
+  // En local la lista acumula las cotizaciones de corridas anteriores: solo lo visible.
+  await capture(page, testInfo, "2-lista", false);
   await page.getByRole("link", { name: "Aceptadas" }).click();
   await expect(page).toHaveURL(/status=accepted/);
   const row = page.getByRole("listitem").filter({ hasText: customer });
@@ -114,6 +121,7 @@ test("AC-28: texto → revisar → aprobar → PDF en el viewport del proyecto",
   expect(pdf.status()).toBe(200);
   expect(pdf.headers()["content-type"]).toContain("application/pdf");
   expect((await pdf.body()).subarray(0, 4).toString()).toBe("%PDF");
+  writeFileSync(evidencePath(testInfo, "7-cotizacion.pdf"), await pdf.body());
 
   await page.goto(`/quotes/${quoteId}`);
   const download = page.waitForEvent("download");

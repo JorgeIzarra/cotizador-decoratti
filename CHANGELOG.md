@@ -4,7 +4,7 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). V
 ## [Unreleased]
 ### Documentación
 - Diseño de la v2: distribución, pantallas y filtros del panel, según las maquetas elegidas por Jorge.
-- Proceso de QA (`docs/qa.md`), por poner en marcha antes de la etapa 1 de la v2.
+- Proceso de QA (`docs/qa.md`) en marcha: el linter bloquea `any` y más de 4 parámetros, el CI exige 95 % de cobertura del motor, las E2E guardan capturas y PDF, y todo PR con código lo revisa otro agente.
 - Diseño de la v2 (`docs/v2/diseno.md`) y guía de versiones (`docs/versiones.md`). Los specs indican que describen la v1.x; `CONTEXTO_PROYECTO.md` marca qué decisiones cambian y qué preguntas ya respondió la dueña.
 - Revisión de toda la documentación contra el código: rutas, tipos y errores de la API, precio manual (no existe), estado de los criterios de aceptación, navegación de escritorio y skills.
 ### Eliminado
