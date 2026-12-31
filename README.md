@@ -23,6 +23,9 @@ Proyecto personal de Jorge Izarra para un negocio real, desarrollado con varios 
 > [!NOTE]
 > El repositorio es **público**: los precios, descuentos y datos de clientes que se ven aquí son **[DEMO]**. La lista de precios real vive fuera del repo ([ADR-0003](specs/adr/0003-repositorio-publico-datos-privados-fuera.md)).
 
+> [!IMPORTANT]
+> Este README describe la **v1.x**, lo que hay hoy. La **v2** está en diseño: la dueña cotizará chateando con Claude y tendrá un panel nuevo. Ver [versiones](docs/versiones.md) y [diseño](docs/v2/diseno.md).
+
 ## Capturas
 Teléfono a 390 px, catálogo [DEMO] y cotizaciones de `bun run db:demo-quotes`.
 
@@ -65,15 +68,15 @@ flowchart LR
 - **Servidor MCP** (`POST /mcp`, HTTP streamable sin estado, detrás de la misma sesión): `buscar_producto`, `calcular_cotizacion`, `crear_borrador`, `listar_cotizaciones` y `obtener_pdf`. Llaman al mismo dominio que la web y rechazan precios y descuentos en la entrada (AC-30).
 - La extracción de la web usa el mismo resolver de catálogo que `buscar_producto`, directamente, sin pasar por MCP.
 - Detalle en [specs/architecture.md](specs/architecture.md) y [specs/api.md](specs/api.md).
-- Diagrama en draw.io: [docs/arquitectura.drawio](docs/arquitectura.drawio) ([PNG](docs/arquitectura.png)).
 
 ## Funcionalidades
 - **Pedido en lenguaje natural → líneas estructuradas**, con campos faltantes o dudosos marcados y selector cuando el producto es ambiguo.
 - **Motor de precios** con los modelos reales de la lista: tabla ancho × alto (`grid`), precio por m² (`per_m2`) y precio fijo (`fixed`); accesorios (motor, cenefa, dos vías), instalación, recargo por zona, visitas adicionales e ITBMS.
-- **Cotizaciones** con número correlativo sin huecos, vigencia, estados (borrador → enviada → aceptada/rechazada; vencida por fecha) y re-cotización de una vencida con precios vigentes.
+- **Cotizaciones** con número correlativo sin huecos, vigencia, estados (borrador → enviada → aceptada/rechazada; vencida por fecha) y re-cotización de una vencida con precios vigentes (por ahora solo por la API).
 - **Historial** filtrable por estado y **detalle** con el total, el desglose y el descuento máximo permitido por línea.
 - **PDF** con logo, cliente, líneas, totales y términos y condiciones.
-- **Catálogo para el admin**: ver las tablas de precios, editar una celda o un precio y ajuste masivo ±X % con vista previa. Dos roles: `admin` y `staff`.
+- **Catálogo para el admin**: ver las tablas de precios, editar una celda o un precio y ajuste masivo ±X % con vista previa.
+- **Usuarios** (solo admin): crear cuentas con contraseña temporal, cambiar el rol y desactivar. Dos roles: `admin` y `staff`.
 - **Servidor MCP** con las 5 herramientas del núcleo.
 
 ### Reglas de negocio que el código hace cumplir
@@ -143,7 +146,7 @@ Jorge dirige y decide; el código lo escriben agentes de IA, cada uno en su rama
 - **Flujo**: rama → PR → CI en verde → Jorge decide el merge. Los cambios delicados (precios, login, migraciones, datos privados) los revisa además otro agente. Los commits llevan trailers `Agent:`/`Model:` ([git-agent-workflow](.claude/skills/git-agent-workflow/SKILL.md)).
 - **Spec-driven**: primero el spec ([specs/](specs/)), luego la prueba en rojo, luego el código. Los criterios de aceptación tienen IDs (`AC-xx`) que aparecen en el nombre de cada prueba.
 - **Skills del proyecto** ([.claude/skills/](.claude/skills/)): `decoratti-pricing`, `git-agent-workflow`, `spec-first`, `llm-extraction` y `mcp-tool`; además Superpowers (planes, TDD, revisión), Impeccable (UX) y Ponytail (código mínimo).
-- **Historial**: [specs/ai-log.md](specs/ai-log.md) registra tarea por tarea cómo se construyó la v1.0.0 y qué problemas tuvo la IA.
+- **Historial**: la bitácora de cómo se construyó la v1.0.0 con IA está en su etiqueta: [ai-log.md](https://github.com/JorgeIzarra/cotizador-decoratti/blob/v1.0.0/specs/ai-log.md).
 
 Decisiones de arquitectura (ADR):
 [0001 TypeScript en lugar de Rust](specs/adr/0001-typescript-en-lugar-de-rust.md) ·
@@ -166,23 +169,23 @@ data/          catálogo [DEMO]
 e2e/           pruebas Playwright
 tests/evals/   casos de las evals de IA
 scripts/       evals y utilidades
-specs/         spec del proyecto, ADRs y AI log
-docs/          arranque, despliegue, evals, auditoría UX y capturas
+specs/         spec del proyecto y ADRs
+docs/          versiones, diseño de la v2, arranque, despliegue, evals y pruebas manuales
 ```
 
 ## Documentación
 | Documento | Contenido |
 |---|---|
 | [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md) | Decisiones y pendientes (fuente de verdad) |
+| [docs/versiones.md](docs/versiones.md) | Qué hace cada versión y dónde está documentada |
+| [docs/v2/diseno.md](docs/v2/diseno.md) | Diseño de la v2 |
 | [specs/outcome.md](specs/outcome.md) | Problema, resultado e indicadores |
 | [specs/architecture.md](specs/architecture.md) | Arquitectura y componentes |
 | [specs/business-rules.md](specs/business-rules.md) | Reglas del motor de precios |
 | [specs/api.md](specs/api.md) | Rutas y herramientas MCP |
 | [specs/data-model.md](specs/data-model.md) | Modelo de datos |
 | [specs/acceptance-criteria.md](specs/acceptance-criteria.md) | Criterios de aceptación con IDs |
-| [specs/ai-log.md](specs/ai-log.md) | Historial de cómo se construyó la v1.0.0 con IA |
 | [docs/evals/2026-12-11.md](docs/evals/2026-12-11.md) | Comparación de modelos para la extracción |
-| [docs/ux/auditoria-front.md](docs/ux/auditoria-front.md) | Auditoría de UX (diciembre de 2026) |
 | [docs/SETUP.md](docs/SETUP.md) | Entorno de desarrollo: datos privados, key y agentes |
 | [docs/despliegue.md](docs/despliegue.md) | Despliegue en Render y carga de datos |
 | [CHANGELOG.md](CHANGELOG.md) | Historial de cambios |

@@ -10,7 +10,7 @@ Lee `specs/business-rules.md` (BR-01 a BR-15). Es la única fuente de las fórmu
 ## Reglas de implementación
 - El motor vive en `src/domain/pricing/` y es **puro**: recibe líneas + catálogo/ajustes, devuelve totales. Sin BD, red, fecha actual ni `Math.random`.
 - **Tres modelos** (BR-02 a BR-04): `grid` (tabla ancho × alto en pulgadas o metros), `per_m2` (con área mínima) y `fixed` (accesorios: cenefa por tramo de ancho, motores, controles, perfiles por ml, riel dos vías, bastones). Servicios de instalación según BR-05.
-- Búsqueda en tabla: compara en enteros (`cm * 100` contra `pulgadas * 254`); menor columna/fila ≥ medida (provisional P-16); fuera de rango o celda null → errores `MEASURE_OUT_OF_RANGE` / `MEASURE_NOT_AVAILABLE`. Ripple Fold = Hotelero + recargo % del catálogo.
+- Búsqueda en tabla: compara en enteros (`cm * 100` contra `pulgadas * 254`); menor columna/fila ≥ medida (P-16, confirmada); fuera de rango o celda null → errores `MEASURE_OUT_OF_RANGE` / `MEASURE_NOT_AVAILABLE`. Ripple Fold = Hotelero + recargo % del catálogo.
 - Descuentos (BR-06): neto = lista × (1 − estándar) por componente; adicional por línea sobre el neto; **tope** = máximo del grupo (fórmula en BR-06); superar → `DISCOUNT_ABOVE_MAX`. Servicios sin descuento.
 - Dinero en **centavos enteros**, porcentajes en **puntos básicos**. Prohibido `parseFloat` sobre montos y `toFixed` para calcular.
 - Redondeo **al centavo, half-up** (BR-10) en cada componente neto, en el descuento adicional y en el ITBMS. Nunca al dólar.

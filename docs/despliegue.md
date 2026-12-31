@@ -4,7 +4,7 @@
 
 El repo trae `Dockerfile`, `.dockerignore` y `render.yaml` (Blueprint). El plan gratuito (D-25) crea:
 - `cotizador-decoratti`: web service Docker. `autoDeployTrigger: checksPass` despliega `main` solo si el CI de GitHub está en verde; el healthcheck es `GET /health`.
-- `cotizador-decoratti-db`: PostgreSQL 16 gratis (1 GB). La instancia gratuita **vence a los 30 días**: créala cerca del día de la demo.
+- `cotizador-decoratti-db`: PostgreSQL 16 gratis (1 GB). La instancia gratuita **vence a los 30 días** de crearla; después hay que crear otra y repetir la primera carga.
 
 Las migraciones se aplican al arrancar (`docker-entrypoint.sh` ejecuta `bun src/db/migrate.ts`): el plan gratuito no tiene pre-deploy command. La app corre con `bun src/index.ts` y `node_modules` de producción, sin bundle (ADR-0004: PDFKit lee datos de sus dependencias en ejecución).
 

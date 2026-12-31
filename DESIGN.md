@@ -92,6 +92,8 @@ components:
 
 # Design System: Cotizador DECORATTI
 
+> Describe la interfaz de la v1.x. El panel de la v2 tendrá su propio estilo y este documento se reescribirá con él ([diseño](docs/v2/diseno.md)).
+
 ## Overview
 
 **Creative North Star: "La cinta métrica al sol"**
@@ -104,7 +106,7 @@ El sistema rechaza el dashboard SaaS genérico, la plantilla cream/beige con ser
 - Blanco puro de pared y bordes finos en lugar de sombras.
 - Un solo acento saturado (celeste profundo) para la acción primaria y la sección activa.
 - Toda la gama sale de los tres colores del logo: tinta `#4a463b`, beige `#d0cdbc` y celeste `#b2dce8`.
-- Navegación inferior en la zona del pulgar en el teléfono; barra superior en escritorio.
+- Navegación inferior en la zona del pulgar en el teléfono; barra lateral en escritorio.
 - Tipografía del sistema, grande y de alto contraste; cero webfonts.
 - Vacíos que enseñan el siguiente paso, no que se disculpan.
 
@@ -202,7 +204,7 @@ Sistema plano: la profundidad se comunica con superficies tintadas y bordes de 1
 
 ### Navigation
 - **Mobile:** barra inferior fija de tres destinos (Cotizaciones, Nueva, Catálogo), 56 px por objetivo y zona segura del teléfono. "Nueva" es la acción primaria rellena; la sección activa lleva celeste lavado.
-- **Desktop:** las mismas tres entradas pasan a la barra superior; "Nueva" conserva el relleno primario.
+- **Desktop:** las mismas tres entradas pasan a una barra lateral fija, con Cuenta y Cerrar sesión al pie; "Nueva" conserva el relleno primario.
 - **State:** `aria-current="page"` en la sección activa, icono acompañado siempre de texto y foco visible.
 
 ### Empty States

@@ -1,5 +1,6 @@
-# Modelo de datos — v2
+# Modelo de datos
 
+> Describe lo que `main` hace **hoy** (v1.x). Los cambios de la v2 están en [`docs/v2/diseno.md`](../docs/v2/diseno.md) y pasan aquí cuando se construyen.
 > Fuente definitiva: el esquema Drizzle en `src/db/schema.ts`; este documento se actualiza con cada migración.
 > Dinero en **centavos** (`integer`), medidas en **cm**/**cm²** (`integer`), porcentajes en **puntos básicos** (`integer`, 1 % = 100).
 

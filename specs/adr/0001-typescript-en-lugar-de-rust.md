@@ -19,4 +19,4 @@ Bun + TypeScript estricto + Hono + htmx + PostgreSQL/Drizzle + Zod + SDK MCP TS 
 - (+) Un solo lenguaje para web, IA, MCP y bot.
 - (−) Se pierde el objetivo personal de aprender Rust en este proyecto.
 - (−) Menor garantía de tipos que Rust; se compensa con `strict`, Zod y pruebas de propiedades.
-- Se mantiene PostgreSQL de la arquitectura original (ver R-15 en `CONTEXTO_PROYECTO.md`).
+- Se mantiene PostgreSQL de la arquitectura original.
