@@ -1,6 +1,6 @@
 # Proceso de QA
 
-- **Estado:** diseño aprobado por Jorge el 2026-12-30; este documento espera su revisión. Hasta completar la [puesta en marcha](#puesta-en-marcha) mandan las reglas actuales de `AGENTS.md`.
+- **Estado:** vigente. Aprobado por Jorge y puesto en marcha el 2026-12-30, con la [primera exploración](https://github.com/JorgeIzarra/cotizador-decoratti/issues?q=is%3Aissue+label%3Abug) en issues.
 - **Alcance:** cómo se comprueba un cambio, desde la idea hasta después del merge. Vale para la v1.x y la v2.
 
 ## Por qué
@@ -23,7 +23,7 @@ Las pruebas, los workflows y las dependencias cuentan como código. Un cambio qu
 - Una pantalla nueva empieza por una maqueta aprobada por Jorge.
 
 ## 2. Código y revisión
-**El linter bloquea** `any` y las funciones con más de 4 parámetros. Hoy no hay ningún caso.
+**El linter bloquea** `any` y las funciones con más de 4 parámetros. Son errores en `biome.json`.
 
 Las funciones demasiado complejas no bloquean. Las del motor y las cotizaciones se simplifican cuando la etapa 1 las toque, con sus pruebas en verde antes y después.
 
@@ -35,13 +35,13 @@ Las funciones demasiado complejas no bloquean. Las del motor y las cotizaciones 
 Deja un comentario en el PR que termina en `Veredicto: aprobado` o `Veredicto: requiere cambios`. Si después cambia el código, revisa también lo nuevo. El merge lo sigue decidiendo Jorge.
 
 ## 3. Pruebas automáticas
-- **Para hacer merge deben pasar** `check`, `datos-privados`, `e2e`, `secrets` y `codeql`. Hoy GitHub solo exige los dos primeros.
+- **Para hacer merge deben pasar** `check`, `datos-privados`, `e2e`, `secrets` y `codeql`. GitHub lo exige.
 - **Cobertura:** el CI falla si el motor (`src/domain/pricing`) baja del 95 % de líneas o de funciones.
 - **E2E:** solo flujos críticos: entrar, cotizar, aprobar y descargar el PDF. Los detalles se prueban con pruebas más rápidas.
 - **Ejemplos reales de la dueña (AC-13):** no corren en el CI porque el repo es público. Se corren en la PC de Jorge y en el PR se anota solo «pasan» o «fallan», **sin montos**. El CI corre equivalentes [DEMO].
 
 ## 4. Evidencia visual
-- Las E2E guardan capturas de las pantallas clave, en teléfono y en PC, y el PDF generado. Quedan como archivo descargable del PR.
+- Las E2E guardan capturas de las pantallas clave, en teléfono y en PC, y el PDF generado. Quedan como archivo descargable del PR (`evidencia-visual`, en el resumen del workflow E2E); en local, en `evidencia/`.
 - Pantallas: inicio de sesión, lista de cotizaciones, nueva cotización, revisión de líneas, detalle y catálogo.
 - **El autor las abre y las mira** antes de pedir revisión: textos cortados, elementos montados, alineación y datos correctos. En el PR anota qué miró.
 - Solo datos [DEMO]: cualquiera puede ver los archivos de un repo público.
@@ -72,15 +72,3 @@ Los issues son públicos: sin precios reales ni datos de clientes. Un fallo de s
 - **Comparación de capturas píxel a píxel:** las pantallas actuales se reemplazan en la v2.
 - **Detector de código duplicado:** lo cubre la revisión.
 - **Agentes que arreglan fallos solos:** Jorge decide qué se trabaja.
-
-## Puesta en marcha
-Un PR antes de la etapa 1 de la v2:
-- [ ] Reglas del linter como error.
-- [ ] Mínimo de cobertura del motor en el CI.
-- [ ] Capturas y PDF de las E2E en cada PR.
-- [ ] `AGENTS.md`, `CONTEXTO_PROYECTO.md`, la skill `git-agent-workflow` y la plantilla de PR apuntan a este proceso, sin copiarlo.
-- [ ] Los resultados nuevos van a issues; la tabla de `pruebas-manuales.md` queda como historial.
-- [ ] Primera exploración completa de la app, con sus hallazgos en issues.
-- [ ] `e2e`, `secrets` y `codeql` obligatorios en la protección de `main`. Es un ajuste de GitHub, no un archivo.
-
-**Está listo cuando** un `any` de prueba y una cobertura del motor bajo 95 % hacen fallar el CI, las capturas se descargan desde el PR y GitHub impide el merge con `e2e` en rojo.

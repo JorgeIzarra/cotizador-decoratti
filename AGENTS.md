@@ -37,7 +37,7 @@ No agregues dependencias nuevas sin justificarlo en el PR.
 4. Corre localmente: `bun run check` (lint + tipos + pruebas).
 5. Commits con trailers de agente (ver skill `git-agent-workflow`).
 6. Abre el PR con la plantilla. El CI debe quedar en verde.
-7. **Cambio delicado** (motor de precios, login/sesiones/permisos, migraciones o datos privados): pide además la revisión de otro agente, sin el contexto del autor, con `Veredicto: aprobado`.
+7. **Aplica `docs/qa.md`**: su tabla dice qué exige cada tipo de cambio. Todo PR con código lo revisa un agente que no lo escribió, con `Veredicto: aprobado`.
 8. **No hagas merge** salvo que Jorge lo pida para ese PR.
 
 Copilot (GitHub Copilot CLI) no lee `.claude/skills/` por sí solo: cuando trabaje, lee este archivo y la skill que aplique (`.claude/skills/<skill>/SKILL.md`) como texto.
@@ -53,6 +53,8 @@ Copilot (GitHub Copilot CLI) no lee `.claude/skills/` por sí solo: cuando traba
 | `bun run dev` | Servidor local |
 | `bun run check` | Biome + `tsc --noEmit` + pruebas |
 | `bun test` | Pruebas |
+| `bun run coverage:pricing` | Pruebas del motor con su cobertura mínima (95 %) |
+| `bun run test:e2e` | E2E; dejan capturas y PDF en `evidencia/` |
 | `docker compose up -d db` | PostgreSQL 16 local (`DB_PORT=5433` si ya hay un PostgreSQL nativo en 5432) |
 | `bun run db:generate` | Genera una migración desde `src/db/schema.ts` |
 | `bun run db:migrate` | Aplica las migraciones de `drizzle/` |

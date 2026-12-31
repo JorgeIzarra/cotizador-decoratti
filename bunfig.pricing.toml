@@ -1,0 +1,5 @@
+# Cobertura mínima del motor de precios (docs/qa.md, capa 3): `bun run coverage:pricing`.
+[test]
+coverageSkipTestFiles = true
+coveragePathIgnorePatterns = ["tests/**"]
+coverageThreshold = { lines = 0.95, functions = 0.95 }

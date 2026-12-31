@@ -37,7 +37,8 @@ Co-Authored-By: <ver abajo>
 - Cuerpo: plantilla `.github/pull_request_template.md`, con `Closes #N` si hay issue.
 - Etiquetas: `agent:claude` | `agent:opencode` | `agent:copilot` | `human`, más `area:*`.
 - **CI en verde** siempre.
-- **Revisión de otro agente** solo en cambios delicados: motor de precios, login/sesiones/permisos, migraciones o datos privados. La hace un agente distinto del autor (OpenCode, Copilot o un subagente nuevo de Claude con `superpowers:requesting-code-review`), sin su contexto.
+- **Qué exige cada cambio** (revisión, capturas, exploración): `docs/qa.md`.
+- **Revisión de otro agente** en todo PR con código. La hace un agente distinto del autor (OpenCode, Copilot o un subagente nuevo de Claude con `superpowers:requesting-code-review`), sin su contexto.
 - **Revisores sin entorno local.** Los revisores de PR de modelos de terceros (OpenCode) y los revisores en relevo **no** leen ni editan `.env` ni archivos de secretos, y **no** corren setup, Docker ni pruebas: revisan con `gh pr diff/view/checks` y la lectura de la rama (`git show`); la evidencia de pruebas la da el CI. Motivo: el 2026-12-12 un revisor de OpenCode imprimió el `.env` y se rotó la clave. Regla también en `AGENTS.md` (7b).
 - Cada revisión es un **comentario** en el PR (`gh pr comment`) que empieza por `Revisión de <agente>/review:` y **termina** con una línea `Veredicto: aprobado` o `Veredicto: requiere cambios`.
 - **Merge:** lo decide Jorge. Lo ejecuta él («Create a merge commit») o Claude Code si se lo pide para ese PR: `gh pr merge <N> --merge --body "Aprobado por Jorge; ejecutado por claude-code/coordinator"`. Siempre **merge commit**, nunca squash ni rebase.

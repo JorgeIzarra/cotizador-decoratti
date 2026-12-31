@@ -143,7 +143,7 @@ Primera carga del catálogo real, comandos para PowerShell y prueba de la imagen
 Jorge dirige y decide; el código lo escriben agentes de IA, cada uno en su rama.
 
 - **Agentes** ([AGENTS.md](AGENTS.md)): **Claude Code** como principal, con apoyo de **OpenCode** (DeepSeek) y **GitHub Copilot CLI**, coordinados con **Orca**, un IDE multiagente.
-- **Flujo**: rama → PR → CI en verde → Jorge decide el merge. Los cambios delicados (precios, login, migraciones, datos privados) los revisa además otro agente. Los commits llevan trailers `Agent:`/`Model:` ([git-agent-workflow](.claude/skills/git-agent-workflow/SKILL.md)).
+- **Flujo**: rama → PR → CI en verde → Jorge decide el merge. Todo PR con código lo revisa además un agente que no lo escribió ([`docs/qa.md`](docs/qa.md)). Los commits llevan trailers `Agent:`/`Model:` ([git-agent-workflow](.claude/skills/git-agent-workflow/SKILL.md)).
 - **Spec-driven**: primero el spec ([specs/](specs/)), luego la prueba en rojo, luego el código. Los criterios de aceptación tienen IDs (`AC-xx`) que aparecen en el nombre de cada prueba.
 - **Skills del proyecto** ([.claude/skills/](.claude/skills/)): `decoratti-pricing`, `git-agent-workflow`, `spec-first`, `llm-extraction` y `mcp-tool`; además Superpowers (planes, TDD, revisión), Impeccable (UX) y Ponytail (código mínimo).
 - **Historial**: la bitácora de cómo se construyó la v1.0.0 con IA está en su etiqueta: [ai-log.md](https://github.com/JorgeIzarra/cotizador-decoratti/blob/v1.0.0/specs/ai-log.md).
@@ -179,7 +179,7 @@ docs/          versiones, diseño de la v2, arranque, despliegue, evals y prueba
 | [CONTEXTO_PROYECTO.md](CONTEXTO_PROYECTO.md) | Decisiones y pendientes (fuente de verdad) |
 | [docs/versiones.md](docs/versiones.md) | Qué hace cada versión y dónde está documentada |
 | [docs/v2/diseno.md](docs/v2/diseno.md) | Diseño de la v2 |
-| [docs/qa.md](docs/qa.md) | Proceso de QA (por poner en marcha) |
+| [docs/qa.md](docs/qa.md) | Proceso de QA |
 | [specs/outcome.md](specs/outcome.md) | Problema, resultado e indicadores |
 | [specs/architecture.md](specs/architecture.md) | Arquitectura y componentes |
 | [specs/business-rules.md](specs/business-rules.md) | Reglas del motor de precios |

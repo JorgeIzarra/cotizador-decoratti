@@ -28,6 +28,11 @@ jobs:
         if: hashFiles('playwright.config.ts') != ''
       - run: bun run test:e2e
         if: hashFiles('playwright.config.ts') != ''
+      - if: ${{ hashFiles('playwright.config.ts') != '' && !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: evidencia-visual
+          path: evidencia/
       - if: ${{ hashFiles('playwright.config.ts') != '' && failure() }}
         uses: actions/upload-artifact@v7
         with:

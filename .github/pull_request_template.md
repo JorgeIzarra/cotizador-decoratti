@@ -19,7 +19,12 @@
 - [ ] Sin precios ni descuentos generados por IA
 - [ ] CHANGELOG actualizado si cambia el comportamiento
 
-## Revisión de otro agente (solo cambios delicados: precios, login, migraciones, datos privados)
+## QA (`docs/qa.md`: qué exige este cambio; borra lo que no aplique)
+- [ ] Evidencia visual: abrí las capturas y el PDF. Qué miré:
+- [ ] Exploración: qué recorrí y qué encontré (issues):
+- [ ] Ejemplos reales en local (AC-13): pasan / fallan, sin montos
+
+## Revisión de otro agente (todo PR con código)
 - [ ] Cumple el spec y los AC del issue
 - [ ] Las pruebas fallarían si el código estuviera mal
 - [ ] Dinero en centavos, redondeo al centavo (BR-10), descuentos con tope (BR-06)

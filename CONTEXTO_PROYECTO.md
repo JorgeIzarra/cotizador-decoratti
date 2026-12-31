@@ -60,12 +60,12 @@ Detalle en [`docs/v2/diseno.md`](docs/v2/diseno.md). Hasta que cada etapa llegue
 | D-42 | Alojamiento en **Azure for Students**, con alertas de gasto y respaldos fuera de Azure. |
 | D-43 | **Clientes** como entidad propia y **versiones** de cotización con el mismo número. La numeración empieza en `COT-0001`. |
 | D-44 | Precios y PDF según el **método de la dueña** (privado): descuento especial sobre el subtotal, PDF sin medidas y vigencia de 30 días. |
-| D-45 | **Proceso de QA** por capas en `docs/qa.md`, que se pone en marcha antes de la etapa 1. Todo PR con código lo revisa un agente que no lo escribió. **(rige al completar la puesta en marcha; hasta entonces, D-30)** |
+| D-45 | **Proceso de QA** por capas en `docs/qa.md`. Todo PR con código lo revisa un agente que no lo escribió. |
 
 ### Proceso
 | ID | Decisión |
 |---|---|
-| D-30 | Agentes: **Claude Code** como principal; **OpenCode** y **GitHub Copilot CLI** de apoyo, con **Orca** para ramas y worktrees. Revisión de otro agente solo en cambios delicados (`AGENTS.md`). |
+| D-30 | Agentes: **Claude Code** como principal; **OpenCode** y **GitHub Copilot CLI** de apoyo, con **Orca** para ramas y worktrees. La revisión sigue `docs/qa.md` (D-45). |
 | D-31 | Skills externas: **Superpowers**, **Impeccable**, **Ponytail** (`lite`/`full`). Claude-Mem descartado. Skills propias: `decoratti-pricing`, `git-agent-workflow`, `spec-first`, `llm-extraction`, `mcp-tool`. |
 | D-32 | Estrategia de pruebas y CI de §7, aprobada. |
 | D-33 | La dueña prueba la app y su feedback guía las mejoras (#27). |
@@ -122,10 +122,10 @@ Con el método de la dueña (2026-12-30): P-16 sube a la siguiente medida, y si 
 
 - Cobertura: motor de precios ≥ 95 %, IA y estados ≥ 85 %, global ≥ 70 %.
 - Trazabilidad: cada `AC-xx` tiene una prueba con su ID en el nombre.
-- Workflows: `ci.yml` (obligatorio), `e2e.yml`, `security.yml` (gitleaks + CodeQL + **guardia de datos privados**), `ai-evals.yml` (manual).
+- Workflows: `ci.yml`, `e2e.yml` y `security.yml` (gitleaks + CodeQL + **guardia de datos privados**), obligatorios para el merge; `ai-evals.yml` (manual).
 - Protección de `main` (gratis en repo público). Sin *approvals* obligatorios de GitHub.
 - Pruebas que necesitan datos reales (casos dorados reales, validación del catálogo real) leen `PRIVATE_DATA_DIR` y **se saltan** si no está definido (en CI siempre se saltan).
-- Definition of Done: spec al día → pruebas primero → CHANGELOG si cambia el comportamiento → CI verde → revisión de otro agente si el cambio es delicado → merge decidido por Jorge.
+- Definition of Done: spec al día → pruebas primero → CHANGELOG si cambia el comportamiento → CI verde → lo que pida `docs/qa.md` según el cambio → merge decidido por Jorge.
 
 ## 8. Estructura de la lista de precios real (dic. 2026) — sin valores
 > Valores reales: solo en `privado\VALORES_REALES_NEGOCIO.md` y en la lista original (privados). Aquí solo la **estructura**.
@@ -178,7 +178,7 @@ Con el método de la dueña (2026-12-30): P-16 sube a la siguiente medida, y si 
 
 ## 10. Estado (2026-12-30)
 - **`main`:** v1.x, desplegada en <https://cotizador-decoratti.onrender.com> (plan gratis: tarda ~1 min en despertar). Los datos son de prueba.
-- **Siguiente paso:** poner en marcha el proceso de QA (`docs/qa.md`) y luego el spec de la etapa 1 de la v2 (motor y clientes). Faltan las respuestas de la dueña.
+- **Siguiente paso:** el spec de la etapa 1 de la v2 (motor y clientes). Faltan las respuestas de la dueña.
 - **Límites conocidos de la v1.x:** no calcula cenefa metálica, perfiles ni rollers más anchos que la tabla; en un borrador guardado no se editan accesorios; cortinas y rollers por volumen no tienen motor en el catálogo.
-- **Pruebas manuales de la v1:** [`docs/pruebas-manuales.md`](docs/pruebas-manuales.md); de la 3 a la 10 no se hicieron.
+- **Pruebas manuales de la v1:** [`docs/pruebas-manuales.md`](docs/pruebas-manuales.md); de la 3 a la 10 no se hicieron. Los fallos nuevos van a issues (`docs/qa.md`).
 - **Entorno local de Jorge:** `.env` con `DB_PORT=5433` (el 5432 está ocupado) y `PORT=3000`. Tras un `git pull`, correr `bun install`.
